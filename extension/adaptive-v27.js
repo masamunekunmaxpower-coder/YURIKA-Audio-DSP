@@ -42,9 +42,51 @@
     return { active:voiceConfidence >= 0.04, voiceConfidence, syntheticTendency, bodyDb, mudDb, presenceDb, airDb, reflectionWet };
   }
 
+  // FIX22: shared transient-artifact gate. The fast monitor pulse intentionally reacts to
+  // any sudden rise, including a plain sine/square tone starting from silence. That is useful
+  // telemetry but too permissive for audible parallel transient branches. Require meaningful
+  // level plus a genuinely peaky attack shape, and reject sustained HF/noise texture.
+  function deriveTransientEligibility(report = {}) {
+    const pulse = clamp(report.pulse);
+    const peak = Math.max(0, Number(report.peak) || 0);
+    const rms = Math.max(0, Number(report.rms) || 0);
+    const crest = Math.max(0, Number(report.crest) || 0);
+    const discontinuity = clamp(report.discontinuity);
+    const breath = clamp(report.breathRatio);
+    const zcr = clamp(report.zcr);
+    const derivativeSparsity = Math.max(0, Number(report.derivativeSparsity) || 0);
+
+    const pulseGate = clamp((pulse - 0.40) / 0.35);
+    const peakGate = clamp((peak - 0.055) / 0.145);
+    const rmsGate = clamp((rms - 0.008) / 0.060);
+    const levelGate = Math.sqrt(peakGate * rmsGate);
+    // Steady sine/square reports sit around crest ~= 1.0..1.42 even when pulse saturates.
+    // Real drum/click/pluck attacks normally produce a substantially larger short-window crest.
+    const crestGate = clamp((crest - 1.55) / 1.45);
+    const structure = 0.72
+      + 0.18 * clamp((discontinuity - 0.06) / 0.34)
+      + 0.10 * clamp((derivativeSparsity - 2.40) / 3.60);
+    // Continuous bright/noisy material should not receive an extra edge burst merely because
+    // its derivative is large. This also keeps cymbal/noise beds out of the trigger path.
+    const hfTexture = clamp((breath - 0.20) / 0.45) * clamp((zcr - 0.055) / 0.28);
+    const textureGuard = 1 - 0.94 * hfTexture;
+    const score = clamp(pulseGate * levelGate * crestGate * structure * textureGuard);
+    const eligible = score >= 0.20;
+    const strength = eligible ? clamp((score - 0.20) / 0.45) : 0;
+    let reason = 'eligible';
+    if (pulseGate <= 0) reason = 'no-onset';
+    else if (levelGate < 0.22) reason = 'too-quiet';
+    else if (crestGate <= 0) reason = 'tonal-or-steady';
+    else if (hfTexture > 0.72) reason = 'continuous-hf';
+    else if (!eligible) reason = 'weak-transient-shape';
+    return Object.freeze({ eligible, strength, score, reason, pulse, peak, rms, crest, discontinuity, breath, zcr, derivativeSparsity, hfTexture });
+  }
+
   function deriveEdgeAccent(settings = {}, report = {}, pressure = 0, seamConfidence = 0) {
     if (!settings.transientEdgeEnabled) return { active:false, wet:0, holdMs:1.0, releaseMs:12, centerHz:4800, q:0.85 };
     const amount = clamp((Number(settings.transientEdgeAmount) || 0) / 100);
+    const eligibility = deriveTransientEligibility(report);
+    if (!eligibility.eligible) return { active:false, wet:0, holdMs:1.0, releaseMs:12, centerHz:4800, q:0.85, eligibility };
     const pulse = clamp(report.pulse);
     const speech = clamp(report.speechRatio);
     const breath = clamp(report.breathRatio);
@@ -55,12 +97,15 @@
     const sibilance = clamp((0.68*breath + 0.32*zcr) * (0.35 + 0.65*speech));
     const harshnessGuard = 1 - 0.88*sibilance;
     const seamGuard = 1 - 0.92*seam;
+    const peak = Math.max(0, Number(report.peak) || 0);
+    // Do not add a bright parallel burst when the source is already close to full scale.
+    const hotHeadroomGuard = 1 - 0.95 * clamp((peak - 0.70) / 0.20);
     const cap = EDGE_MAX_WET[settings.deviceProfile] ?? EDGE_MAX_WET.stereo;
-    const wet = clamp(cap * amount * Math.pow(onset,0.72) * harshnessGuard * seamGuard * (1-safety), 0, cap);
+    const wet = clamp(cap * amount * Math.pow(onset,0.72) * harshnessGuard * seamGuard * eligibility.strength * hotHeadroomGuard * (1-safety), 0, cap);
     const tone = ["soft","focused","sharp"].includes(settings.transientEdgeTone) ? settings.transientEdgeTone : "focused";
     const centerHz = tone === "soft" ? 3600 : tone === "sharp" ? 6200 : 4800;
     const q = tone === "soft" ? 0.72 : tone === "sharp" ? 1.15 : 0.88;
-    return { active:wet >= 0.0025, wet, holdMs:0.8 + 2.4*onset, releaseMs:10 + 12*onset, centerHz, q };
+    return { active:wet >= 0.0025, wet, holdMs:1.2 + 2.8*onset, releaseMs:14 + 16*onset, centerHz, q, eligibility };
   }
 
   function hrtfProfile(name = "natural", amount = 45) {
@@ -75,5 +120,5 @@
     return { crossfeed:p.crossfeed*t, delaySeconds:p.delayMs*t/1000, lowpassHz:p.lowpassHz, pinnaDb:p.pinnaDb*t, airDb:p.airDb*t };
   }
 
-  globalThis.YurikaAdaptiveV27 = Object.freeze({ EDGE_MAX_WET, deriveVoiceMaterial, deriveEdgeAccent, hrtfProfile });
+  globalThis.YurikaAdaptiveV27 = Object.freeze({ EDGE_MAX_WET, deriveVoiceMaterial, deriveTransientEligibility, deriveEdgeAccent, hrtfProfile });
 })();

@@ -12,7 +12,20 @@ let creatingOffscreen = null;
 let canonicalSettings = null;
 let canonicalRevision = 0;
 let canonicalLoad = null;
+let runtimeSettingsDirty = false;
 let actionQueue = Promise.resolve();
+
+let captureDiagnostics = {
+  stage:"idle", attempts:0, retries:0, tabId:null, lastError:null, lastErrorName:null,
+  lastAttemptAtMs:0, lastSuccessAtMs:0, streamIssuedAtMs:0, streamAgeMs:null, offscreenStage:null
+};
+function updateCaptureDiagnostics(patch={}) {
+  captureDiagnostics = { ...captureDiagnostics, ...patch };
+  return captureDiagnostics;
+}
+function retriableTabCaptureError(errorText="") {
+  return /Error starting tab capture|Could not start audio source|NotReadableError|stream\s*(id)?.*(expired|invalid)|invalid.*stream|tab capture.*(start|failed)/i.test(String(errorText||""));
+}
 
 const CAPTURE_GRANT_REGISTRY_KEY = "yurikaCaptureGrantRegistryV1";
 
@@ -76,15 +89,24 @@ function nextRevision() {
 async function ensureOffscreen() {
   const offscreenUrl = chrome.runtime.getURL(OFFSCREEN_PATH);
   const contexts = await chrome.runtime.getContexts({ contextTypes: ["OFFSCREEN_DOCUMENT"], documentUrls: [offscreenUrl] });
-  if (contexts.length) return;
-  if (!creatingOffscreen) {
+  if (!contexts.length && !creatingOffscreen) {
     creatingOffscreen = chrome.offscreen.createDocument({
       url: OFFSCREEN_PATH,
       reasons: ["AUDIO_PLAYBACK", "USER_MEDIA", "WORKERS"],
       justification: "Process user-invoked YouTube tab audio locally with Web Audio DSP and AudioWorklet."
     }).finally(() => { creatingOffscreen = null; });
   }
-  await creatingOffscreen;
+  if (creatingOffscreen) await creatingOffscreen;
+  // Creation completes before every script/listener is necessarily ready. Wait here,
+  // before asking Chrome for the short-lived, one-shot capture ID.
+  for (let attempt=0; attempt<80; attempt++) {
+    try {
+      const ready=await chrome.runtime.sendMessage({target:"offscreen",type:"PING"});
+      if (ready?.ok && ready?.ready) return;
+    } catch {}
+    await new Promise(resolve=>setTimeout(resolve,50));
+  }
+  throw Error("DSPの準備が完了しませんでした。拡張を再読み込みして、対象タブで再度ONにしてください。");
 }
 
 async function closeOffscreenIfPresent() {
@@ -106,17 +128,22 @@ async function currentCapturableTab() {
 async function extensionCaptureActive() {
   try {
     const captured = await chrome.tabCapture.getCapturedTabs();
-    return captured.some((x) => x.status === "active" || x.status === "pending");
-  } catch {
-    return false;
-  }
+    if (captured.some((x) => x.status === "active" || x.status === "pending")) return true;
+  } catch {}
+  // External input has no tabCapture entry and survives a service-worker sleep.
+  try {
+    const contexts=await chrome.runtime.getContexts({contextTypes:["OFFSCREEN_DOCUMENT"],documentUrls:[chrome.runtime.getURL(OFFSCREEN_PATH)]});
+    if(contexts.length)return Boolean((await chrome.runtime.sendMessage({target:"offscreen",type:"STATUS"}))?.active);
+  } catch {}
+  return false;
 }
 
 async function persistCanonical() {
   await chrome.storage.local.set({
     ...canonicalSettings,
     settingsSchemaVersion: SETTINGS_SCHEMA_VERSION,
-    settingsRevision: canonicalRevision
+    settingsRevision: canonicalRevision,
+    settingsRuntimeSyncPending:runtimeSettingsDirty
   });
 }
 
@@ -125,6 +152,7 @@ async function loadCanonical() {
   if (!canonicalLoad) {
     canonicalLoad = (async () => {
       const raw = await chrome.storage.local.get(null);
+      runtimeSettingsDirty=Boolean(raw.settingsRuntimeSyncPending);
       const migrated = migrateStoredSettings(raw);
       canonicalSettings = sanitizeSettings(migrated);
       canonicalRevision = Number.isFinite(Number(raw.settingsRevision)) ? Number(raw.settingsRevision) : 0;
@@ -145,25 +173,93 @@ async function loadCanonical() {
 
 async function startForTab(tab, settings, { revision = 0 } = {}) {
   if (!tab?.id || !isYoutubeUrl(tab.url || "")) return { ok:false, error:"YouTubeのタブを指定してください。" };
-  await ensureOffscreen();
+  try { await ensureOffscreen(); }
+  catch (error) {
+    updateCaptureDiagnostics({stage:"offscreen-not-ready",tabId:tab.id,lastError:error?.message||String(error)});
+    return {ok:false,error:error?.message||String(error),captureDiagnostics:{...captureDiagnostics}};
+  }
   let st=null; try{st=await chrome.runtime.sendMessage({target:"offscreen",type:"STATUS"});}catch{}
   if (st?.deckATabId === tab.id || st?.deckBTabId === tab.id) {
     const deck = st?.deckATabId === tab.id ? "A" : "B";
     return { ok:false, error:`このタブはDeck ${deck}として使用中です。Multi-Tab DSPへ重複キャプチャはできません。` };
   }
+  if(Array.isArray(st?.sessionTabIds)&&st.sessionTabIds.includes(tab.id)&&(st.active===false||st.audioContextState==="closed")) {
+    // Ownership alone is not a running DSP. Retire this stale session before
+    // asking for a fresh ID, and allow Chrome time to release the capture.
+    try {
+      await chrome.runtime.sendMessage({target:"offscreen",type:"STOP_SESSION",tabId:tab.id});
+      let released=false;
+      for(let i=0;i<20;i++) {
+        const captured=await chrome.tabCapture.getCapturedTabs();
+        if(!captured.some(x=>x.tabId===tab.id&&(x.status==="active"||x.status==="pending"))){released=true;break;}
+        await new Promise(r=>setTimeout(r,40));
+      }
+      if(!released)return {ok:false,error:"以前のタブキャプチャを解放中です。少し待って再度ONにしてください。"};
+      st=await chrome.runtime.sendMessage({target:"offscreen",type:"STATUS"});
+    } catch(error){return {ok:false,error:error?.message||String(error)};}
+  }
   if (Array.isArray(st?.sessionTabIds) && st.sessionTabIds.includes(tab.id)) {
-    const update=await chrome.runtime.sendMessage({target:"offscreen",type:"UPDATE_SETTINGS",settings:sanitizeSettings(settings),replace:true,revision});
-    return {ok:true,reused:true,...(update||{})};
+    let update;
+    try {update=await chrome.runtime.sendMessage({target:"offscreen",type:"UPDATE_SETTINGS",settings:sanitizeSettings(settings),replace:true,revision});}
+    catch(error){update={ok:false,error:error?.message||String(error)};}
+    const ok=update?.ok===true&&update?.active!==false;
+    updateCaptureDiagnostics({stage:ok?"active-reused":"settings-update-failed",tabId:tab.id,lastError:ok?null:update?.error||"DSP側から応答がありません。",lastSuccessAtMs:ok?Date.now():captureDiagnostics.lastSuccessAtMs});
+    return {reused:true,...(update||{}),ok,error:ok?undefined:captureDiagnostics.lastError,captureDiagnostics:{...captureDiagnostics}};
   }
   const cpu=AdaptiveV28?.cpuProfile?.(navigator?.hardwareConcurrency||1)||{maxSessions:1};
   const count=Number(st?.sessionCount)||0; if(count>=cpu.maxSessions)return{ok:false,error:`CPU tier ${cpu.name}: 同時YouTube上限 ${cpu.maxSessions}`};
-  let streamId;
-  try { streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId:tab.id }); }
-  catch (error) {
-    await revokeRecordedTabGrant(tab.id);
-    return { ok:false, error:`タブ音声の取得に失敗: ${error?.message||error} / 対象タブを前面に出してYURIKAを一度開き、Capture Readyにしてから再試行してください。` };
+
+  let lastRuntime=null;
+  for(let attempt=1; attempt<=2; attempt++) {
+    updateCaptureDiagnostics({
+      stage:"request-stream-id", attempts:attempt, tabId:tab.id, lastAttemptAtMs:Date.now(),
+      lastError:null,lastErrorName:null,offscreenStage:null,streamAgeMs:null
+    });
+    let streamId;
+    try {
+      streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId:tab.id });
+    } catch (error) {
+      updateCaptureDiagnostics({stage:"getMediaStreamId-failed",lastError:error?.message||String(error),lastErrorName:error?.name||null});
+      if(attempt<2 && retriableTabCaptureError(error?.message)) {
+        captureDiagnostics.retries++;
+        await new Promise(r=>setTimeout(r,80));
+        continue;
+      }
+      await revokeRecordedTabGrant(tab.id);
+      return { ok:false, error:`タブ音声の取得に失敗: ${error?.message||error} / 対象タブを前面に出してYURIKAを一度開き、Capture Readyにしてから再試行してください。`, captureDiagnostics:{...captureDiagnostics} };
+    }
+
+    const issuedAt=Date.now();
+    updateCaptureDiagnostics({stage:"stream-id-issued",streamIssuedAtMs:issuedAt});
+    let runtime;
+    try { runtime=(await chrome.runtime.sendMessage({
+      target:"offscreen",type:"ADD_SESSION",tabId:tab.id,streamId,
+      streamIssuedAtMs:issuedAt,captureAttempt:attempt,
+      settings:sanitizeSettings({...settings,enabled:true}),revision
+    }))||{ok:false,error:"DSP側から応答がありません。"}; }
+    catch(error) { runtime={ok:false,error:error?.message||String(error),errorName:error?.name||null}; }
+    lastRuntime=runtime;
+    if(runtime?.captureDiagnostics) updateCaptureDiagnostics({
+      offscreenStage:runtime.captureDiagnostics.stage||null,
+      streamAgeMs:Number.isFinite(Number(runtime.captureDiagnostics.streamAgeMs))?Number(runtime.captureDiagnostics.streamAgeMs):captureDiagnostics.streamAgeMs
+    });
+    if(runtime?.ok===true && runtime?.active!==false) {
+      updateCaptureDiagnostics({stage:"active",lastSuccessAtMs:Date.now(),lastError:null,lastErrorName:null});
+      return {...runtime,captureDiagnostics:{...captureDiagnostics}};
+    }
+
+    const msg=runtime?.error||"Error starting tab capture";
+    updateCaptureDiagnostics({
+      stage:"consume-failed",lastError:msg,lastErrorName:runtime?.errorName||null,
+      retries:attempt<2&&retriableTabCaptureError(msg)?captureDiagnostics.retries+1:captureDiagnostics.retries
+    });
+    if(attempt<2 && retriableTabCaptureError(msg)) {
+      await new Promise(r=>setTimeout(r,40));
+      continue;
+    }
+    return {...runtime,captureDiagnostics:{...captureDiagnostics}};
   }
-  return (await chrome.runtime.sendMessage({target:"offscreen",type:"ADD_SESSION",tabId:tab.id,streamId,settings:sanitizeSettings({...settings,enabled:true}),revision}))||{ok:false,error:"DSP側から応答がありません。"};
+  return {...(lastRuntime||{ok:false,error:"Error starting tab capture"}),captureDiagnostics:{...captureDiagnostics}};
 }
 async function startForActiveTab(settings, { forceRestart = false, revision = 0 } = {}) {
   const tab=await currentYoutubeTab();if(!tab)return{ok:false,error:"YouTubeのタブで実行してください。"};
@@ -173,6 +269,21 @@ async function startForActiveTab(settings, { forceRestart = false, revision = 0 
 async function stopTabSession(tabId){
   try { const r=(await chrome.runtime.sendMessage({target:"offscreen",type:"STOP_SESSION",tabId}))||{ok:true}; if(r?.active===false) await closeOffscreenIfPresent(); return r; }
   catch { return {ok:true}; }
+}
+
+async function setTabSession(tabId, enabled) {
+  await loadCanonical();
+  const tab=await chrome.tabs.get(tabId).catch(()=>null);
+  if(!tab)return {ok:false,error:"tab not found"};
+  const revision=nextRevision();
+  const runtime=enabled
+    ? await startForTab(tab,sanitizeSettings({...canonicalSettings,enabled:true}),{revision})
+    : await stopTabSession(tab.id);
+  const active=typeof runtime?.active==="boolean" ? runtime.active : await extensionCaptureActive();
+  canonicalSettings=sanitizeSettings({...canonicalSettings,enabled:active});
+  if((enabled&&runtime?.ok)||!active)runtimeSettingsDirty=false;
+  await persistCanonical();
+  return {...runtime,settings:canonicalSettings,revision};
 }
 async function listYoutubeTabs(){
   const tabs=await chrome.tabs.query({}); let st={};try{st=await chrome.runtime.sendMessage({target:"offscreen",type:"STATUS"})||{};}catch{}
@@ -247,33 +358,48 @@ async function armDeck(deck) {
     }
   } catch {}
 
-  let streamId;
-  try {
-    streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId:tab.id });
-  } catch (error) {
+  let runtime=null, lastDeckError="Deck start failed";
+  for(let attempt=1; attempt<=2; attempt++) {
+    updateCaptureDiagnostics({stage:"deck-request-stream-id",attempts:attempt,tabId:tab.id,lastAttemptAtMs:Date.now(),lastError:null,lastErrorName:null,offscreenStage:null,streamAgeMs:null});
+    let streamId;
+    try {
+      streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId:tab.id });
+    } catch (error) {
+      lastDeckError=String(error?.message || error || "");
+      updateCaptureDiagnostics({stage:"deck-getMediaStreamId-failed",lastError:lastDeckError,lastErrorName:error?.name||null});
+      if(attempt<2 && retriableTabCaptureError(lastDeckError)){await new Promise(r=>setTimeout(r,40));continue;}
+      break;
+    }
+    const issuedAt=Date.now();
+    updateCaptureDiagnostics({stage:"deck-stream-id-issued",streamIssuedAtMs:issuedAt});
+    try {
+      runtime = await chrome.runtime.sendMessage({ target:"offscreen", type:"ADD_DECK", deck:safeDeck, tabId:tab.id, streamId,
+        streamIssuedAtMs:issuedAt,captureAttempt:attempt,settings:canonicalSettings, revision });
+    } catch (error) {
+      runtime = { ok:false, error:error?.message || String(error) };
+    }
+    if(runtime?.captureDiagnostics) updateCaptureDiagnostics({
+      offscreenStage:runtime.captureDiagnostics.stage||null,
+      streamAgeMs:Number.isFinite(Number(runtime.captureDiagnostics.streamAgeMs))?Number(runtime.captureDiagnostics.streamAgeMs):captureDiagnostics.streamAgeMs
+    });
+    if(runtime?.ok){updateCaptureDiagnostics({stage:"deck-active",lastSuccessAtMs:Date.now(),lastError:null,lastErrorName:null});break;}
+    lastDeckError=runtime?.error||"Deck start failed";
+    updateCaptureDiagnostics({stage:"deck-consume-failed",lastError:lastDeckError,lastErrorName:runtime?.errorName||null,
+      retries:attempt<2&&retriableTabCaptureError(lastDeckError)?captureDiagnostics.retries+1:captureDiagnostics.retries});
+    if(attempt<2 && retriableTabCaptureError(lastDeckError)){await new Promise(r=>setTimeout(r,40));continue;}
+    break;
+  }
+  if (!runtime?.ok) {
     await revokeRecordedTabGrant(tab.id);
     canonicalSettings = previous;
     revision = nextRevision(); await persistCanonical();
     if (!previous.enabled) await closeOffscreenIfPresent();
-    const msg = String(error?.message || error || "");
-    const collisionHint = /active stream/i.test(msg)
+    const collisionHint = /active stream/i.test(lastDeckError)
       ? "このタブはすでに別のYURIKA入力で使用中です。Multi-Tab DSPなら解除せず、そのままDeckへ再適用すると自動昇格します。"
       : "このタブでYURIKAを開き直してCapture Readyにしてから再試行してください。";
-    return { ok:false, error:`Deck ${safeDeck} capture failed: ${msg} / ${collisionHint}`, settings:canonicalSettings, revision };
+    return { ok:false, error:`Deck ${safeDeck} capture failed: ${lastDeckError} / ${collisionHint}`, settings:canonicalSettings, revision, captureDiagnostics:{...captureDiagnostics} };
   }
-  let runtime;
-  try {
-    runtime = await chrome.runtime.sendMessage({ target:"offscreen", type:"ADD_DECK", deck:safeDeck, tabId:tab.id, streamId, settings:canonicalSettings, revision });
-  } catch (error) {
-    runtime = { ok:false, error:error?.message || String(error) };
-  }
-  if (!runtime?.ok) {
-    canonicalSettings = previous;
-    revision = nextRevision(); await persistCanonical();
-    if (!previous.enabled) await closeOffscreenIfPresent();
-    return { ok:false, error:runtime?.error || "Deck start failed", settings:canonicalSettings, revision };
-  }
-  return { ok:true, settings:canonicalSettings, revision, runtime };
+  return { ok:true, settings:canonicalSettings, revision, runtime, captureDiagnostics:{...captureDiagnostics} };
 }
 
 async function releaseDeck(deck) {
@@ -341,49 +467,28 @@ async function getStatus() {
   const offscreenUrl = chrome.runtime.getURL(OFFSCREEN_PATH);
   let contexts = [];
   try { contexts = await chrome.runtime.getContexts({ contextTypes:["OFFSCREEN_DOCUMENT"], documentUrls:[offscreenUrl] }); } catch {}
-  if (!active.length && !contexts.length) return { ok:true, active:false, audioContextState:"not-created" };
+  if (!active.length && !contexts.length) return { ok:true, active:false, audioContextState:"not-created", captureDiagnostics:{...captureDiagnostics} };
   try {
     const st = await chrome.runtime.sendMessage({ target:"offscreen", type:"STATUS" });
     const tab=await currentYoutubeTab(); const activeTabEnabled=Boolean(tab?.id && Array.isArray(st?.sessionTabIds) && st.sessionTabIds.includes(tab.id));
-    return { ok:true, active:Boolean(st?.active), activeTabId:tab?.id??null, activeTabEnabled, capturedTabIds:active.map(x=>x.tabId), ...(st||{}) };
+    return { ok:true, active:Boolean(st?.active), activeTabId:tab?.id??null, activeTabEnabled, capturedTabIds:active.map(x=>x.tabId), ...(st||{}),settingsRuntimeSyncPending:runtimeSettingsDirty, captureDiagnostics:{...captureDiagnostics,...(st?.captureDiagnostics||{})} };
   } catch {
-    return { ok:true, active:active.length>0, capturedTabIds:active.map(x=>x.tabId), audioContextState:"unknown" };
+    return { ok:true, active:active.length>0, capturedTabIds:active.map(x=>x.tabId), audioContextState:"unknown", captureDiagnostics:{...captureDiagnostics} };
   }
 }
 
 async function propagateCanonicalChange(previous, next, patch, revision) {
   if (!next.enabled) return { ok: true, inactive: true, revision };
-  const hiResChanged = Boolean(previous.hiResMode) !== Boolean(next.hiResMode);
-  const remoteLatencyChanged = String(previous.spatialOutputTarget||"local").startsWith("sonobus-") !== String(next.spatialOutputTarget||"local").startsWith("sonobus-");
-  if (hiResChanged || remoteLatencyChanged) {
-    const st = await getStatus();
-    if (st?.inputMode === "dj" || st?.inputMode === "external") {
-      const response = await chrome.runtime.sendMessage({ target:"offscreen", type:"UPDATE_SETTINGS", settings:patch, revision });
-      return { ...(response||{ok:true}), restartRequired:true, note:"AudioContext latency/sample-rate policy change takes effect after re-arming the current input mode." };
-    }
-    // Do not tear down unrelated captured tabs merely because one canonical setting changed.
-    // AudioContext sample-rate cannot be changed in place, so defer Hi-Res until sessions are re-armed.
-    if (Number(st?.sessionCount || 0) > 1) {
-      const livePatch = { ...(patch || {}) };
-      delete livePatch.hiResMode;
-      delete livePatch.spatialOutputTarget;
-      let response = { ok:true, revision };
-      if (Object.keys(livePatch).length) {
-        response = (await chrome.runtime.sendMessage({ target:"offscreen", type:"UPDATE_SETTINGS", settings:livePatch, revision })) || response;
-      }
-      return { ...response, restartRequired:true, deferredContextPolicy:true, note:"AudioContext latency/sample-rate policy change is deferred until current multi-tab sessions are re-armed; existing tabs remain running." };
-    }
-    await stopProcessing();
-    return startForActiveTab(next, { forceRestart: true, revision });
-  }
+  // FIX42: the host AudioContext is always 48 kHz, so Hi-Res / AI toggles no longer
+  // imply a sample-rate or latency-policy restart. Apply them live and keep capture intact.
   try {
     const response = await chrome.runtime.sendMessage({
       target: "offscreen", type: "UPDATE_SETTINGS", settings: patch, revision
     });
-    return response || { ok: true, revision };
-  } catch {
-    // If capture disappeared while the popup was open, keep the settings but mark processing inactive.
-    return { ok: true, inactive: true, revision };
+    if(response?.active===false)return {...response,ok:false,inactive:true,error:"DSP音声経路が停止しています。対象タブでDSPを再度ONにしてください。"};
+    return response || { ok:false,error:"DSP側から応答がありません。",revision };
+  } catch (error) {
+    return {ok:false,error:error?.message||String(error),inactive:true,revision};
   }
 }
 
@@ -397,13 +502,15 @@ async function applyManualSettingsPatch(rawPatch) {
   const changed = diffSettings(previous, next);
   delete changed.enabled;
   delete changed.preset;
-  if (!Object.keys(changed).length) return { ok: true, settings: canonicalSettings, revision: canonicalRevision, changed: {} };
+  if (!Object.keys(changed).length && !runtimeSettingsDirty) return { ok: true, settings: canonicalSettings, revision: canonicalRevision, changed: {} };
 
   canonicalSettings = next;
   const revision = nextRevision();
   await persistCanonical();
-  const runtime = await propagateCanonicalChange(previous, next, changed, revision);
-  return { ok: true, settings: canonicalSettings, revision, changed, runtime };
+  const runtime = await propagateCanonicalChange(previous, next, runtimeSettingsDirty?next:changed, revision);
+  runtimeSettingsDirty=runtime?.ok!==true;
+  await persistCanonical();
+  return { ok: runtime?.ok === true, error:runtime?.error, settings: canonicalSettings, revision, changed, runtime,settingsRuntimeSyncPending:runtimeSettingsDirty };
 }
 
 async function applyExplicitPreset(name) {
@@ -418,8 +525,10 @@ async function applyExplicitPreset(name) {
   await persistCanonical();
   const runtimePatch = { ...changed };
   delete runtimePatch.enabled;
-  const runtime = await propagateCanonicalChange(previous, next, runtimePatch, revision);
-  return { ok: true, settings: canonicalSettings, revision, changed, runtime };
+  const runtime = await propagateCanonicalChange(previous, next, runtimeSettingsDirty?next:runtimePatch, revision);
+  runtimeSettingsDirty=runtime?.ok!==true;
+  await persistCanonical();
+  return { ok: runtime?.ok === true, error:runtime?.error, settings: canonicalSettings, revision, changed, runtime,settingsRuntimeSyncPending:runtimeSettingsDirty };
 }
 
 async function setCanonicalEnabled(enabled) {
@@ -432,15 +541,21 @@ async function setCanonicalEnabled(enabled) {
 
   let runtime;
   if (requested) runtime = await startForActiveTab(canonicalSettings, { revision });
-  else { const tab=await currentYoutubeTab(); runtime=tab?.id ? await stopTabSession(tab.id) : {ok:true}; }
+  else {
+    const live=await getStatus();
+    const tab=await currentYoutubeTab();
+    const globalInput=live?.inputMode==="dj"||live?.inputMode==="external";
+    runtime=globalInput||!tab?.id ? await stopProcessing() : await stopTabSession(tab.id);
+  }
 
   if (!runtime?.ok) {
-    canonicalSettings = sanitizeSettings({ ...canonicalSettings, enabled: false });
+    canonicalSettings = sanitizeSettings({ ...canonicalSettings, enabled: await extensionCaptureActive() });
     revision = nextRevision();
     await persistCanonical();
     return { ok: false, error: runtime?.error || "開始できませんでした", settings: canonicalSettings, revision };
   }
   canonicalSettings = sanitizeSettings({ ...canonicalSettings, enabled:Boolean(runtime?.active ?? requested) });
+  if(requested||!canonicalSettings.enabled)runtimeSettingsDirty=false;
   await persistCanonical();
   return { ok: true, settings: canonicalSettings, revision, runtime, changed: diffSettings(previous, canonicalSettings) };
 }
@@ -480,7 +595,7 @@ try {
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (!message || message.target !== "service-worker") return false;
-  const serialized = new Set(["GET_SETTINGS", "REGISTER_ACTIVE_TAB_GRANT", "APPLY_PATCH", "APPLY_PRESET", "SET_ENABLED", "LIST_YOUTUBE_TABS", "SET_TAB_SESSION", "ARM_DECK", "STOP_DECK", "START_EXTERNAL", "AUTO_MIX", "START", "RESTART", "STOP", "UPDATE_SETTINGS", "SPATIAL_RUNTIME_PATCH", "OFFSCREEN_ENDED"]);
+  const serialized = new Set(["GET_SETTINGS", "REGISTER_ACTIVE_TAB_GRANT", "APPLY_PATCH", "APPLY_PRESET", "SET_ENABLED", "LIST_YOUTUBE_TABS", "SET_TAB_SESSION", "ARM_DECK", "STOP_DECK", "START_EXTERNAL", "AUTO_MIX", "START", "RESTART", "STOP", "UPDATE_SETTINGS", "SPATIAL_RUNTIME_PATCH", "OFFSCREEN_ENDED", "CAPTURE_STATIC_INCIDENT", "CLEAR_STATIC_INCIDENT"]);
   const run = async () => {
     switch (message.type) {
       case "GET_SETTINGS": return getCanonicalSettings();
@@ -489,7 +604,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       case "APPLY_PRESET": return applyExplicitPreset(message.name);
       case "SET_ENABLED": return setCanonicalEnabled(message.enabled);
       case "LIST_YOUTUBE_TABS": return listYoutubeTabs();
-      case "SET_TAB_SESSION": { await loadCanonical(); const tab=(await chrome.tabs.get(message.tabId).catch(()=>null)); if(!tab)return{ok:false,error:"tab not found"}; return message.enabled ? startForTab(tab,canonicalSettings,{revision:canonicalRevision}) : stopTabSession(tab.id); }
+      case "SET_TAB_SESSION": return setTabSession(message.tabId,Boolean(message.enabled));
       case "VIDEO_TELEMETRY": { const tabId=_sender?.tab?.id; if(tabId) try{await chrome.runtime.sendMessage({target:"offscreen",type:"VIDEO_TELEMETRY",tabId,payload:message.payload||{}});}catch{} return {ok:true}; }
       case "ARM_DECK": return armDeck(message.deck);
       case "STOP_DECK": return releaseDeck(message.deck);
@@ -525,10 +640,18 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       case "STOP": return setCanonicalEnabled(false);
       case "UPDATE_SETTINGS": return applyManualSettingsPatch(message.settings || {});
       case "STATUS": return getStatus();
+      case "RUN_OR_QUALITY": return chrome.runtime.sendMessage({target:"offscreen",type:"RUN_OR_QUALITY",durationMs:3000});
+      case "CANCEL_OR_QUALITY": return chrome.runtime.sendMessage({target:"offscreen",type:"CANCEL_OR_QUALITY"});
+      case "RUN_FINAL_QUALITY": return chrome.runtime.sendMessage({target:"offscreen",type:"RUN_FINAL_QUALITY",durationMs:6000});
+      case "CANCEL_FINAL_QUALITY": return chrome.runtime.sendMessage({target:"offscreen",type:"CANCEL_FINAL_QUALITY"});
+      case "CAPTURE_STATIC_INCIDENT": return chrome.runtime.sendMessage({target:"offscreen",type:"CAPTURE_STATIC_INCIDENT"});
+      case "CLEAR_STATIC_INCIDENT": return chrome.runtime.sendMessage({target:"offscreen",type:"CLEAR_STATIC_INCIDENT"});
+      case "RETEST_ATOMIC_GPU": return chrome.runtime.sendMessage({target:"offscreen",type:"RETEST_ATOMIC_GPU"});
       case "OFFSCREEN_ENDED": {
         await loadCanonical();
-        if (canonicalSettings.enabled) {
-          canonicalSettings = sanitizeSettings({ ...canonicalSettings, enabled:false });
+        const active=await extensionCaptureActive();
+        if (canonicalSettings.enabled !== active) {
+          canonicalSettings = sanitizeSettings({ ...canonicalSettings, enabled:active });
           nextRevision(); await persistCanonical();
         }
         return { ok:true };

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OR Reality｜フレーズ比較</title><link rel="stylesheet" href="audio-quality.css"></head>
+<body><main>
+<h1>OR Reality｜フレーズ比較</h1>
+<p>YURIKAで曲を再生して記録を開始し、聴きたいフレーズが通ったところで固定してください。直近10秒を保持します。</p>
+<section class="card"><h2>同じフレーズを記録</h2>
+<label>比較する区間<select id="scope">
+<option value="source">声・楽器の再合成だけ（従来OR → 再合成後）</option>
+<option value="or">OR全体（OR入力 → OR出力）</option>
+<option value="full">DSP全体（入力バス → A/V補正後の再生信号）</option></select></label>
+<div class="buttons"><button id="arm" disabled>記録開始</button><button id="freeze" disabled>今のフレーズを固定</button>
+<button id="clear" disabled>記録を破棄</button></div>
+<p id="state" role="status">再生中のYURIKAを確認しています</p>
+<table><thead><tr><th>測定</th><th>処理前</th><th>処理後</th></tr></thead>
+<tbody><tr><th>RMS</th><td id="rmsA">—</td><td id="rmsB">—</td></tr>
+<tr><th>サンプルピーク</th><td id="pkA">—</td><td id="pkB">—</td></tr></tbody></table>
+<p id="measure">記録中は約0.25秒ごとに更新します。</p><p id="material" class="note"></p></section>
+<section class="card"><h2>音量を合わせて試聴</h2>
+<p id="alignment">区間を固定すると同期状態を表示します。</p>
+<div class="buttons"><button id="a" disabled>Aを聴く</button><button id="b" disabled>Bを聴く</button><button id="live" disabled>通常再生に戻る</button></div>
+<p class="note">A/Bは無作為に割り当てます。再生途中で切り替えると同じ位置から聴けます。フレーズが終わると通常再生に戻ります。</p>
+<label>両方を聴いて、自然に聞こえた方を選ぶ<select id="vote" disabled><option value="">未評価</option><option>A</option><option>B</option><option>同じ</option></select></label>
+<div class="buttons"><button id="reveal" disabled>A/Bの割当を表示</button></div><p id="mapping"></p></section>
+<section class="card"><h2>この区間を保存</h2><div class="buttons">
+<button id="before" disabled>処理前 WAV</button><button id="after" disabled>処理後 WAV</button><button id="json" disabled>比較ログ JSON</button></div>
+<p class="note">WAVは記録した音量・全長のまま保存します。同期位置、試聴ゲイン、設定、測定値、試聴評価はJSONに入ります。</p></section>
+<p><a style="color:#b4dcff" href="validation/or_fix79_browser.html" target="_blank" rel="noopener">テスト音でこのブラウザーのORを確認</a></p>
+</main><script type="module" src="or-phrase-page.mjs"></script></body></html>

@@ -133,10 +133,12 @@
     const reality = Math.min(100, Math.max(0, Number(settings.reality) + 18 * sceneWeight * dna.distance + 12 * multiWeight));
 
     let lowCutHz = Math.max(Number(settings.lowCutHz), profile.lowCutMin);
-    let bassDb = Math.min(Number(settings.bassDb), profile.bassMax);
-    let warmthDb = Number(settings.warmthDb) + profile.warmBias + (0.5 - dna.coolWarm) * 0.65 * sceneWeight;
-    let airDb = Number(settings.airDb) + (dna.coolWarm - 0.5) * 0.9 * sceneWeight + dna.open * 0.25 * sceneWeight;
-    airDb = Math.min(profile.airMax, airDb);
+    // FIX71: manual Basic Sound values are the authority. Scene analysis may add a
+    // small relative trim, but it must not silently clamp a +6 dB UI request to a
+    // lower device-profile ceiling on normal stereo/headphone outputs.
+    let bassDb = Math.max(-6, Math.min(6, Number(settings.bassDb) || 0));
+    let warmthDb = Math.max(-6, Math.min(6, (Number(settings.warmthDb) || 0) + profile.warmBias + (0.5 - dna.coolWarm) * 0.65 * sceneWeight));
+    let airDb = Math.max(-6, Math.min(6, (Number(settings.airDb) || 0) + (dna.coolWarm - 0.5) * 0.9 * sceneWeight + dna.open * 0.25 * sceneWeight));
 
     if (settings.deviceProfile === "smartphone") {
       lowCutHz = Math.max(lowCutHz, 72);
@@ -159,33 +161,21 @@
 
 
   function deriveFastSparkDelta(settings, pulse) {
+    // FIX68: the audible Spark enhancement is retired. The generic transient detector
+    // remains available to independent features such as Impact Liberation.
     const profile = profileFor(settings.deviceProfile);
     const sparkSource = clamp(Number(pulse) || 0);
-    const impactEnabled = settings.impactEnabled !== false;
-    if (!settings.sparkEnabled || sparkSource <= 0) {
-      return { sparkSource, sparkWeight:0, sparkMakeupDb:0, widthDelta:0, detailDelta:0, realityDelta:0, impactWeight:0, impactGain:0, compressorEscape:0 };
-    }
-    const amount = clamp((Number(settings.sparkAmount) || 0) / 100);
-    // Ignore tiny detector motion, then expand clear attacks. Default 45 reaches roughly +0.4 dB at strong hits.
     const active = clamp((sparkSource - 0.10) / 0.90);
-    const curve = Math.pow(active, 0.55);
-    const sparkWeight = clamp(amount * curve * profile.spark);
-    const sparkMakeupDb = Math.min(profile.sparkGainMaxDb, profile.sparkGainMaxDb * Math.pow(sparkWeight, 0.65));
-
-    // Impact Liberation is a second, faster lane. It never cuts the baseline.
-    // More masking stages being active raises the compensation slightly, but all device caps remain hard.
+    const impactEnabled = settings.impactEnabled !== false;
     const impactAmount = impactEnabled ? clamp((Number(settings.impactAmount) || 0) / 100) : 0;
     const impactCurve = Math.pow(active, 0.42);
     const masking = clamp(0.58 + (settings.compressor ? 0.24 : 0) + (settings.roomEnabled ? 0.07 : 0) + (settings.selfDapEnabled ? 0.06 : 0) + ((Number(settings.reality) || 0) / 100) * 0.05);
     const impactWeight = clamp(impactAmount * impactCurve * profile.spark * masking);
     const impactGain = Math.min(profile.impactMax, profile.impactMax * impactWeight);
     const compressorEscape = settings.compressor ? Math.min(0.92, impactWeight * 1.18) : 0;
-
     return {
-      sparkSource, sparkWeight, sparkMakeupDb, impactWeight, impactGain, compressorEscape,
-      widthDelta: 6.0 * sparkWeight,
-      detailDelta: 22.0 * sparkWeight,
-      realityDelta: 7.0 * sparkWeight
+      sparkSource, sparkWeight:0, sparkMakeupDb:0, impactWeight, impactGain, compressorEscape,
+      widthDelta:0, detailDelta:0, realityDelta:0
     };
   }
 

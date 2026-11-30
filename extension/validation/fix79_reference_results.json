@@ -1,0 +1,2624 @@
+{
+  "build": "FIX79",
+  "metric": "SI-SDR in dB against the clean reference, higher is closer",
+  "condition": "48 kHz; 12 notes per condition and class; optional additive accompaniment; known dull/bright shelf coloration; isolated added OR stage, OR 40% × model 65%; no mouth film; manual target class and tone setting",
+  "scope": "Controlled synthetic signals. No listener panel, no assertion of perceived quality.",
+  "rows": [
+    {
+      "kind": "vowel",
+      "withBacking": false,
+      "condition": "dull",
+      "tone": "neutral",
+      "clips": 12,
+      "medianDeltaDb": -0.026475863000895217,
+      "abovePointOne": 1,
+      "belowMinusPointOne": 4,
+      "withinPointOne": 7,
+      "examples": [
+        {
+          "seed": 730567,
+          "f0": 129,
+          "beforeSiSdrDb": 12.652447611522415,
+          "afterSiSdrDb": 12.510749165877117,
+          "deltaDb": -0.14169844564529832,
+          "addedFraction": 0.8711890243902439
+        },
+        {
+          "seed": 732446,
+          "f0": 143.6,
+          "beforeSiSdrDb": 13.994948379928644,
+          "afterSiSdrDb": 13.994948379928644,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 734325,
+          "f0": 158.2,
+          "beforeSiSdrDb": 9.377176846411812,
+          "afterSiSdrDb": 9.314952292016214,
+          "deltaDb": -0.062224554395598375,
+          "addedFraction": 0.9301067073170731
+        },
+        {
+          "seed": 736204,
+          "f0": 172.8,
+          "beforeSiSdrDb": 11.577873423724888,
+          "afterSiSdrDb": 11.590622326191761,
+          "deltaDb": 0.012748902466872991,
+          "addedFraction": 0.9316056910569106
+        },
+        {
+          "seed": 738083,
+          "f0": 187.4,
+          "beforeSiSdrDb": 12.042969066186933,
+          "afterSiSdrDb": 11.902359758661458,
+          "deltaDb": -0.14060930752547485,
+          "addedFraction": 0.9265243902439024
+        },
+        {
+          "seed": 739962,
+          "f0": 202,
+          "beforeSiSdrDb": 16.514772748477103,
+          "afterSiSdrDb": 16.461821022475313,
+          "deltaDb": -0.05295172600179043,
+          "addedFraction": 0.8376270325203252
+        },
+        {
+          "seed": 741841,
+          "f0": 216.6,
+          "beforeSiSdrDb": 15.651896553597062,
+          "afterSiSdrDb": 15.665489487469538,
+          "deltaDb": 0.013592933872475399,
+          "addedFraction": 0.831885162601626
+        },
+        {
+          "seed": 743720,
+          "f0": 231.2,
+          "beforeSiSdrDb": 10.564674092079517,
+          "afterSiSdrDb": 10.430391227878872,
+          "deltaDb": -0.13428286420064595,
+          "addedFraction": 0.9342479674796748
+        },
+        {
+          "seed": 745599,
+          "f0": 245.8,
+          "beforeSiSdrDb": 12.890694488446483,
+          "afterSiSdrDb": 13.293114077487346,
+          "deltaDb": 0.4024195890408624,
+          "addedFraction": 0.9357215447154471
+        },
+        {
+          "seed": 747478,
+          "f0": 260.4,
+          "beforeSiSdrDb": 11.992046962760586,
+          "afterSiSdrDb": 11.519028499841301,
+          "deltaDb": -0.47301846291928484,
+          "addedFraction": 0.9389227642276423
+        },
+        {
+          "seed": 749357,
+          "f0": 275,
+          "beforeSiSdrDb": 18.543021244987845,
+          "afterSiSdrDb": 18.543021244987845,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 751236,
+          "f0": 289.6,
+          "beforeSiSdrDb": 16.446087267257465,
+          "afterSiSdrDb": 16.446087267257465,
+          "deltaDb": 0,
+          "addedFraction": 0
+        }
+      ]
+    },
+    {
+      "kind": "vowel",
+      "withBacking": false,
+      "condition": "dull",
+      "tone": "clear",
+      "clips": 12,
+      "medianDeltaDb": 1.1070509329197353,
+      "abovePointOne": 8,
+      "belowMinusPointOne": 0,
+      "withinPointOne": 4,
+      "examples": [
+        {
+          "seed": 730567,
+          "f0": 129,
+          "beforeSiSdrDb": 12.652447611522415,
+          "afterSiSdrDb": 13.538215531043091,
+          "deltaDb": 0.885767919520676,
+          "addedFraction": 0.8757621951219512
+        },
+        {
+          "seed": 732446,
+          "f0": 143.6,
+          "beforeSiSdrDb": 13.994948379928644,
+          "afterSiSdrDb": 13.994948379928644,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 734325,
+          "f0": 158.2,
+          "beforeSiSdrDb": 9.377176846411812,
+          "afterSiSdrDb": 11.066130429781076,
+          "deltaDb": 1.6889535833692637,
+          "addedFraction": 0.938744918699187
+        },
+        {
+          "seed": 736204,
+          "f0": 172.8,
+          "beforeSiSdrDb": 11.577873423724888,
+          "afterSiSdrDb": 13.690415972733028,
+          "deltaDb": 2.1125425490081398,
+          "addedFraction": 0.9376016260162602
+        },
+        {
+          "seed": 738083,
+          "f0": 187.4,
+          "beforeSiSdrDb": 12.042969066186933,
+          "afterSiSdrDb": 13.69744169339876,
+          "deltaDb": 1.6544726272118275,
+          "addedFraction": 0.9305894308943089
+        },
+        {
+          "seed": 739962,
+          "f0": 202,
+          "beforeSiSdrDb": 16.514772748477103,
+          "afterSiSdrDb": 16.785725951239584,
+          "deltaDb": 0.270953202762481,
+          "addedFraction": 0.8524390243902439
+        },
+        {
+          "seed": 741841,
+          "f0": 216.6,
+          "beforeSiSdrDb": 15.651896553597062,
+          "afterSiSdrDb": 15.722413047119023,
+          "deltaDb": 0.07051649352196065,
+          "addedFraction": 0.8421747967479675
+        },
+        {
+          "seed": 743720,
+          "f0": 231.2,
+          "beforeSiSdrDb": 10.564674092079517,
+          "afterSiSdrDb": 12.119273706739847,
+          "deltaDb": 1.5545996146603294,
+          "addedFraction": 0.9357469512195122
+        },
+        {
+          "seed": 745599,
+          "f0": 245.8,
+          "beforeSiSdrDb": 12.890694488446483,
+          "afterSiSdrDb": 15.69809841929587,
+          "deltaDb": 2.8074039308493877,
+          "addedFraction": 0.9378302845528456
+        },
+        {
+          "seed": 747478,
+          "f0": 260.4,
+          "beforeSiSdrDb": 11.992046962760586,
+          "afterSiSdrDb": 13.32038090907938,
+          "deltaDb": 1.3283339463187946,
+          "addedFraction": 0.9397865853658537
+        },
+        {
+          "seed": 749357,
+          "f0": 275,
+          "beforeSiSdrDb": 18.543021244987845,
+          "afterSiSdrDb": 18.543021244987845,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 751236,
+          "f0": 289.6,
+          "beforeSiSdrDb": 16.446087267257465,
+          "afterSiSdrDb": 16.446087267257465,
+          "deltaDb": 0,
+          "addedFraction": 0
+        }
+      ]
+    },
+    {
+      "kind": "vowel",
+      "withBacking": false,
+      "condition": "dull",
+      "tone": "soft",
+      "clips": 12,
+      "medianDeltaDb": -0.986727378616802,
+      "abovePointOne": 0,
+      "belowMinusPointOne": 8,
+      "withinPointOne": 4,
+      "examples": [
+        {
+          "seed": 730567,
+          "f0": 129,
+          "beforeSiSdrDb": 12.652447611522415,
+          "afterSiSdrDb": 11.815080248199854,
+          "deltaDb": -0.8373673633225618,
+          "addedFraction": 0.8716717479674797
+        },
+        {
+          "seed": 732446,
+          "f0": 143.6,
+          "beforeSiSdrDb": 13.994948379928644,
+          "afterSiSdrDb": 13.994948379928644,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 734325,
+          "f0": 158.2,
+          "beforeSiSdrDb": 9.377176846411812,
+          "afterSiSdrDb": 7.967027962231322,
+          "deltaDb": -1.4101488841804901,
+          "addedFraction": 0.9383892276422764
+        },
+        {
+          "seed": 736204,
+          "f0": 172.8,
+          "beforeSiSdrDb": 11.577873423724888,
+          "afterSiSdrDb": 10.240081811445407,
+          "deltaDb": -1.3377916122794815,
+          "addedFraction": 0.9365853658536586
+        },
+        {
+          "seed": 738083,
+          "f0": 187.4,
+          "beforeSiSdrDb": 12.042969066186933,
+          "afterSiSdrDb": 10.720708251932546,
+          "deltaDb": -1.3222608142543866,
+          "addedFraction": 0.9297510162601627
+        },
+        {
+          "seed": 739962,
+          "f0": 202,
+          "beforeSiSdrDb": 16.514772748477103,
+          "afterSiSdrDb": 16.278729913360017,
+          "deltaDb": -0.23604283511708601,
+          "addedFraction": 0.8600609756097561
+        },
+        {
+          "seed": 741841,
+          "f0": 216.6,
+          "beforeSiSdrDb": 15.651896553597062,
+          "afterSiSdrDb": 15.630296979487227,
+          "deltaDb": -0.021599574109835373,
+          "addedFraction": 0.8312754065040651
+        },
+        {
+          "seed": 743720,
+          "f0": 231.2,
+          "beforeSiSdrDb": 10.564674092079517,
+          "afterSiSdrDb": 9.003618097055499,
+          "deltaDb": -1.5610559950240184,
+          "addedFraction": 0.938135162601626
+        },
+        {
+          "seed": 745599,
+          "f0": 245.8,
+          "beforeSiSdrDb": 12.890694488446483,
+          "afterSiSdrDb": 11.75460709453544,
+          "deltaDb": -1.1360873939110423,
+          "addedFraction": 0.9358739837398374
+        },
+        {
+          "seed": 747478,
+          "f0": 260.4,
+          "beforeSiSdrDb": 11.992046962760586,
+          "afterSiSdrDb": 10.281219408538558,
+          "deltaDb": -1.7108275542220284,
+          "addedFraction": 0.9401168699186991
+        },
+        {
+          "seed": 749357,
+          "f0": 275,
+          "beforeSiSdrDb": 18.543021244987845,
+          "afterSiSdrDb": 18.543021244987845,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 751236,
+          "f0": 289.6,
+          "beforeSiSdrDb": 16.446087267257465,
+          "afterSiSdrDb": 16.446087267257465,
+          "deltaDb": 0,
+          "addedFraction": 0
+        }
+      ]
+    },
+    {
+      "kind": "vowel",
+      "withBacking": true,
+      "condition": "dull",
+      "tone": "neutral",
+      "clips": 12,
+      "medianDeltaDb": 0,
+      "abovePointOne": 0,
+      "belowMinusPointOne": 0,
+      "withinPointOne": 12,
+      "examples": [
+        {
+          "seed": 730567,
+          "f0": 129,
+          "beforeSiSdrDb": 12.959058641777244,
+          "afterSiSdrDb": 12.8939451731118,
+          "deltaDb": -0.06511346866544265,
+          "addedFraction": 0.8608231707317073
+        },
+        {
+          "seed": 732446,
+          "f0": 143.6,
+          "beforeSiSdrDb": 14.281116335396476,
+          "afterSiSdrDb": 14.281116335396476,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 734325,
+          "f0": 158.2,
+          "beforeSiSdrDb": 9.753258553543114,
+          "afterSiSdrDb": 9.752687695144182,
+          "deltaDb": -0.000570858398932117,
+          "addedFraction": 0.5732215447154472
+        },
+        {
+          "seed": 736204,
+          "f0": 172.8,
+          "beforeSiSdrDb": 11.801361167145876,
+          "afterSiSdrDb": 11.79082208153456,
+          "deltaDb": -0.010539085611315002,
+          "addedFraction": 0.8013973577235772
+        },
+        {
+          "seed": 738083,
+          "f0": 187.4,
+          "beforeSiSdrDb": 12.304399631435247,
+          "afterSiSdrDb": 12.306643986802525,
+          "deltaDb": 0.0022443553672779615,
+          "addedFraction": 0.3076981707317073
+        },
+        {
+          "seed": 739962,
+          "f0": 202,
+          "beforeSiSdrDb": 16.607140002572443,
+          "afterSiSdrDb": 16.580075702507667,
+          "deltaDb": -0.027064300064775892,
+          "addedFraction": 0.6007367886178862
+        },
+        {
+          "seed": 741841,
+          "f0": 216.6,
+          "beforeSiSdrDb": 15.795487587267655,
+          "afterSiSdrDb": 15.796221686303593,
+          "deltaDb": 0.0007340990359381294,
+          "addedFraction": 0.2096798780487805
+        },
+        {
+          "seed": 743720,
+          "f0": 231.2,
+          "beforeSiSdrDb": 10.731327667488477,
+          "afterSiSdrDb": 10.731327667488477,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 745599,
+          "f0": 245.8,
+          "beforeSiSdrDb": 13.018958616311629,
+          "afterSiSdrDb": 13.031868105285177,
+          "deltaDb": 0.012909488973548378,
+          "addedFraction": 0.22685467479674798
+        },
+        {
+          "seed": 747478,
+          "f0": 260.4,
+          "beforeSiSdrDb": 12.075192380320388,
+          "afterSiSdrDb": 11.986998666542075,
+          "deltaDb": -0.08819371377831331,
+          "addedFraction": 0.6024136178861789
+        },
+        {
+          "seed": 749357,
+          "f0": 275,
+          "beforeSiSdrDb": 18.656458104679334,
+          "afterSiSdrDb": 18.656458104679334,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 751236,
+          "f0": 289.6,
+          "beforeSiSdrDb": 16.614411658413147,
+          "afterSiSdrDb": 16.614411658413147,
+          "deltaDb": 0,
+          "addedFraction": 0
+        }
+      ]
+    },
+    {
+      "kind": "vowel",
+      "withBacking": true,
+      "condition": "dull",
+      "tone": "clear",
+      "clips": 12,
+      "medianDeltaDb": 0.11056293249746307,
+      "abovePointOne": 6,
+      "belowMinusPointOne": 0,
+      "withinPointOne": 6,
+      "examples": [
+        {
+          "seed": 730567,
+          "f0": 129,
+          "beforeSiSdrDb": 12.959058641777244,
+          "afterSiSdrDb": 13.539477620869791,
+          "deltaDb": 0.5804189790925474,
+          "addedFraction": 0.8693089430894309
+        },
+        {
+          "seed": 732446,
+          "f0": 143.6,
+          "beforeSiSdrDb": 14.281116335396476,
+          "afterSiSdrDb": 14.281116335396476,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 734325,
+          "f0": 158.2,
+          "beforeSiSdrDb": 9.753258553543114,
+          "afterSiSdrDb": 10.085927126884059,
+          "deltaDb": 0.33266857334094446,
+          "addedFraction": 0.5969512195121951
+        },
+        {
+          "seed": 736204,
+          "f0": 172.8,
+          "beforeSiSdrDb": 11.801361167145876,
+          "afterSiSdrDb": 12.80192776020441,
+          "deltaDb": 1.0005665930585348,
+          "addedFraction": 0.8248983739837399
+        },
+        {
+          "seed": 738083,
+          "f0": 187.4,
+          "beforeSiSdrDb": 12.304399631435247,
+          "afterSiSdrDb": 12.45629871622754,
+          "deltaDb": 0.15189908479229253,
+          "addedFraction": 0.32454268292682925
+        },
+        {
+          "seed": 739962,
+          "f0": 202,
+          "beforeSiSdrDb": 16.607140002572443,
+          "afterSiSdrDb": 16.74512365605669,
+          "deltaDb": 0.13798365348424824,
+          "addedFraction": 0.6352642276422764
+        },
+        {
+          "seed": 741841,
+          "f0": 216.6,
+          "beforeSiSdrDb": 15.795487587267655,
+          "afterSiSdrDb": 15.80497612107216,
+          "deltaDb": 0.00948853380450565,
+          "addedFraction": 0.22479674796747967
+        },
+        {
+          "seed": 743720,
+          "f0": 231.2,
+          "beforeSiSdrDb": 10.731327667488477,
+          "afterSiSdrDb": 10.731327667488477,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 745599,
+          "f0": 245.8,
+          "beforeSiSdrDb": 13.018958616311629,
+          "afterSiSdrDb": 13.102100827822307,
+          "deltaDb": 0.08314221151067791,
+          "addedFraction": 0.27225609756097563
+        },
+        {
+          "seed": 747478,
+          "f0": 260.4,
+          "beforeSiSdrDb": 12.075192380320388,
+          "afterSiSdrDb": 12.304289484970036,
+          "deltaDb": 0.2290971046496484,
+          "addedFraction": 0.6282774390243903
+        },
+        {
+          "seed": 749357,
+          "f0": 275,
+          "beforeSiSdrDb": 18.656458104679334,
+          "afterSiSdrDb": 18.656458104679334,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 751236,
+          "f0": 289.6,
+          "beforeSiSdrDb": 16.614411658413147,
+          "afterSiSdrDb": 16.614411658413147,
+          "deltaDb": 0,
+          "addedFraction": 0
+        }
+      ]
+    },
+    {
+      "kind": "vowel",
+      "withBacking": true,
+      "condition": "dull",
+      "tone": "soft",
+      "clips": 12,
+      "medianDeltaDb": -0.07735453572842665,
+      "abovePointOne": 0,
+      "belowMinusPointOne": 6,
+      "withinPointOne": 6,
+      "examples": [
+        {
+          "seed": 730567,
+          "f0": 129,
+          "beforeSiSdrDb": 12.959058641777244,
+          "afterSiSdrDb": 12.44410612905783,
+          "deltaDb": -0.5149525127194128,
+          "addedFraction": 0.8667682926829269
+        },
+        {
+          "seed": 732446,
+          "f0": 143.6,
+          "beforeSiSdrDb": 14.281116335396476,
+          "afterSiSdrDb": 14.281116335396476,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 734325,
+          "f0": 158.2,
+          "beforeSiSdrDb": 9.753258553543114,
+          "afterSiSdrDb": 9.483199447032764,
+          "deltaDb": -0.2700591065103506,
+          "addedFraction": 0.5866615853658537
+        },
+        {
+          "seed": 736204,
+          "f0": 172.8,
+          "beforeSiSdrDb": 11.801361167145876,
+          "afterSiSdrDb": 11.063819040159458,
+          "deltaDb": -0.7375421269864173,
+          "addedFraction": 0.8269817073170732
+        },
+        {
+          "seed": 738083,
+          "f0": 187.4,
+          "beforeSiSdrDb": 12.304399631435247,
+          "afterSiSdrDb": 12.191992987592515,
+          "deltaDb": -0.11240664384273202,
+          "addedFraction": 0.31910569105691056
+        },
+        {
+          "seed": 739962,
+          "f0": 202,
+          "beforeSiSdrDb": 16.607140002572443,
+          "afterSiSdrDb": 16.485324945168628,
+          "deltaDb": -0.12181505740381482,
+          "addedFraction": 0.6348323170731708
+        },
+        {
+          "seed": 741841,
+          "f0": 216.6,
+          "beforeSiSdrDb": 15.795487587267655,
+          "afterSiSdrDb": 15.790852887394852,
+          "deltaDb": -0.004634699872802628,
+          "addedFraction": 0.22169715447154473
+        },
+        {
+          "seed": 743720,
+          "f0": 231.2,
+          "beforeSiSdrDb": 10.731327667488477,
+          "afterSiSdrDb": 10.731327667488477,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 745599,
+          "f0": 245.8,
+          "beforeSiSdrDb": 13.018958616311629,
+          "afterSiSdrDb": 12.976656188697508,
+          "deltaDb": -0.042302427614121285,
+          "addedFraction": 0.24654471544715448
+        },
+        {
+          "seed": 747478,
+          "f0": 260.4,
+          "beforeSiSdrDb": 12.075192380320388,
+          "afterSiSdrDb": 11.739636674391583,
+          "deltaDb": -0.33555570592880457,
+          "addedFraction": 0.6351626016260162
+        },
+        {
+          "seed": 749357,
+          "f0": 275,
+          "beforeSiSdrDb": 18.656458104679334,
+          "afterSiSdrDb": 18.656458104679334,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 751236,
+          "f0": 289.6,
+          "beforeSiSdrDb": 16.614411658413147,
+          "afterSiSdrDb": 16.614411658413147,
+          "deltaDb": 0,
+          "addedFraction": 0
+        }
+      ]
+    },
+    {
+      "kind": "pluck",
+      "withBacking": false,
+      "condition": "dull",
+      "tone": "neutral",
+      "clips": 12,
+      "medianDeltaDb": -0.002903843959370711,
+      "abovePointOne": 0,
+      "belowMinusPointOne": 3,
+      "withinPointOne": 9,
+      "examples": [
+        {
+          "seed": 730567,
+          "f0": 129,
+          "beforeSiSdrDb": 15.60048931487961,
+          "afterSiSdrDb": 15.65419252210156,
+          "deltaDb": 0.05370320722195032,
+          "addedFraction": 0.5303353658536586
+        },
+        {
+          "seed": 732446,
+          "f0": 143.6,
+          "beforeSiSdrDb": 16.58317363590723,
+          "afterSiSdrDb": 16.642757677601164,
+          "deltaDb": 0.05958404169393461,
+          "addedFraction": 0.817454268292683
+        },
+        {
+          "seed": 734325,
+          "f0": 158.2,
+          "beforeSiSdrDb": 15.276384331098779,
+          "afterSiSdrDb": 15.276219287499233,
+          "deltaDb": -0.00016504359954616632,
+          "addedFraction": 0.5623983739837398
+        },
+        {
+          "seed": 736204,
+          "f0": 172.8,
+          "beforeSiSdrDb": 16.32036279658236,
+          "afterSiSdrDb": 16.362352460898713,
+          "deltaDb": 0.04198966431635398,
+          "addedFraction": 0.8652693089430894
+        },
+        {
+          "seed": 738083,
+          "f0": 187.4,
+          "beforeSiSdrDb": 15.098425973528633,
+          "afterSiSdrDb": 15.068828555273665,
+          "deltaDb": -0.029597418254967423,
+          "addedFraction": 0.4372967479674797
+        },
+        {
+          "seed": 739962,
+          "f0": 202,
+          "beforeSiSdrDb": 16.18001381815285,
+          "afterSiSdrDb": 16.25514182681033,
+          "deltaDb": 0.07512800865747948,
+          "addedFraction": 0.792505081300813
+        },
+        {
+          "seed": 741841,
+          "f0": 216.6,
+          "beforeSiSdrDb": 15.047527533400098,
+          "afterSiSdrDb": 15.070818467034844,
+          "deltaDb": 0.02329093363474577,
+          "addedFraction": 0.5353404471544716
+        },
+        {
+          "seed": 743720,
+          "f0": 231.2,
+          "beforeSiSdrDb": 13.86221931266424,
+          "afterSiSdrDb": 13.82427940456494,
+          "deltaDb": -0.03793990809930037,
+          "addedFraction": 0.7317073170731707
+        },
+        {
+          "seed": 745599,
+          "f0": 245.8,
+          "beforeSiSdrDb": 14.946466149674368,
+          "afterSiSdrDb": 14.940823505355173,
+          "deltaDb": -0.005642644319195256,
+          "addedFraction": 0.8904471544715448
+        },
+        {
+          "seed": 747478,
+          "f0": 260.4,
+          "beforeSiSdrDb": 13.961134296025923,
+          "afterSiSdrDb": 13.786893540162627,
+          "deltaDb": -0.17424075586329657,
+          "addedFraction": 0.8432418699186992
+        },
+        {
+          "seed": 749357,
+          "f0": 275,
+          "beforeSiSdrDb": 15.075155108384525,
+          "afterSiSdrDb": 14.823273273589685,
+          "deltaDb": -0.2518818347948404,
+          "addedFraction": 0.9059959349593496
+        },
+        {
+          "seed": 751236,
+          "f0": 289.6,
+          "beforeSiSdrDb": 14.09822796529927,
+          "afterSiSdrDb": 13.802356772104387,
+          "deltaDb": -0.2958711931948823,
+          "addedFraction": 0.5434197154471545
+        }
+      ]
+    },
+    {
+      "kind": "pluck",
+      "withBacking": false,
+      "condition": "dull",
+      "tone": "clear",
+      "clips": 12,
+      "medianDeltaDb": 0.5753449239485642,
+      "abovePointOne": 12,
+      "belowMinusPointOne": 0,
+      "withinPointOne": 0,
+      "examples": [
+        {
+          "seed": 730567,
+          "f0": 129,
+          "beforeSiSdrDb": 15.60048931487961,
+          "afterSiSdrDb": 16.174815908296047,
+          "deltaDb": 0.574326593416437,
+          "addedFraction": 0.5547510162601627
+        },
+        {
+          "seed": 732446,
+          "f0": 143.6,
+          "beforeSiSdrDb": 16.58317363590723,
+          "afterSiSdrDb": 17.07934976646816,
+          "deltaDb": 0.49617613056092935,
+          "addedFraction": 0.8102134146341463
+        },
+        {
+          "seed": 734325,
+          "f0": 158.2,
+          "beforeSiSdrDb": 15.276384331098779,
+          "afterSiSdrDb": 15.377882111670338,
+          "deltaDb": 0.10149778057155956,
+          "addedFraction": 0.6421493902439024
+        },
+        {
+          "seed": 736204,
+          "f0": 172.8,
+          "beforeSiSdrDb": 16.32036279658236,
+          "afterSiSdrDb": 17.25567664288264,
+          "deltaDb": 0.9353138463002821,
+          "addedFraction": 0.8713668699186992
+        },
+        {
+          "seed": 738083,
+          "f0": 187.4,
+          "beforeSiSdrDb": 15.098425973528633,
+          "afterSiSdrDb": 15.528624696493107,
+          "deltaDb": 0.4301987229644748,
+          "addedFraction": 0.4642530487804878
+        },
+        {
+          "seed": 739962,
+          "f0": 202,
+          "beforeSiSdrDb": 16.18001381815285,
+          "afterSiSdrDb": 17.11876142214399,
+          "deltaDb": 0.9387476039911391,
+          "addedFraction": 0.8308434959349593
+        },
+        {
+          "seed": 741841,
+          "f0": 216.6,
+          "beforeSiSdrDb": 15.047527533400098,
+          "afterSiSdrDb": 15.570426322100886,
+          "deltaDb": 0.5228987887007879,
+          "addedFraction": 0.5722052845528456
+        },
+        {
+          "seed": 743720,
+          "f0": 231.2,
+          "beforeSiSdrDb": 13.86221931266424,
+          "afterSiSdrDb": 14.523495496939693,
+          "deltaDb": 0.6612761842754526,
+          "addedFraction": 0.7427337398373983
+        },
+        {
+          "seed": 745599,
+          "f0": 245.8,
+          "beforeSiSdrDb": 14.946466149674368,
+          "afterSiSdrDb": 16.12039740963488,
+          "deltaDb": 1.1739312599605114,
+          "addedFraction": 0.8972306910569106
+        },
+        {
+          "seed": 747478,
+          "f0": 260.4,
+          "beforeSiSdrDb": 13.961134296025923,
+          "afterSiSdrDb": 14.537497550506615,
+          "deltaDb": 0.5763632544806914,
+          "addedFraction": 0.8668445121951219
+        },
+        {
+          "seed": 749357,
+          "f0": 275,
+          "beforeSiSdrDb": 15.075155108384525,
+          "afterSiSdrDb": 15.943453841347084,
+          "deltaDb": 0.8682987329625593,
+          "addedFraction": 0.9050558943089431
+        },
+        {
+          "seed": 751236,
+          "f0": 289.6,
+          "beforeSiSdrDb": 14.09822796529927,
+          "afterSiSdrDb": 14.454388939735798,
+          "deltaDb": 0.35616097443652883,
+          "addedFraction": 0.5559705284552846
+        }
+      ]
+    },
+    {
+      "kind": "pluck",
+      "withBacking": false,
+      "condition": "dull",
+      "tone": "soft",
+      "clips": 12,
+      "medianDeltaDb": -0.3740384312514511,
+      "abovePointOne": 0,
+      "belowMinusPointOne": 11,
+      "withinPointOne": 1,
+      "examples": [
+        {
+          "seed": 730567,
+          "f0": 129,
+          "beforeSiSdrDb": 15.60048931487961,
+          "afterSiSdrDb": 15.425544515366996,
+          "deltaDb": -0.17494479951261432,
+          "addedFraction": 0.5261178861788618
+        },
+        {
+          "seed": 732446,
+          "f0": 143.6,
+          "beforeSiSdrDb": 16.58317363590723,
+          "afterSiSdrDb": 16.4502691498372,
+          "deltaDb": -0.13290448607002858,
+          "addedFraction": 0.8173780487804878
+        },
+        {
+          "seed": 734325,
+          "f0": 158.2,
+          "beforeSiSdrDb": 15.276384331098779,
+          "afterSiSdrDb": 15.233625270479514,
+          "deltaDb": -0.04275906061926449,
+          "addedFraction": 0.5589176829268293
+        },
+        {
+          "seed": 736204,
+          "f0": 172.8,
+          "beforeSiSdrDb": 16.32036279658236,
+          "afterSiSdrDb": 15.937027028803737,
+          "deltaDb": -0.38333576777862177,
+          "addedFraction": 0.8804115853658536
+        },
+        {
+          "seed": 738083,
+          "f0": 187.4,
+          "beforeSiSdrDb": 15.098425973528633,
+          "afterSiSdrDb": 14.777139384049987,
+          "deltaDb": -0.3212865894786461,
+          "addedFraction": 0.43666158536585364
+        },
+        {
+          "seed": 739962,
+          "f0": 202,
+          "beforeSiSdrDb": 16.18001381815285,
+          "afterSiSdrDb": 15.81527272342857,
+          "deltaDb": -0.3647410947242804,
+          "addedFraction": 0.780665650406504
+        },
+        {
+          "seed": 741841,
+          "f0": 216.6,
+          "beforeSiSdrDb": 15.047527533400098,
+          "afterSiSdrDb": 14.748794346653323,
+          "deltaDb": -0.29873318674677485,
+          "addedFraction": 0.5257621951219512
+        },
+        {
+          "seed": 743720,
+          "f0": 231.2,
+          "beforeSiSdrDb": 13.86221931266424,
+          "afterSiSdrDb": 13.25104706134705,
+          "deltaDb": -0.6111722513171909,
+          "addedFraction": 0.7253048780487805
+        },
+        {
+          "seed": 745599,
+          "f0": 245.8,
+          "beforeSiSdrDb": 14.946466149674368,
+          "afterSiSdrDb": 14.032985346821224,
+          "deltaDb": -0.9134808028531438,
+          "addedFraction": 0.8935721544715447
+        },
+        {
+          "seed": 747478,
+          "f0": 260.4,
+          "beforeSiSdrDb": 13.961134296025923,
+          "afterSiSdrDb": 13.171539452959319,
+          "deltaDb": -0.7895948430666042,
+          "addedFraction": 0.8405487804878049
+        },
+        {
+          "seed": 749357,
+          "f0": 275,
+          "beforeSiSdrDb": 15.075155108384525,
+          "afterSiSdrDb": 13.9466628667627,
+          "deltaDb": -1.1284922416218244,
+          "addedFraction": 0.911915650406504
+        },
+        {
+          "seed": 751236,
+          "f0": 289.6,
+          "beforeSiSdrDb": 14.09822796529927,
+          "afterSiSdrDb": 13.254112921162026,
+          "deltaDb": -0.8441150441372436,
+          "addedFraction": 0.5428607723577236
+        }
+      ]
+    },
+    {
+      "kind": "pluck",
+      "withBacking": true,
+      "condition": "dull",
+      "tone": "neutral",
+      "clips": 12,
+      "medianDeltaDb": 0,
+      "abovePointOne": 0,
+      "belowMinusPointOne": 0,
+      "withinPointOne": 12,
+      "examples": [
+        {
+          "seed": 730567,
+          "f0": 129,
+          "beforeSiSdrDb": 18.238447717288988,
+          "afterSiSdrDb": 18.238447717288988,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 732446,
+          "f0": 143.6,
+          "beforeSiSdrDb": 18.22073342509703,
+          "afterSiSdrDb": 18.220741015646105,
+          "deltaDb": 0.000007590549074620867,
+          "addedFraction": 0.030157520325203253
+        },
+        {
+          "seed": 734325,
+          "f0": 158.2,
+          "beforeSiSdrDb": 18.011438058503945,
+          "afterSiSdrDb": 18.011438058503945,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 736204,
+          "f0": 172.8,
+          "beforeSiSdrDb": 17.560049460480013,
+          "afterSiSdrDb": 17.560049460480013,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 738083,
+          "f0": 187.4,
+          "beforeSiSdrDb": 18.26057776142381,
+          "afterSiSdrDb": 18.26057776142381,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 739962,
+          "f0": 202,
+          "beforeSiSdrDb": 16.96999226152633,
+          "afterSiSdrDb": 16.96999226152633,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 741841,
+          "f0": 216.6,
+          "beforeSiSdrDb": 17.552581760858445,
+          "afterSiSdrDb": 17.552581760858445,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 743720,
+          "f0": 231.2,
+          "beforeSiSdrDb": 16.06658060302729,
+          "afterSiSdrDb": 16.06658060302729,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 745599,
+          "f0": 245.8,
+          "beforeSiSdrDb": 15.802873419875576,
+          "afterSiSdrDb": 15.802384837569987,
+          "deltaDb": -0.0004885823055893468,
+          "addedFraction": 0.03460365853658537
+        },
+        {
+          "seed": 747478,
+          "f0": 260.4,
+          "beforeSiSdrDb": 15.53071981371547,
+          "afterSiSdrDb": 15.53071981371547,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 749357,
+          "f0": 275,
+          "beforeSiSdrDb": 16.378857509539174,
+          "afterSiSdrDb": 16.378857509539174,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 751236,
+          "f0": 289.6,
+          "beforeSiSdrDb": 17.75720281497262,
+          "afterSiSdrDb": 17.75720281497262,
+          "deltaDb": 0,
+          "addedFraction": 0
+        }
+      ]
+    },
+    {
+      "kind": "pluck",
+      "withBacking": true,
+      "condition": "dull",
+      "tone": "clear",
+      "clips": 12,
+      "medianDeltaDb": 0,
+      "abovePointOne": 0,
+      "belowMinusPointOne": 0,
+      "withinPointOne": 12,
+      "examples": [
+        {
+          "seed": 730567,
+          "f0": 129,
+          "beforeSiSdrDb": 18.238447717288988,
+          "afterSiSdrDb": 18.238447717288988,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 732446,
+          "f0": 143.6,
+          "beforeSiSdrDb": 18.22073342509703,
+          "afterSiSdrDb": 18.259962543277947,
+          "deltaDb": 0.039229118180916345,
+          "addedFraction": 0.0494410569105691
+        },
+        {
+          "seed": 734325,
+          "f0": 158.2,
+          "beforeSiSdrDb": 18.011438058503945,
+          "afterSiSdrDb": 18.011438058503945,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 736204,
+          "f0": 172.8,
+          "beforeSiSdrDb": 17.560049460480013,
+          "afterSiSdrDb": 17.560049460480013,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 738083,
+          "f0": 187.4,
+          "beforeSiSdrDb": 18.26057776142381,
+          "afterSiSdrDb": 18.26057776142381,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 739962,
+          "f0": 202,
+          "beforeSiSdrDb": 16.96999226152633,
+          "afterSiSdrDb": 16.96999226152633,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 741841,
+          "f0": 216.6,
+          "beforeSiSdrDb": 17.552581760858445,
+          "afterSiSdrDb": 17.552581760858445,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 743720,
+          "f0": 231.2,
+          "beforeSiSdrDb": 16.06658060302729,
+          "afterSiSdrDb": 16.06658060302729,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 745599,
+          "f0": 245.8,
+          "beforeSiSdrDb": 15.802873419875576,
+          "afterSiSdrDb": 15.825977575229178,
+          "deltaDb": 0.023104155353601996,
+          "addedFraction": 0.05520833333333333
+        },
+        {
+          "seed": 747478,
+          "f0": 260.4,
+          "beforeSiSdrDb": 15.53071981371547,
+          "afterSiSdrDb": 15.53071981371547,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 749357,
+          "f0": 275,
+          "beforeSiSdrDb": 16.378857509539174,
+          "afterSiSdrDb": 16.378857509539174,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 751236,
+          "f0": 289.6,
+          "beforeSiSdrDb": 17.75720281497262,
+          "afterSiSdrDb": 17.75720281497262,
+          "deltaDb": 0,
+          "addedFraction": 0
+        }
+      ]
+    },
+    {
+      "kind": "pluck",
+      "withBacking": true,
+      "condition": "dull",
+      "tone": "soft",
+      "clips": 12,
+      "medianDeltaDb": 0,
+      "abovePointOne": 0,
+      "belowMinusPointOne": 0,
+      "withinPointOne": 12,
+      "examples": [
+        {
+          "seed": 730567,
+          "f0": 129,
+          "beforeSiSdrDb": 18.238447717288988,
+          "afterSiSdrDb": 18.238447717288988,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 732446,
+          "f0": 143.6,
+          "beforeSiSdrDb": 18.22073342509703,
+          "afterSiSdrDb": 18.203122391022358,
+          "deltaDb": -0.01761103407467246,
+          "addedFraction": 0.0381859756097561
+        },
+        {
+          "seed": 734325,
+          "f0": 158.2,
+          "beforeSiSdrDb": 18.011438058503945,
+          "afterSiSdrDb": 18.011438058503945,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 736204,
+          "f0": 172.8,
+          "beforeSiSdrDb": 17.560049460480013,
+          "afterSiSdrDb": 17.560049460480013,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 738083,
+          "f0": 187.4,
+          "beforeSiSdrDb": 18.26057776142381,
+          "afterSiSdrDb": 18.26057776142381,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 739962,
+          "f0": 202,
+          "beforeSiSdrDb": 16.96999226152633,
+          "afterSiSdrDb": 16.96999226152633,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 741841,
+          "f0": 216.6,
+          "beforeSiSdrDb": 17.552581760858445,
+          "afterSiSdrDb": 17.552581760858445,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 743720,
+          "f0": 231.2,
+          "beforeSiSdrDb": 16.06658060302729,
+          "afterSiSdrDb": 16.06658060302729,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 745599,
+          "f0": 245.8,
+          "beforeSiSdrDb": 15.802873419875576,
+          "afterSiSdrDb": 15.784961516223419,
+          "deltaDb": -0.017911903652157335,
+          "addedFraction": 0.04791666666666667
+        },
+        {
+          "seed": 747478,
+          "f0": 260.4,
+          "beforeSiSdrDb": 15.53071981371547,
+          "afterSiSdrDb": 15.53071981371547,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 749357,
+          "f0": 275,
+          "beforeSiSdrDb": 16.378857509539174,
+          "afterSiSdrDb": 16.378857509539174,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 751236,
+          "f0": 289.6,
+          "beforeSiSdrDb": 17.75720281497262,
+          "afterSiSdrDb": 17.75720281497262,
+          "deltaDb": 0,
+          "addedFraction": 0
+        }
+      ]
+    },
+    {
+      "kind": "vowel",
+      "withBacking": false,
+      "condition": "bright",
+      "tone": "neutral",
+      "clips": 12,
+      "medianDeltaDb": 0.02503355130999907,
+      "abovePointOne": 3,
+      "belowMinusPointOne": 1,
+      "withinPointOne": 8,
+      "examples": [
+        {
+          "seed": 584293,
+          "f0": 154,
+          "beforeSiSdrDb": 17.314156401025468,
+          "afterSiSdrDb": 17.380359544896894,
+          "deltaDb": 0.06620314387142656,
+          "addedFraction": 0.928760162601626
+        },
+        {
+          "seed": 586172,
+          "f0": 168.6,
+          "beforeSiSdrDb": 21.71595852574825,
+          "afterSiSdrDb": 21.71595852574825,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 588051,
+          "f0": 183.2,
+          "beforeSiSdrDb": 19.38437865150712,
+          "afterSiSdrDb": 19.65115438781823,
+          "deltaDb": 0.26677573631111073,
+          "addedFraction": 0.8885162601626017
+        },
+        {
+          "seed": 589930,
+          "f0": 197.8,
+          "beforeSiSdrDb": 17.867654170980337,
+          "afterSiSdrDb": 17.901233151941774,
+          "deltaDb": 0.033578980961436855,
+          "addedFraction": 0.938084349593496
+        },
+        {
+          "seed": 591809,
+          "f0": 212.4,
+          "beforeSiSdrDb": 18.494859880475328,
+          "afterSiSdrDb": 18.12576885786491,
+          "deltaDb": -0.3690910226104194,
+          "addedFraction": 0.9378810975609756
+        },
+        {
+          "seed": 593688,
+          "f0": 227,
+          "beforeSiSdrDb": 20.479405686555438,
+          "afterSiSdrDb": 21.476146575427624,
+          "deltaDb": 0.9967408888721856,
+          "addedFraction": 0.9315040650406504
+        },
+        {
+          "seed": 595567,
+          "f0": 241.6,
+          "beforeSiSdrDb": 22.349202911939273,
+          "afterSiSdrDb": 22.349202911939273,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 597446,
+          "f0": 256.2,
+          "beforeSiSdrDb": 18.640763346608612,
+          "afterSiSdrDb": 18.657251468267173,
+          "deltaDb": 0.016488121658561283,
+          "addedFraction": 0.773119918699187
+        },
+        {
+          "seed": 599325,
+          "f0": 270.8,
+          "beforeSiSdrDb": 18.045462661389667,
+          "afterSiSdrDb": 18.128356605597446,
+          "deltaDb": 0.08289394420777896,
+          "addedFraction": 0.9331808943089431
+        },
+        {
+          "seed": 601204,
+          "f0": 285.4,
+          "beforeSiSdrDb": 19.41521723315933,
+          "afterSiSdrDb": 20.296534391675294,
+          "deltaDb": 0.8813171585159658,
+          "addedFraction": 0.9184451219512195
+        },
+        {
+          "seed": 603083,
+          "f0": 300,
+          "beforeSiSdrDb": 20.503819656478612,
+          "afterSiSdrDb": 20.459051412694443,
+          "deltaDb": -0.044768243784169215,
+          "addedFraction": 0.938084349593496
+        },
+        {
+          "seed": 604962,
+          "f0": 314.6,
+          "beforeSiSdrDb": 22.292938509138427,
+          "afterSiSdrDb": 22.292938509138427,
+          "deltaDb": 0,
+          "addedFraction": 0
+        }
+      ]
+    },
+    {
+      "kind": "vowel",
+      "withBacking": false,
+      "condition": "bright",
+      "tone": "clear",
+      "clips": 12,
+      "medianDeltaDb": -2.2961297747560847,
+      "abovePointOne": 0,
+      "belowMinusPointOne": 8,
+      "withinPointOne": 4,
+      "examples": [
+        {
+          "seed": 584293,
+          "f0": 154,
+          "beforeSiSdrDb": 17.314156401025468,
+          "afterSiSdrDb": 15.653735899681065,
+          "deltaDb": -1.6604205013444027,
+          "addedFraction": 0.9357469512195122
+        },
+        {
+          "seed": 586172,
+          "f0": 168.6,
+          "beforeSiSdrDb": 21.71595852574825,
+          "afterSiSdrDb": 21.71595852574825,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 588051,
+          "f0": 183.2,
+          "beforeSiSdrDb": 19.38437865150712,
+          "afterSiSdrDb": 17.050672421196023,
+          "deltaDb": -2.3337062303110976,
+          "addedFraction": 0.8940548780487805
+        },
+        {
+          "seed": 589930,
+          "f0": 197.8,
+          "beforeSiSdrDb": 17.867654170980337,
+          "afterSiSdrDb": 14.790163508635414,
+          "deltaDb": -3.077490662344923,
+          "addedFraction": 0.9377540650406504
+        },
+        {
+          "seed": 591809,
+          "f0": 212.4,
+          "beforeSiSdrDb": 18.494859880475328,
+          "afterSiSdrDb": 14.802249657260145,
+          "deltaDb": -3.6926102232151834,
+          "addedFraction": 0.9396087398373983
+        },
+        {
+          "seed": 593688,
+          "f0": 227,
+          "beforeSiSdrDb": 20.479405686555438,
+          "afterSiSdrDb": 18.088088550628353,
+          "deltaDb": -2.3913171359270855,
+          "addedFraction": 0.9352642276422765
+        },
+        {
+          "seed": 595567,
+          "f0": 241.6,
+          "beforeSiSdrDb": 22.349202911939273,
+          "afterSiSdrDb": 22.349202911939273,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 597446,
+          "f0": 256.2,
+          "beforeSiSdrDb": 18.640763346608612,
+          "afterSiSdrDb": 18.600838649006405,
+          "deltaDb": -0.039924697602206294,
+          "addedFraction": 0.7705030487804878
+        },
+        {
+          "seed": 599325,
+          "f0": 270.8,
+          "beforeSiSdrDb": 18.045462661389667,
+          "afterSiSdrDb": 15.786909342188595,
+          "deltaDb": -2.258553319201072,
+          "addedFraction": 0.9367886178861788
+        },
+        {
+          "seed": 601204,
+          "f0": 285.4,
+          "beforeSiSdrDb": 19.41521723315933,
+          "afterSiSdrDb": 16.231298628818163,
+          "deltaDb": -3.183918604341166,
+          "addedFraction": 0.9191565040650407
+        },
+        {
+          "seed": 603083,
+          "f0": 300,
+          "beforeSiSdrDb": 20.503819656478612,
+          "afterSiSdrDb": 18.08466509355597,
+          "deltaDb": -2.4191545629226425,
+          "addedFraction": 0.9389735772357723
+        },
+        {
+          "seed": 604962,
+          "f0": 314.6,
+          "beforeSiSdrDb": 22.292938509138427,
+          "afterSiSdrDb": 22.292938509138427,
+          "deltaDb": 0,
+          "addedFraction": 0
+        }
+      ]
+    },
+    {
+      "kind": "vowel",
+      "withBacking": false,
+      "condition": "bright",
+      "tone": "soft",
+      "clips": 12,
+      "medianDeltaDb": 2.3869283527992717,
+      "abovePointOne": 8,
+      "belowMinusPointOne": 0,
+      "withinPointOne": 4,
+      "examples": [
+        {
+          "seed": 584293,
+          "f0": 154,
+          "beforeSiSdrDb": 17.314156401025468,
+          "afterSiSdrDb": 19.305954316349503,
+          "deltaDb": 1.9917979153240353,
+          "addedFraction": 0.9358231707317073
+        },
+        {
+          "seed": 586172,
+          "f0": 168.6,
+          "beforeSiSdrDb": 21.71595852574825,
+          "afterSiSdrDb": 21.71595852574825,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 588051,
+          "f0": 183.2,
+          "beforeSiSdrDb": 19.38437865150712,
+          "afterSiSdrDb": 21.940932621104462,
+          "deltaDb": 2.556553969597342,
+          "addedFraction": 0.8928861788617887
+        },
+        {
+          "seed": 589930,
+          "f0": 197.8,
+          "beforeSiSdrDb": 17.867654170980337,
+          "afterSiSdrDb": 21.866487126877278,
+          "deltaDb": 3.9988329558969404,
+          "addedFraction": 0.9400152439024391
+        },
+        {
+          "seed": 591809,
+          "f0": 212.4,
+          "beforeSiSdrDb": 18.494859880475328,
+          "afterSiSdrDb": 21.627759394446215,
+          "deltaDb": 3.1328995139708873,
+          "addedFraction": 0.9400406504065041
+        },
+        {
+          "seed": 593688,
+          "f0": 227,
+          "beforeSiSdrDb": 20.479405686555438,
+          "afterSiSdrDb": 24.68650679171331,
+          "deltaDb": 4.2071011051578715,
+          "addedFraction": 0.9365599593495935
+        },
+        {
+          "seed": 595567,
+          "f0": 241.6,
+          "beforeSiSdrDb": 22.349202911939273,
+          "afterSiSdrDb": 22.349202911939273,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 597446,
+          "f0": 256.2,
+          "beforeSiSdrDb": 18.640763346608612,
+          "afterSiSdrDb": 18.716602996792936,
+          "deltaDb": 0.07583965018432437,
+          "addedFraction": 0.7551067073170732
+        },
+        {
+          "seed": 599325,
+          "f0": 270.8,
+          "beforeSiSdrDb": 18.045462661389667,
+          "afterSiSdrDb": 21.13992740335751,
+          "deltaDb": 3.094464741967844,
+          "addedFraction": 0.9377032520325204
+        },
+        {
+          "seed": 601204,
+          "f0": 285.4,
+          "beforeSiSdrDb": 19.41521723315933,
+          "afterSiSdrDb": 24.781878850211623,
+          "deltaDb": 5.366661617052294,
+          "addedFraction": 0.9196138211382113
+        },
+        {
+          "seed": 603083,
+          "f0": 300,
+          "beforeSiSdrDb": 20.503819656478612,
+          "afterSiSdrDb": 22.721122392479813,
+          "deltaDb": 2.2173027360012014,
+          "addedFraction": 0.9386941056910569
+        },
+        {
+          "seed": 604962,
+          "f0": 314.6,
+          "beforeSiSdrDb": 22.292938509138427,
+          "afterSiSdrDb": 22.292938509138427,
+          "deltaDb": 0,
+          "addedFraction": 0
+        }
+      ]
+    },
+    {
+      "kind": "vowel",
+      "withBacking": true,
+      "condition": "bright",
+      "tone": "neutral",
+      "clips": 12,
+      "medianDeltaDb": 0.0033374298479404985,
+      "abovePointOne": 2,
+      "belowMinusPointOne": 0,
+      "withinPointOne": 10,
+      "examples": [
+        {
+          "seed": 584293,
+          "f0": 154,
+          "beforeSiSdrDb": 17.40352444205344,
+          "afterSiSdrDb": 17.36868579099871,
+          "deltaDb": -0.034838651054727166,
+          "addedFraction": 0.8490853658536586
+        },
+        {
+          "seed": 586172,
+          "f0": 168.6,
+          "beforeSiSdrDb": 21.799138810871703,
+          "afterSiSdrDb": 21.799138810871703,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 588051,
+          "f0": 183.2,
+          "beforeSiSdrDb": 19.495216764796027,
+          "afterSiSdrDb": 19.68174515771701,
+          "deltaDb": 0.18652839292098378,
+          "addedFraction": 0.8459349593495935
+        },
+        {
+          "seed": 589930,
+          "f0": 197.8,
+          "beforeSiSdrDb": 17.941663604268754,
+          "afterSiSdrDb": 17.952906516656487,
+          "deltaDb": 0.011242912387732673,
+          "addedFraction": 0.34247967479674796
+        },
+        {
+          "seed": 591809,
+          "f0": 212.4,
+          "beforeSiSdrDb": 18.679917622920343,
+          "afterSiSdrDb": 18.688778645557715,
+          "deltaDb": 0.008861022637372429,
+          "addedFraction": 0.09776422764227642
+        },
+        {
+          "seed": 593688,
+          "f0": 227,
+          "beforeSiSdrDb": 20.627832306430165,
+          "afterSiSdrDb": 20.63526937567545,
+          "deltaDb": 0.007437069245284533,
+          "addedFraction": 0.1016260162601626
+        },
+        {
+          "seed": 595567,
+          "f0": 241.6,
+          "beforeSiSdrDb": 22.473606978870357,
+          "afterSiSdrDb": 22.473606978870357,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 597446,
+          "f0": 256.2,
+          "beforeSiSdrDb": 18.81310812386839,
+          "afterSiSdrDb": 18.81310812386839,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 599325,
+          "f0": 270.8,
+          "beforeSiSdrDb": 18.144710705112395,
+          "afterSiSdrDb": 18.151385564808276,
+          "deltaDb": 0.006674859695880997,
+          "addedFraction": 0.3818089430894309
+        },
+        {
+          "seed": 601204,
+          "f0": 285.4,
+          "beforeSiSdrDb": 19.513914751437923,
+          "afterSiSdrDb": 20.02969840130788,
+          "deltaDb": 0.515783649869956,
+          "addedFraction": 0.8695884146341464
+        },
+        {
+          "seed": 603083,
+          "f0": 300,
+          "beforeSiSdrDb": 20.634357991040922,
+          "afterSiSdrDb": 20.634311099029606,
+          "deltaDb": -0.00004689201131569121,
+          "addedFraction": 0.08645833333333333
+        },
+        {
+          "seed": 604962,
+          "f0": 314.6,
+          "beforeSiSdrDb": 22.371560275074707,
+          "afterSiSdrDb": 22.371560275074707,
+          "deltaDb": 0,
+          "addedFraction": 0
+        }
+      ]
+    },
+    {
+      "kind": "vowel",
+      "withBacking": true,
+      "condition": "bright",
+      "tone": "clear",
+      "clips": 12,
+      "medianDeltaDb": -0.07009797221516223,
+      "abovePointOne": 0,
+      "belowMinusPointOne": 5,
+      "withinPointOne": 7,
+      "examples": [
+        {
+          "seed": 584293,
+          "f0": 154,
+          "beforeSiSdrDb": 17.40352444205344,
+          "afterSiSdrDb": 15.797365098346518,
+          "deltaDb": -1.6061593437069206,
+          "addedFraction": 0.8572154471544715
+        },
+        {
+          "seed": 586172,
+          "f0": 168.6,
+          "beforeSiSdrDb": 21.799138810871703,
+          "afterSiSdrDb": 21.799138810871703,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 588051,
+          "f0": 183.2,
+          "beforeSiSdrDb": 19.495216764796027,
+          "afterSiSdrDb": 17.772911667830385,
+          "deltaDb": -1.7223050969656413,
+          "addedFraction": 0.8523882113821138
+        },
+        {
+          "seed": 589930,
+          "f0": 197.8,
+          "beforeSiSdrDb": 17.941663604268754,
+          "afterSiSdrDb": 17.39305997186292,
+          "deltaDb": -0.5486036324058325,
+          "addedFraction": 0.38645833333333335
+        },
+        {
+          "seed": 591809,
+          "f0": 212.4,
+          "beforeSiSdrDb": 18.679917622920343,
+          "afterSiSdrDb": 18.581866717518913,
+          "deltaDb": -0.09805090540142913,
+          "addedFraction": 0.11176321138211383
+        },
+        {
+          "seed": 593688,
+          "f0": 227,
+          "beforeSiSdrDb": 20.627832306430165,
+          "afterSiSdrDb": 20.58568726740127,
+          "deltaDb": -0.042145039028895326,
+          "addedFraction": 0.1316310975609756
+        },
+        {
+          "seed": 595567,
+          "f0": 241.6,
+          "beforeSiSdrDb": 22.473606978870357,
+          "afterSiSdrDb": 22.473606978870357,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 597446,
+          "f0": 256.2,
+          "beforeSiSdrDb": 18.81310812386839,
+          "afterSiSdrDb": 18.81310812386839,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 599325,
+          "f0": 270.8,
+          "beforeSiSdrDb": 18.144710705112395,
+          "afterSiSdrDb": 17.91510915057146,
+          "deltaDb": -0.22960155454093467,
+          "addedFraction": 0.4607723577235772
+        },
+        {
+          "seed": 601204,
+          "f0": 285.4,
+          "beforeSiSdrDb": 19.513914751437923,
+          "afterSiSdrDb": 17.13329253478547,
+          "deltaDb": -2.380622216652455,
+          "addedFraction": 0.8816056910569106
+        },
+        {
+          "seed": 603083,
+          "f0": 300,
+          "beforeSiSdrDb": 20.634357991040922,
+          "afterSiSdrDb": 20.609984726961038,
+          "deltaDb": -0.02437326407988394,
+          "addedFraction": 0.09367378048780488
+        },
+        {
+          "seed": 604962,
+          "f0": 314.6,
+          "beforeSiSdrDb": 22.371560275074707,
+          "afterSiSdrDb": 22.371560275074707,
+          "deltaDb": 0,
+          "addedFraction": 0
+        }
+      ]
+    },
+    {
+      "kind": "vowel",
+      "withBacking": true,
+      "condition": "bright",
+      "tone": "soft",
+      "clips": 12,
+      "medianDeltaDb": 0.058125830176612325,
+      "abovePointOne": 5,
+      "belowMinusPointOne": 0,
+      "withinPointOne": 7,
+      "examples": [
+        {
+          "seed": 584293,
+          "f0": 154,
+          "beforeSiSdrDb": 17.40352444205344,
+          "afterSiSdrDb": 19.0073456207516,
+          "deltaDb": 1.603821178698162,
+          "addedFraction": 0.8573170731707317
+        },
+        {
+          "seed": 586172,
+          "f0": 168.6,
+          "beforeSiSdrDb": 21.799138810871703,
+          "afterSiSdrDb": 21.799138810871703,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 588051,
+          "f0": 183.2,
+          "beforeSiSdrDb": 19.495216764796027,
+          "afterSiSdrDb": 21.207040190024593,
+          "deltaDb": 1.711823425228566,
+          "addedFraction": 0.8515243902439025
+        },
+        {
+          "seed": 589930,
+          "f0": 197.8,
+          "beforeSiSdrDb": 17.941663604268754,
+          "afterSiSdrDb": 18.341270862264356,
+          "deltaDb": 0.3996072579956014,
+          "addedFraction": 0.38734756097560974
+        },
+        {
+          "seed": 591809,
+          "f0": 212.4,
+          "beforeSiSdrDb": 18.679917622920343,
+          "afterSiSdrDb": 18.755714968410658,
+          "deltaDb": 0.07579734549031514,
+          "addedFraction": 0.10640243902439024
+        },
+        {
+          "seed": 593688,
+          "f0": 227,
+          "beforeSiSdrDb": 20.627832306430165,
+          "afterSiSdrDb": 20.668286621293074,
+          "deltaDb": 0.04045431486290951,
+          "addedFraction": 0.12355182926829268
+        },
+        {
+          "seed": 595567,
+          "f0": 241.6,
+          "beforeSiSdrDb": 22.473606978870357,
+          "afterSiSdrDb": 22.473606978870357,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 597446,
+          "f0": 256.2,
+          "beforeSiSdrDb": 18.81310812386839,
+          "afterSiSdrDb": 18.81310812386839,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 599325,
+          "f0": 270.8,
+          "beforeSiSdrDb": 18.144710705112395,
+          "afterSiSdrDb": 18.366805271937967,
+          "deltaDb": 0.2220945668255716,
+          "addedFraction": 0.4660315040650406
+        },
+        {
+          "seed": 601204,
+          "f0": 285.4,
+          "beforeSiSdrDb": 19.513914751437923,
+          "afterSiSdrDb": 22.386834494269362,
+          "deltaDb": 2.8729197428314386,
+          "addedFraction": 0.8810975609756098
+        },
+        {
+          "seed": 603083,
+          "f0": 300,
+          "beforeSiSdrDb": 20.634357991040922,
+          "afterSiSdrDb": 20.652014813949947,
+          "deltaDb": 0.01765682290902504,
+          "addedFraction": 0.09268292682926829
+        },
+        {
+          "seed": 604962,
+          "f0": 314.6,
+          "beforeSiSdrDb": 22.371560275074707,
+          "afterSiSdrDb": 22.371560275074707,
+          "deltaDb": 0,
+          "addedFraction": 0
+        }
+      ]
+    },
+    {
+      "kind": "pluck",
+      "withBacking": false,
+      "condition": "bright",
+      "tone": "neutral",
+      "clips": 12,
+      "medianDeltaDb": -0.43049364079407937,
+      "abovePointOne": 2,
+      "belowMinusPointOne": 8,
+      "withinPointOne": 2,
+      "examples": [
+        {
+          "seed": 584293,
+          "f0": 154,
+          "beforeSiSdrDb": 20.503872311859922,
+          "afterSiSdrDb": 20.477748441785284,
+          "deltaDb": -0.026123870074638234,
+          "addedFraction": 0.680614837398374
+        },
+        {
+          "seed": 586172,
+          "f0": 168.6,
+          "beforeSiSdrDb": 21.533195435344943,
+          "afterSiSdrDb": 20.962971339091222,
+          "deltaDb": -0.5702240962537211,
+          "addedFraction": 0.6394817073170732
+        },
+        {
+          "seed": 588051,
+          "f0": 183.2,
+          "beforeSiSdrDb": 20.451796861124638,
+          "afterSiSdrDb": 19.98208247694393,
+          "deltaDb": -0.4697143841807083,
+          "addedFraction": 0.8659298780487805
+        },
+        {
+          "seed": 589930,
+          "f0": 197.8,
+          "beforeSiSdrDb": 21.43005726205244,
+          "afterSiSdrDb": 20.805759537446228,
+          "deltaDb": -0.6242977246062118,
+          "addedFraction": 0.6723323170731708
+        },
+        {
+          "seed": 591809,
+          "f0": 212.4,
+          "beforeSiSdrDb": 20.4646172422059,
+          "afterSiSdrDb": 19.945283493385812,
+          "deltaDb": -0.5193337488200882,
+          "addedFraction": 0.8601117886178862
+        },
+        {
+          "seed": 593688,
+          "f0": 227,
+          "beforeSiSdrDb": 21.41129135742828,
+          "afterSiSdrDb": 20.651171325286292,
+          "deltaDb": -0.7601200321419874,
+          "addedFraction": 0.5086890243902439
+        },
+        {
+          "seed": 595567,
+          "f0": 241.6,
+          "beforeSiSdrDb": 20.518716038057036,
+          "afterSiSdrDb": 19.75693850274833,
+          "deltaDb": -0.7617775353087062,
+          "addedFraction": 0.6557926829268292
+        },
+        {
+          "seed": 597446,
+          "f0": 256.2,
+          "beforeSiSdrDb": 19.71040740575765,
+          "afterSiSdrDb": 19.493657787947665,
+          "deltaDb": -0.21674961780998458,
+          "addedFraction": 0.5042428861788618
+        },
+        {
+          "seed": 599325,
+          "f0": 270.8,
+          "beforeSiSdrDb": 20.616408772088818,
+          "afterSiSdrDb": 20.225135874681367,
+          "deltaDb": -0.3912728974074504,
+          "addedFraction": 0.8454268292682927
+        },
+        {
+          "seed": 601204,
+          "f0": 285.4,
+          "beforeSiSdrDb": 19.7562385380095,
+          "afterSiSdrDb": 19.869069968462814,
+          "deltaDb": 0.11283143045331201,
+          "addedFraction": 0.8753048780487804
+        },
+        {
+          "seed": 603083,
+          "f0": 300,
+          "beforeSiSdrDb": 20.73845514906278,
+          "afterSiSdrDb": 20.800671083122786,
+          "deltaDb": 0.06221593406000636,
+          "addedFraction": 0.7616361788617886
+        },
+        {
+          "seed": 604962,
+          "f0": 314.6,
+          "beforeSiSdrDb": 19.933064223564553,
+          "afterSiSdrDb": 20.233809041719873,
+          "deltaDb": 0.3007448181553194,
+          "addedFraction": 0.9117886178861788
+        }
+      ]
+    },
+    {
+      "kind": "pluck",
+      "withBacking": false,
+      "condition": "bright",
+      "tone": "clear",
+      "clips": 12,
+      "medianDeltaDb": -2.201887289341224,
+      "abovePointOne": 0,
+      "belowMinusPointOne": 12,
+      "withinPointOne": 0,
+      "examples": [
+        {
+          "seed": 584293,
+          "f0": 154,
+          "beforeSiSdrDb": 20.503872311859922,
+          "afterSiSdrDb": 20.164818601353286,
+          "deltaDb": -0.33905371050663646,
+          "addedFraction": 0.7120172764227642
+        },
+        {
+          "seed": 586172,
+          "f0": 168.6,
+          "beforeSiSdrDb": 21.533195435344943,
+          "afterSiSdrDb": 19.565278487408925,
+          "deltaDb": -1.9679169479360183,
+          "addedFraction": 0.6591463414634147
+        },
+        {
+          "seed": 588051,
+          "f0": 183.2,
+          "beforeSiSdrDb": 20.451796861124638,
+          "afterSiSdrDb": 17.888969256384232,
+          "deltaDb": -2.5628276047404057,
+          "addedFraction": 0.901244918699187
+        },
+        {
+          "seed": 589930,
+          "f0": 197.8,
+          "beforeSiSdrDb": 21.43005726205244,
+          "afterSiSdrDb": 19.225768617614047,
+          "deltaDb": -2.2042886444383925,
+          "addedFraction": 0.6993394308943089
+        },
+        {
+          "seed": 591809,
+          "f0": 212.4,
+          "beforeSiSdrDb": 20.4646172422059,
+          "afterSiSdrDb": 17.730620416627737,
+          "deltaDb": -2.7339968255781635,
+          "addedFraction": 0.895604674796748
+        },
+        {
+          "seed": 593688,
+          "f0": 227,
+          "beforeSiSdrDb": 21.41129135742828,
+          "afterSiSdrDb": 19.211805423184224,
+          "deltaDb": -2.1994859342440556,
+          "addedFraction": 0.5316310975609756
+        },
+        {
+          "seed": 595567,
+          "f0": 241.6,
+          "beforeSiSdrDb": 20.518716038057036,
+          "afterSiSdrDb": 17.745389678527836,
+          "deltaDb": -2.7733263595292,
+          "addedFraction": 0.6814786585365854
+        },
+        {
+          "seed": 597446,
+          "f0": 256.2,
+          "beforeSiSdrDb": 19.71040740575765,
+          "afterSiSdrDb": 17.95350023336159,
+          "deltaDb": -1.7569071723960583,
+          "addedFraction": 0.5218241869918699
+        },
+        {
+          "seed": 599325,
+          "f0": 270.8,
+          "beforeSiSdrDb": 20.616408772088818,
+          "afterSiSdrDb": 18.05375957865956,
+          "deltaDb": -2.562649193429259,
+          "addedFraction": 0.8684451219512195
+        },
+        {
+          "seed": 601204,
+          "f0": 285.4,
+          "beforeSiSdrDb": 19.7562385380095,
+          "afterSiSdrDb": 19.167959210054402,
+          "deltaDb": -0.5882793279550995,
+          "addedFraction": 0.8616361788617887
+        },
+        {
+          "seed": 603083,
+          "f0": 300,
+          "beforeSiSdrDb": 20.73845514906278,
+          "afterSiSdrDb": 18.70630042524746,
+          "deltaDb": -2.032154723815321,
+          "addedFraction": 0.7660569105691057
+        },
+        {
+          "seed": 604962,
+          "f0": 314.6,
+          "beforeSiSdrDb": 19.933064223564553,
+          "afterSiSdrDb": 17.158937724452805,
+          "deltaDb": -2.7741264991117482,
+          "addedFraction": 0.9189786585365853
+        }
+      ]
+    },
+    {
+      "kind": "pluck",
+      "withBacking": false,
+      "condition": "bright",
+      "tone": "soft",
+      "clips": 12,
+      "medianDeltaDb": 0.6931918919772908,
+      "abovePointOne": 12,
+      "belowMinusPointOne": 0,
+      "withinPointOne": 0,
+      "examples": [
+        {
+          "seed": 584293,
+          "f0": 154,
+          "beforeSiSdrDb": 20.503872311859922,
+          "afterSiSdrDb": 20.675017303608296,
+          "deltaDb": 0.17114499174837405,
+          "addedFraction": 0.7535060975609756
+        },
+        {
+          "seed": 586172,
+          "f0": 168.6,
+          "beforeSiSdrDb": 21.533195435344943,
+          "afterSiSdrDb": 21.640005314500044,
+          "deltaDb": 0.10680987915510087,
+          "addedFraction": 0.6276168699186991
+        },
+        {
+          "seed": 588051,
+          "f0": 183.2,
+          "beforeSiSdrDb": 20.451796861124638,
+          "afterSiSdrDb": 21.431641628406062,
+          "deltaDb": 0.9798447672814241,
+          "addedFraction": 0.8501016260162602
+        },
+        {
+          "seed": 589930,
+          "f0": 197.8,
+          "beforeSiSdrDb": 21.43005726205244,
+          "afterSiSdrDb": 21.82881732734922,
+          "deltaDb": 0.39876006529678065,
+          "addedFraction": 0.6677337398373984
+        },
+        {
+          "seed": 591809,
+          "f0": 212.4,
+          "beforeSiSdrDb": 20.4646172422059,
+          "afterSiSdrDb": 21.501751907696978,
+          "deltaDb": 1.0371346654910774,
+          "addedFraction": 0.8521341463414634
+        },
+        {
+          "seed": 593688,
+          "f0": 227,
+          "beforeSiSdrDb": 21.41129135742828,
+          "afterSiSdrDb": 21.525711005115475,
+          "deltaDb": 0.11441964768719615,
+          "addedFraction": 0.5017784552845529
+        },
+        {
+          "seed": 595567,
+          "f0": 241.6,
+          "beforeSiSdrDb": 20.518716038057036,
+          "afterSiSdrDb": 21.169450854107836,
+          "deltaDb": 0.6507348160508002,
+          "addedFraction": 0.6317835365853659
+        },
+        {
+          "seed": 597446,
+          "f0": 256.2,
+          "beforeSiSdrDb": 19.71040740575765,
+          "afterSiSdrDb": 20.44605637366143,
+          "deltaDb": 0.7356489679037814,
+          "addedFraction": 0.5085873983739837
+        },
+        {
+          "seed": 599325,
+          "f0": 270.8,
+          "beforeSiSdrDb": 20.616408772088818,
+          "afterSiSdrDb": 21.681884298768846,
+          "deltaDb": 1.0654755266800287,
+          "addedFraction": 0.8361534552845529
+        },
+        {
+          "seed": 601204,
+          "f0": 285.4,
+          "beforeSiSdrDb": 19.7562385380095,
+          "afterSiSdrDb": 20.34505859629963,
+          "deltaDb": 0.5888200582901284,
+          "addedFraction": 0.8724085365853659
+        },
+        {
+          "seed": 603083,
+          "f0": 300,
+          "beforeSiSdrDb": 20.73845514906278,
+          "afterSiSdrDb": 22.06769780287218,
+          "deltaDb": 1.3292426538093984,
+          "addedFraction": 0.7554369918699188
+        },
+        {
+          "seed": 604962,
+          "f0": 314.6,
+          "beforeSiSdrDb": 19.933064223564553,
+          "afterSiSdrDb": 22.450708884730155,
+          "deltaDb": 2.517644661165601,
+          "addedFraction": 0.9170985772357724
+        }
+      ]
+    },
+    {
+      "kind": "pluck",
+      "withBacking": true,
+      "condition": "bright",
+      "tone": "neutral",
+      "clips": 12,
+      "medianDeltaDb": 0,
+      "abovePointOne": 0,
+      "belowMinusPointOne": 0,
+      "withinPointOne": 12,
+      "examples": [
+        {
+          "seed": 584293,
+          "f0": 154,
+          "beforeSiSdrDb": 21.73078199193987,
+          "afterSiSdrDb": 21.730746749491885,
+          "deltaDb": -0.00003524244798569498,
+          "addedFraction": 0
+        },
+        {
+          "seed": 586172,
+          "f0": 168.6,
+          "beforeSiSdrDb": 23.089593064507426,
+          "afterSiSdrDb": 23.089593064507426,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 588051,
+          "f0": 183.2,
+          "beforeSiSdrDb": 21.700061051215247,
+          "afterSiSdrDb": 21.700061051215247,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 589930,
+          "f0": 197.8,
+          "beforeSiSdrDb": 23.776701802954634,
+          "afterSiSdrDb": 23.776701802954634,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 591809,
+          "f0": 212.4,
+          "beforeSiSdrDb": 21.63216059828735,
+          "afterSiSdrDb": 21.63216059828735,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 593688,
+          "f0": 227,
+          "beforeSiSdrDb": 23.739972161854332,
+          "afterSiSdrDb": 23.739972161854332,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 595567,
+          "f0": 241.6,
+          "beforeSiSdrDb": 22.21507165726416,
+          "afterSiSdrDb": 22.21462902875304,
+          "deltaDb": -0.00044262851112009116,
+          "addedFraction": 0.0008384146341463414
+        },
+        {
+          "seed": 597446,
+          "f0": 256.2,
+          "beforeSiSdrDb": 22.76377495140492,
+          "afterSiSdrDb": 22.76377495140492,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 599325,
+          "f0": 270.8,
+          "beforeSiSdrDb": 21.825890525858696,
+          "afterSiSdrDb": 21.825890525858696,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 601204,
+          "f0": 285.4,
+          "beforeSiSdrDb": 20.813279282591207,
+          "afterSiSdrDb": 20.813279282591207,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 603083,
+          "f0": 300,
+          "beforeSiSdrDb": 22.50865324731207,
+          "afterSiSdrDb": 22.50865324731207,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 604962,
+          "f0": 314.6,
+          "beforeSiSdrDb": 20.80327692982697,
+          "afterSiSdrDb": 20.80327692982697,
+          "deltaDb": 0,
+          "addedFraction": 0
+        }
+      ]
+    },
+    {
+      "kind": "pluck",
+      "withBacking": true,
+      "condition": "bright",
+      "tone": "clear",
+      "clips": 12,
+      "medianDeltaDb": 0,
+      "abovePointOne": 0,
+      "belowMinusPointOne": 0,
+      "withinPointOne": 12,
+      "examples": [
+        {
+          "seed": 584293,
+          "f0": 154,
+          "beforeSiSdrDb": 21.73078199193987,
+          "afterSiSdrDb": 21.73008324126186,
+          "deltaDb": -0.0006987506780120611,
+          "addedFraction": 0.004522357723577236
+        },
+        {
+          "seed": 586172,
+          "f0": 168.6,
+          "beforeSiSdrDb": 23.089593064507426,
+          "afterSiSdrDb": 23.089593064507426,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 588051,
+          "f0": 183.2,
+          "beforeSiSdrDb": 21.700061051215247,
+          "afterSiSdrDb": 21.700061051215247,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 589930,
+          "f0": 197.8,
+          "beforeSiSdrDb": 23.776701802954634,
+          "afterSiSdrDb": 23.776701802954634,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 591809,
+          "f0": 212.4,
+          "beforeSiSdrDb": 21.63216059828735,
+          "afterSiSdrDb": 21.63216059828735,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 593688,
+          "f0": 227,
+          "beforeSiSdrDb": 23.739972161854332,
+          "afterSiSdrDb": 23.739972161854332,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 595567,
+          "f0": 241.6,
+          "beforeSiSdrDb": 22.21507165726416,
+          "afterSiSdrDb": 22.19971740132392,
+          "deltaDb": -0.015354255940241757,
+          "addedFraction": 0.022052845528455284
+        },
+        {
+          "seed": 597446,
+          "f0": 256.2,
+          "beforeSiSdrDb": 22.76377495140492,
+          "afterSiSdrDb": 22.76377495140492,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 599325,
+          "f0": 270.8,
+          "beforeSiSdrDb": 21.825890525858696,
+          "afterSiSdrDb": 21.825890525858696,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 601204,
+          "f0": 285.4,
+          "beforeSiSdrDb": 20.813279282591207,
+          "afterSiSdrDb": 20.813279282591207,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 603083,
+          "f0": 300,
+          "beforeSiSdrDb": 22.50865324731207,
+          "afterSiSdrDb": 22.50865324731207,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 604962,
+          "f0": 314.6,
+          "beforeSiSdrDb": 20.80327692982697,
+          "afterSiSdrDb": 20.80327692982697,
+          "deltaDb": 0,
+          "addedFraction": 0
+        }
+      ]
+    },
+    {
+      "kind": "pluck",
+      "withBacking": true,
+      "condition": "bright",
+      "tone": "soft",
+      "clips": 12,
+      "medianDeltaDb": 0,
+      "abovePointOne": 0,
+      "belowMinusPointOne": 0,
+      "withinPointOne": 12,
+      "examples": [
+        {
+          "seed": 584293,
+          "f0": 154,
+          "beforeSiSdrDb": 21.73078199193987,
+          "afterSiSdrDb": 21.73107725024217,
+          "deltaDb": 0.0002952583022981514,
+          "addedFraction": 0.0006097560975609756
+        },
+        {
+          "seed": 586172,
+          "f0": 168.6,
+          "beforeSiSdrDb": 23.089593064507426,
+          "afterSiSdrDb": 23.089593064507426,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 588051,
+          "f0": 183.2,
+          "beforeSiSdrDb": 21.700061051215247,
+          "afterSiSdrDb": 21.700061051215247,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 589930,
+          "f0": 197.8,
+          "beforeSiSdrDb": 23.776701802954634,
+          "afterSiSdrDb": 23.776701802954634,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 591809,
+          "f0": 212.4,
+          "beforeSiSdrDb": 21.63216059828735,
+          "afterSiSdrDb": 21.63216059828735,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 593688,
+          "f0": 227,
+          "beforeSiSdrDb": 23.739972161854332,
+          "afterSiSdrDb": 23.739972161854332,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 595567,
+          "f0": 241.6,
+          "beforeSiSdrDb": 22.21507165726416,
+          "afterSiSdrDb": 22.22522469478255,
+          "deltaDb": 0.01015303751838914,
+          "addedFraction": 0.01519308943089431
+        },
+        {
+          "seed": 597446,
+          "f0": 256.2,
+          "beforeSiSdrDb": 22.76377495140492,
+          "afterSiSdrDb": 22.76377495140492,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 599325,
+          "f0": 270.8,
+          "beforeSiSdrDb": 21.825890525858696,
+          "afterSiSdrDb": 21.825890525858696,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 601204,
+          "f0": 285.4,
+          "beforeSiSdrDb": 20.813279282591207,
+          "afterSiSdrDb": 20.813279282591207,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 603083,
+          "f0": 300,
+          "beforeSiSdrDb": 22.50865324731207,
+          "afterSiSdrDb": 22.50865324731207,
+          "deltaDb": 0,
+          "addedFraction": 0
+        },
+        {
+          "seed": 604962,
+          "f0": 314.6,
+          "beforeSiSdrDb": 20.80327692982697,
+          "afterSiSdrDb": 20.80327692982697,
+          "deltaDb": 0,
+          "addedFraction": 0
+        }
+      ]
+    }
+  ]
+}

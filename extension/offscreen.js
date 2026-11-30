@@ -18,7 +18,15 @@ const HeadphoneProfiles = globalThis.YurikaHeadphoneProfiles;
 const SpatialProfiles = globalThis.YurikaSpatialDeviceProfiles;
 const SpatialEngine = globalThis.YurikaSpatialEngine;
 const SpatialDiagnostics = globalThis.YurikaSpatialDiagnostics;
+const ConcertHall = globalThis.YurikaConcertHall;
+const StemSeparator = globalThis.YurikaStemSeparator;
+const RealityResolution = globalThis.YurikaRealityResolution;
+const AiHiRes = globalThis.YurikaAiHiRes;
+const OrReality = globalThis.YurikaOrReality;
 const VirtualAmp = globalThis.YurikaVirtualAmp;
+const OutputGuard = globalThis.YurikaOutputGuard;
+const AtomicSphere = globalThis.YurikaAtomicSphere;
+const FilterSafety = globalThis.YurikaFilterSafety;
 
 let state = freshState();
 
@@ -29,11 +37,21 @@ function freshState(previousSettings = DEFAULTS, previousRevision = 0) {
     noiseWorkletAvailable: false, safetyMeterAvailable: false, sparkWorkletAvailable: false, spatialMetricsAvailable:false, requestedHiRes: false, inputChannels: null,
     cpuProfile: AdaptiveV28 ? AdaptiveV28.cpuProfile(navigator.hardwareConcurrency || 1) : {name:"balanced",logicalProcessors:navigator.hardwareConcurrency||1,maxSessions:2,spatialReportMs:80}, spatialMetrics:null, spatialLastReportAtMs:0,
     headphoneOutputSinkApplied:false, headphoneOutputSinkError:null, headphoneDetectedLabel:previousSettings.headphoneOutputLabel||"", headphoneCalibrationLastAppliedAtMs:0,
-    spatialResolved:null, spatialParams:null, spatialFallbackStatus:"none", spatialLastAdaptiveApplyMs:0,
+    headphoneEffectiveMode:false, hrtfEffectiveActive:false, hrtfEffectiveProfile:null,
+    spatialResolved:null, spatialParams:null, spatialFallbackStatus:"none", spatialLastAdaptiveApplyMs:0, reflectionLastAdaptiveApplyMs:0,
     spatialDeviceListener:null, spatialSinkListener:null, spatialSinkApplied:false, spatialSinkError:null, spatialRuntimeOutputLabel:previousSettings.spatialOutputLabel||"",
     contextLatencyPolicy:"uninitialized",
+    contextPolicySettings:null,contextRestartRequired:false,startupHandoffTimer:null,startupHandoff:null,
+    contextResumePending:false,
+    captureDiagnostics:{stage:"idle",attempt:0,streamIssuedAtMs:0,streamAgeMs:null,lastError:null,lastErrorName:null,lastSuccessAtMs:0},
     videoTelemetry:{}, avSyncEstimatedAudioLatencyMs:null, avSyncBaseLatencyMs:null, avSyncAppliedDelayMs:0,
     safetyMonitorTimer: null, safetyStats: null, safetyLastStatsAtMs: 0, adaptiveTrimDb: 0,
+    safetyLastFault:null,safetyHistory:[],safetyRecoveryReason:"none",safetyStableFrames:0,safetyIo:{input:null,output:null,measuredAtMs:0},
+    safetyFilterResetTimer:null,safetyFilterResets:0,safetyLastFilterReset:null,safetyFilterResetTimes:[],safetyNativeResetBlocked:false,
+    qualityMeterAvailable:false,qualityMeterControl:null,qualityMeterState:"idle",qualityMeterStartedAtMs:0,qualityMeterLastResult:null,qualityMeterError:null,
+    orQualityMeterAvailable:false,orQualityMeterControl:null,orQualityMeterState:"idle",orQualityMeterStartedAtMs:0,orQualityMeterLastResult:null,orQualityMeterError:null,
+    stageTelemetry:{},stageTelemetryAtMs:0,stageMeterAvailable:false,stageMeterActive:false,stageMeterControl:null,stageMeterLastReason:"idle",stageMeterLastActivatedAtMs:0,deepStageMeterAvailable:false,deepStageMeterActive:false,deepStageMeterControl:null,deepStageMeterLastReason:"idle",deepStageMeterLastActivatedAtMs:0,deepDiagWatch:{aZero:0,fZero:0,aOverrun:0},stageFaultHistory:[],deepStageFaultHistory:[],firstStageFault:null,
+    containedFaults:0,lastContainedFault:null,preAmpFallbackReplacements:0,preAmpFallbackRecoveredAtMs:0,
     adaptiveTrimQuietStreak: 0, adaptiveTrimHoldReason: "unity", adaptiveTrimLastPressureAtMs: 0, adaptiveTrimReleaseCount: 0,
     limiterPressureStreak: 0, limiterRelaxStreak: 0, safetyFaultLatched: false, safetyFaults: 0,
     autoLevelTimer: null, autoLevelDb: 0, sparkMakeupDb: 0, effectiveLevelDb: 0, effectiveLevelWrites: 0, autoLevelMeasuredDbfs: null, autoLevelRmsEma: null, autoLevelBuffer: null,
@@ -41,13 +59,33 @@ function freshState(previousSettings = DEFAULTS, previousRevision = 0) {
     safetyStableReports: 0, runtimeRecoveries: 0, runtimeWatchdogMisses: 0, stereoCorrelationEma: null, monoLikeStreak: 0,
     selfDapMonitorTimer: null, selfDapBands: null, selfDapFreqData: null,
     sceneMonitorTimer: null, sceneFreqData: null, sceneTimeData: null, sceneRuntime: null, sceneLastTickMs: 0,
+    sceneBiquadLastApplyMs:0, sceneBiquadSkipped:0, sceneBiquadApplies:0,
+    settingsTransitionUntilMs:0, settingsLastChangeAtMs:0, settingsTransitionCount:0, dynamicGuardSkips:0, settingsLastChangedKeys:[],
+    presetDiagnostics:{current:previousSettings.preset||"clean",previous:null,lastAppliedAtMs:0,applyCount:0,changedKeys:[],hiResRestart:false},
     sparkPulse: 0, sparkRawPulse: 0, sparkLastReportAtMs: 0, sparkReports: 0, sparkFallbackActive: false,
+    fastMonitorSilenceArmed: true, fastMonitorSilenceSinceMs: 0, onsetGraceUntilMs: 0,
     sparkLastAppliedPulse: 0, sparkLastAppliedAtMs: 0, impactGain: 0, compressorEscape: 0,
-    sparkPeak: 0, sparkRms: 0, sparkCrest: 0, seamDiscontinuity: 0, seamSpeechRatio: 0, seamConfidence: 0, seamEvents: 0,
-    voiceConfidence: 0, voiceConfidenceRaw:0, voiceSyntheticTendency: 0, voiceSyntheticTendencyRaw:0, voiceEvents: 0, voiceLastActive:false, voiceLastReportAtMs:0,
+    sparkPeak: 0, sparkRms: 0, sparkCrest: 0, seamDiscontinuity: 0, seamSpeechRatio: 0, seamConfidence: 0, seamEvents: 0, seamLastAppliedAtMs:0, seamBiquadLastAppliedAtMs:0, seamEqAppliedDb:null, seamEqCommits:0, seamEqSkipped:0,
+    voiceConfidence: 0, voiceConfidenceRaw:0, voiceSyntheticTendency: 0, voiceSyntheticTendencyRaw:0, voiceEvents: 0, voiceLastActive:false, voiceLastReportAtMs:0, voiceLastAppliedAtMs:0, voiceBiquadLastAppliedAtMs:0, voiceEqAppliedDb:{body:0,mud:0,presence:0,air:0}, voiceEqDesiredDb:{body:0,mud:0,presence:0,air:0}, voiceEqCommits:0, voiceEqSkipped:0, voiceEqBankSwitches:0, voiceEqBrightHolds:0,
+    dynamicEqHoldUntilMs:0, dynamicEqHoldEvents:0, dynamicEqLastHoldReason:"none",
     hrtfCueHistory:[],
-    transientEdgeWet:0, transientEdgeTriggers:0, transientEdgeLastTriggerAtMs:0, transientEdgeLastPulse:0,
-    transientValleyDepthDb: 0, transientValleyTriggers: 0, transientValleyLastTriggerAtMs: 0, transientValleyLastPulse: 0,
+    transientEdgeWet:0, transientEdgeTriggers:0, transientEdgeRejects:0, transientEdgeLastTriggerAtMs:0, transientEdgeLastPulse:0, transientEdgeBusyUntilMs:0,
+    transientValleyDepthDb: 0, transientValleyTriggers: 0, transientValleyRejects:0, transientValleyLastTriggerAtMs: 0, transientValleyLastPulse: 0, transientValleyBusyUntilMs:0,
+    transientDriveGate:0, transientDriveReason:"idle", transientDriveScore:0,
+    transientContinuityProtects:0, transientContinuityLastReason:"none",
+    concertAiLastKey:"base", concertAiUpdates:0, concertAiLastApplyAtMs:0,
+    dspTransitionEvents:[],
+    crossDspAtomicGuardUntilMs:0, crossDspAtomicGuardEvents:0, crossDspHostDefers:0, crossDspAtomicDefers:0,
+    crossDspLastDeferredType:"none", crossDspLastHostGuardAtMs:0, crossDspLastHostGuardType:"none", crossDspLastHostGuardSources:[],
+    hostStructuralUntilMs:0, hostStructuralOwner:"none", hostStructuralCommits:0, hostStructuralDefers:0, hostStructuralLastDeferredType:"none", hostStructuralLastDurationMs:0,
+    crossDspTransientGuardUntilMs:0, crossDspTransientDefers:0, crossDspTransientReleases:0, crossDspTransientStaleDrops:0,
+    crossDspTransientReverseGuards:0, crossDspLastTransientReverseGuardType:"none",
+    crossDspPendingValley:null, crossDspPendingEdge:null, crossDspLastTransientAction:"none",
+    // FIX66: immutable incident latch. The first confirmed machine anomaly, or an explicit
+    // user capture, freezes a compact causal snapshot until the user clears it or the audio
+    // session is rebuilt. Live diagnostics may keep moving; this object never does.
+    staticIncident:null, staticIncidentSequence:0,
+    staticIncidentWatch:{aZero:0,fZero:0,aGap:0,fGap:0,aOverrun:0,aFault:0,safetyFaults:0,stageFaults:0},
     orbitKeeperTimer: null, orbitLastTickAtMs: 0, orbitTimerDriftMs: 0,
     orbitHealthScore: 100, orbitLevel: 0, orbitStableTicks: 0, orbitFaultTicks: 0, orbitActions: 0, orbitLastAction: "idle", orbitLastChangeAtMs: 0, orbitDegraded: false,
     selfDapRestorationActive: false, selfDapRestorationReason: "idle", selfDapRestorationScore: 0,
@@ -56,28 +94,230 @@ function freshState(previousSettings = DEFAULTS, previousRevision = 0) {
   };
 }
 
+function recordDspTransition(type,details={}) {
+  const events=state.dspTransitionEvents||(state.dspTransitionEvents=[]);
+  events.push({atMs:Date.now(),type,...details});
+  if(events.length>64)events.splice(0,events.length-64);
+}
+
+// FIX66: static incident recorder. It does not pretend to hear acoustic "noise".
+// Automatic latching is reserved for measurable internal anomalies. A user who hears a
+// short rasp/drop can press the popup button, which freezes the exact live state and the
+// nearest transition candidates without allowing later telemetry to overwrite them.
+function incidentPlainClone(value){
+  try{return JSON.parse(JSON.stringify(value));}catch{return null;}
+}
+function currentStaticIncidentWatch(){
+  const a=state.nodes?.atomicSphere?.runtime||{},aw=a.renderWatchdog||{},fw=state.nodes?.outputGuard?.runtime?.renderWatchdog||{};
+  return {aZero:Number(aw.unexpectedZeroEvents)||0,fZero:Number(fw.unexpectedZeroEvents)||0,aGap:Number(aw.renderGapCount)||0,fGap:Number(fw.renderGapCount)||0,aOverrun:Number(a.overrunBlocks)||0,aFault:Number(a.audioFaultCount)||0,safetyFaults:Number(state.safetyFaults)||0,stageFaults:Number(state.stageFaultHistory?.length)||0};
+}
+function staticIncidentTransitions(nowMs,atomic){
+  const host=(state.dspTransitionEvents||[]).map(e=>({...e,scope:"host"}));
+  const aev=(atomic?.runtime?.recentTransitionEventsHostClock||[]).map(e=>({...e,scope:"atomic"}));
+  const allowed=[...host,...aev].filter(e=>Number.isFinite(Number(e.atMs))&&nowMs-Number(e.atMs)<=3000&&Number(e.atMs)<=nowMs+20).sort((x,y)=>Number(x.atMs)-Number(y.atMs)).slice(-18);
+  return allowed.map(e=>{const keep={scope:e.scope||"host",type:String(e.type||"unknown"),atMs:Number(e.atMs),offsetMs:Number(e.atMs)-nowMs};for(const k of ["version","mode","reason","forcedReason","fadeMs","alpha","baseAlpha","rawDeltaPercent","stableDeltaPercent","hostWaitHops","bassEligibleAgeHops","depthDb","attackMs","holdMs","releaseMs","wet","reverseGuardMs","preset","targetDb","confidence","active","key","kind","action","holdAgeMs","bank","source"]){if(e[k]!==undefined&&e[k]!==null)keep[k]=e[k];}return keep;});
+}
+function classifyStaticIncidentCause(trigger,events,atomic){
+  const hard={"atomic-internal-zero":["atomic-internal-zero","Atomic内部zeroを実測","confirmed"],"final-internal-zero":["final-internal-zero","最終出力ガード内部zeroを実測","confirmed"],"atomic-render-gap":["atomic-render-gap","Atomic render gapが実閾値を超過","measured"],"final-render-gap":["final-render-gap","Final render gapが実閾値を超過","measured"],"atomic-overrun":["atomic-overrun","Atomic処理予算超過を実測","measured"],"atomic-audio-fault":["atomic-audio-fault","Atomic音声異常カウンタ増加","confirmed"],"safety-fault":["safety-fault","Safety/境界異常を実測","confirmed"],"stage-fault":["stage-fault","DSP境界異常を実測","confirmed"]};
+  if(hard[trigger]){const [code,text,confidence]=hard[trigger];return {code,text,confidence,separationMs:null,direction:null};}
+
+  // FIX67 classifier-v2: inspect host-host structural clusters before Atomic proximity.
+  // Seam + clarity-shadow are one logical operation, so collapse them to one family and
+  // only call it a cluster when at least two *independent* structural families overlap.
+  const structuralTypes=new Set(["scene-biquad","seam","clarity-shadow","voice-shadow","hall-adapt"]);
+  const family=e=>e.type==="scene-biquad"?"scene":(e.type==="seam"||e.type==="clarity-shadow")?"clarity":e.type==="voice-shadow"?"voice":e.type==="hall-adapt"?"hall":null;
+  const structural=events.filter(e=>structuralTypes.has(e.type)).sort((a,b)=>Number(a.atMs)-Number(b.atMs));
+  let cluster=null;
+  for(let i=0;i<structural.length;i++)for(let j=i+1;j<structural.length;j++){
+    const a=structural[i],b=structural[j],sep=Math.abs(Number(a.atMs)-Number(b.atMs));if(sep>20)break;
+    const fa=family(a),fb=family(b);if(!fa||!fb||fa===fb)continue;
+    const recency=Math.max(0,-Math.max(Number(a.offsetMs)||0,Number(b.offsetMs)||0)),score=sep+recency*.02;
+    if(!cluster||score<cluster.score)cluster={a,b,fa,fb,sep,score};
+  }
+  if(cluster){
+    const label=x=>x==="scene"?"Scene Biquad":x==="clarity"?"Seam/Clarity":x==="voice"?"Voice shadow":x==="hall"?"Hall AI":x;
+    return {code:"host-structural-cluster",text:`${label(cluster.fa)} + ${label(cluster.fb)} host構造遷移近接`,confidence:"candidate",separationMs:cluster.sep,direction:"host-to-host"};
+  }
+
+  const commits=events.filter(e=>e.type==="atomic-commit"),hostTypes=new Set(["valley","edge","hall-adapt","scene-biquad","seam","clarity-shadow","voice-shadow"]),hosts=events.filter(e=>hostTypes.has(e.type));
+  let best=null;for(const a of commits)for(const h of hosts){const separation=Math.abs(Number(a.atMs)-Number(h.atMs));if(separation>180)continue;const recency=Math.max(0,-Math.max(Number(a.offsetMs)||0,Number(h.offsetMs)||0));const score=separation+recency*.04;if(!best||score<best.score)best={a,h,separation,score};}
+  if(best){const transient=best.h.type==="valley"||best.h.type==="edge",hostFirst=Number(best.h.atMs)<=Number(best.a.atMs);if(transient&&best.separation<=140)return {code:hostFirst?"transient-before-atomic":"atomic-before-transient",text:`${hostFirst?"Valley/Edge→Atomic":"Atomic→Valley/Edge"} 遷移近接`,confidence:"candidate",separationMs:best.separation,direction:hostFirst?"host-to-atomic":"atomic-to-host"};if(best.separation<=150)return {code:"cross-dsp-near",text:`${best.h.type} と Atomic の遷移近接`,confidence:"candidate",separationMs:best.separation,direction:hostFirst?"host-to-atomic":"atomic-to-host"};}
+  const latestCommit=[...commits].sort((x,y)=>Number(y.atMs)-Number(x.atMs))[0];if(latestCommit&&(latestCommit.mode==="forced"||latestCommit.mode==="safe-window"))return {code:"atomic-guarded-transition",text:`Atomic ${latestCommit.mode} 遷移付近`,confidence:"candidate",separationMs:null,direction:null};
+  return {code:"unresolved-subjective",text:"主観異常を固定 / 自動原因は未確定",confidence:"unknown",separationMs:null,direction:null};
+}
+function captureStaticIncident(trigger="manual-user-report",{source="manual",detail=null}={}){
+  if(state.staticIncident)return {ok:true,latched:false,alreadyLatched:true,incident:incidentPlainClone(state.staticIncident)};
+  const nowMs=Date.now(),atomic=atomicDiagnosticsSnapshot()||{},r=atomic.runtime||{},output=OutputGuard?.snapshot?.(state.nodes?.outputGuard,state.context?.sampleRate||48000)||{},events=staticIncidentTransitions(nowMs,atomic),cause=classifyStaticIncidentCause(trigger,events,atomic),aw=r.renderWatchdog||{},fw=output.renderWatchdog||{},bg=r.bassTransitionGuard||{},ks=r.kernelScheduler||{};
+  const xa={atomicGuardRemainingMs:crossDspAtomicRemainingMs(nowMs),transientGuardRemainingMs:crossDspTransientRemainingMs(nowMs),atomicGuardEvents:Number(state.crossDspAtomicGuardEvents)||0,hostDefers:Number(state.crossDspHostDefers)||0,lastDeferredType:state.crossDspLastDeferredType||"none",lastHostGuardType:state.crossDspLastHostGuardType||"none",lastHostGuardSources:[...(state.crossDspLastHostGuardSources||[])],hostStructuralRemainingMs:hostStructuralRemainingMs(nowMs),hostStructuralOwner:state.hostStructuralOwner||"none",hostStructuralCommits:Number(state.hostStructuralCommits)||0,hostStructuralDefers:Number(state.hostStructuralDefers)||0,hostStructuralLastDeferredType:state.hostStructuralLastDeferredType||"none",transientDefers:Number(state.crossDspTransientDefers)||0,transientReleases:Number(state.crossDspTransientReleases)||0,transientStaleDrops:Number(state.crossDspTransientStaleDrops)||0,transientReverseGuards:Number(state.crossDspTransientReverseGuards)||0,transientReverseGuardMs:CROSS_DSP_TRANSIENT_TO_ATOMIC_MS,lastTransientAction:state.crossDspLastTransientAction||"none"};
+  const latestCommit=[...events].reverse().find(e=>e.type==="atomic-commit")||null;state.staticIncidentSequence=(Number(state.staticIncidentSequence)||0)+1;
+  state.staticIncident=incidentPlainClone({id:state.staticIncidentSequence,atMs:nowMs,source,trigger,detail:detail?incidentPlainClone(detail):null,cause,immutable:true,policy:"first-event-wins-until-clear-or-session-restart",atomic:{nextgen:incidentPlainClone(atomic.nextgen||null),nextgenRuntime:incidentPlainClone(r.nextgen||null),version:Number(atomic.activeVersion)||0,kernelTransition:r.kernelTransition||null,coefficientsChanging:Boolean(r.coefficientsChanging),kernelUpdatePending:Boolean(r.kernelUpdatePending),realtimePressure:Number(atomic.realtimePressure)||0,temporalHrtf:atomic.temporalHrtf?{alpha:atomic.temporalHrtf.alpha,baseAlpha:atomic.temporalHrtf.baseAlpha,softTargetPercent:atomic.temporalHrtf.softTargetPercent,rawDeltaPercent:atomic.temporalHrtf.rawDeltaPercent,stableDeltaPercent:atomic.temporalHrtf.stableDeltaPercent}:null,latestCommit,renderWatchdog:{renderGapCount:Number(aw.renderGapCount)||0,wallGapThresholdMs:Number(aw.wallGapThresholdMs)||null,maxWallGapMs:Number(aw.maxWallGapMs)||0,lastWallGapMs:Number(aw.lastWallGapMs)||0,unexpectedZeroEvents:Number(aw.unexpectedZeroEvents)||0,unexpectedZeroQuanta:Number(aw.unexpectedZeroQuanta)||0,maxUnexpectedZeroMs:Number(aw.maxUnexpectedZeroMs)||0},overrunBlocks:Number(r.overrunBlocks)||0,audioFaultCount:Number(r.audioFaultCount)||0,inputPeak:r.inputPeak??null,outputPeak:r.outputPeak??null,outputRms:r.outputRms??null,bassGuard:{active:Boolean(bg.active),holdHops:Number(bg.holdHops)||0,lowRatio:bg.lowRatio??null,rms:bg.rms??null,slopeDbPerHop:bg.slopeDbPerHop??null,crest:bg.crest??null,safeCommits:Number(bg.safeCommits)||0,deferredForceHops:Number(bg.deferredForceHops)||0,forcedCommits:Number(bg.forcedCommits)||0,lastCommitMode:bg.lastCommitMode||null,lastCommitReason:bg.lastCommitReason||null,lastForcedReason:bg.lastForcedReason||null,eligibleAgeHops:Number(bg.eligibleAgeHops)||0,lastCommitHostWaitHops:Number(bg.lastCommitHostWaitHops)||0},scheduler:{minCommitGapMs:ks.minCommitGapMs??null,coalescedUpdates:Number(ks.coalescedUpdates)||0,morphWaitHops:Number(ks.morphWaitHops)||0,minGapWaitHops:Number(ks.minGapWaitHops)||0,lastCommitAgeHops:ks.lastCommitAgeHops??null}},final:{renderWatchdog:{renderGapCount:Number(fw.renderGapCount)||0,wallGapThresholdMs:Number(fw.wallGapThresholdMs)||null,maxWallGapMs:Number(fw.maxWallGapMs)||0,lastWallGapMs:Number(fw.lastWallGapMs)||0,unexpectedZeroEvents:Number(fw.unexpectedZeroEvents)||0,unexpectedZeroQuanta:Number(fw.unexpectedZeroQuanta)||0,maxUnexpectedZeroMs:Number(fw.maxUnexpectedZeroMs)||0}},crossDsp:xa,dynamicEq:{held:Date.now()<Number(state.dynamicEqHoldUntilMs||0),holdRemainingMs:Math.max(0,Number(state.dynamicEqHoldUntilMs||0)-nowMs),lastHoldReason:state.dynamicEqLastHoldReason||"none",voiceEqCommits:Number(state.voiceEqCommits)||0,seamEqCommits:Number(state.seamEqCommits)||0,clarityBank:state.nodes?.clarityShadow?.activeBank||null},safety:{faultLatched:Boolean(state.safetyFaultLatched),faults:Number(state.safetyFaults)||0,lastFault:state.safetyLastFault?incidentPlainClone(state.safetyLastFault):null,firstStageFault:state.firstStageFault?incidentPlainClone(state.firstStageFault):null,adaptiveTrimDb:Number(state.adaptiveTrimDb)||0,limiterReductionDb:Number.isFinite(Number(state.nodes?.limiter?.reduction))?Number(state.nodes.limiter.reduction):null},transitions:events});
+  return {ok:true,latched:true,incident:incidentPlainClone(state.staticIncident)};
+}
+function clearStaticIncident(){state.staticIncident=null;state.staticIncidentWatch=currentStaticIncidentWatch();return {ok:true,cleared:true,incident:null};}
+function maybeAutoLatchStaticIncident(){
+  const now=currentStaticIncidentWatch(),prev=state.staticIncidentWatch||{aZero:0,fZero:0,aGap:0,fGap:0,aOverrun:0,aFault:0,safetyFaults:0,stageFaults:0};let trigger=null,detail=null;
+  if(now.aZero>prev.aZero){trigger="atomic-internal-zero";detail={previous:prev.aZero,current:now.aZero};}else if(now.fZero>prev.fZero){trigger="final-internal-zero";detail={previous:prev.fZero,current:now.fZero};}else if(now.aGap>prev.aGap){trigger="atomic-render-gap";detail={previous:prev.aGap,current:now.aGap};}else if(now.fGap>prev.fGap){trigger="final-render-gap";detail={previous:prev.fGap,current:now.fGap};}else if(now.aOverrun>prev.aOverrun){trigger="atomic-overrun";detail={previous:prev.aOverrun,current:now.aOverrun};}else if(now.aFault>prev.aFault){trigger="atomic-audio-fault";detail={previous:prev.aFault,current:now.aFault};}else if(now.safetyFaults>prev.safetyFaults||now.stageFaults>prev.stageFaults){trigger="safety-fault";detail={safetyFaults:now.safetyFaults,stageFaults:now.stageFaults};}
+  state.staticIncidentWatch=now;if(trigger&&!state.staticIncident)captureStaticIncident(trigger,{source:"auto",detail});
+}
+
+// FIX61: cross-DSP transition arbiter. Atomic FIR morphs are already smooth, and host
+// Biquad/Hall updates are already individually bounded. The remaining correlated risk is
+// several *different* audible transition engines landing in the same ~100 ms window.
+// Keep fast gain/width/reality lanes live; only defer slow spectral/room updates.
+const CROSS_DSP_POST_ATOMIC_MS=100, CROSS_DSP_HOST_TO_ATOMIC_MS=96;
+const CROSS_DSP_TRANSIENT_POST_ATOMIC_MS=32, CROSS_DSP_TRANSIENT_MAX_REPLAY_AGE_MS=48;
+// FIX67: FIX65's 80 ms reverse guard landed on an actual subjective incident boundary
+// (~81 ms). Align transient->Atomic separation with the existing 96 ms structural guard
+// without changing any FIR/HRTF morph parameters.
+const CROSS_DSP_TRANSIENT_TO_ATOMIC_MS=96;
+const HOST_STRUCTURAL_WINDOWS_MS=Object.freeze({
+  "scene-biquad":320,
+  "seam-clarity":170,
+  "voice-shadow":150,
+  "hall-adapt":120
+});
+function crossDspAtomicRemainingMs(nowMs=Date.now()){
+  return Math.max(0,Number(state.crossDspAtomicGuardUntilMs||0)-nowMs);
+}
+function crossDspAtomicBusy(nowMs=Date.now()){ return crossDspAtomicRemainingMs(nowMs)>0; }
+function crossDspTransientRemainingMs(nowMs=Date.now()){
+  return Math.max(0,Number(state.crossDspTransientGuardUntilMs||0)-nowMs);
+}
+function crossDspTransientBusy(nowMs=Date.now()){ return crossDspTransientRemainingMs(nowMs)>0; }
+function hostStructuralRemainingMs(nowMs=Date.now()){
+  return Math.max(0,Number(state.hostStructuralUntilMs||0)-nowMs);
+}
+function hostStructuralBusy(nowMs=Date.now()){ return hostStructuralRemainingMs(nowMs)>0; }
+function deferHostStructuralTransition(type,nowMs=Date.now()){
+  if(!hostStructuralBusy(nowMs))return false;
+  state.hostStructuralDefers=(Number(state.hostStructuralDefers)||0)+1;
+  state.hostStructuralLastDeferredType=String(type||"host-structural");
+  return true;
+}
+function beginHostStructuralTransition(type,durationMs=null,nowMs=Date.now()){
+  const key=String(type||"host-structural");
+  const span=Math.max(24,Number(durationMs??HOST_STRUCTURAL_WINDOWS_MS[key]??120)||120);
+  state.hostStructuralUntilMs=Math.max(Number(state.hostStructuralUntilMs)||0,nowMs+span);
+  state.hostStructuralOwner=key;
+  state.hostStructuralLastDurationMs=span;
+  state.hostStructuralCommits=(Number(state.hostStructuralCommits)||0)+1;
+  return span;
+}
+function holdAudioParamAtNow(param,now){
+  if(!param)return 0;
+  let held=Number(param.value)||0;
+  try{
+    if(typeof param.cancelAndHoldAtTime==="function"){
+      param.cancelAndHoldAtTime(now);
+      held=Number(param.value)||held;
+    }else{
+      param.cancelScheduledValues(now);
+      param.setValueAtTime(held,now);
+    }
+  }catch{
+    try{param.cancelScheduledValues(now);param.setValueAtTime(held,now);}catch{}
+  }
+  return held;
+}
+function noteAtomicTransitionForArbiter(event={}){
+  const nowMs=Date.now(),type=String(event.type||"");
+  let holdMs=0,transientHoldMs=0;
+  if(type==="atomic-commit"){
+    const fadeMs=Math.max(0,Number(event.fadeMs)||0);
+    holdMs=fadeMs+CROSS_DSP_POST_ATOMIC_MS;
+    transientHoldMs=fadeMs+CROSS_DSP_TRANSIENT_POST_ATOMIC_MS;
+  }else if(type==="atomic-morph-end"){
+    holdMs=CROSS_DSP_POST_ATOMIC_MS;
+    transientHoldMs=CROSS_DSP_TRANSIENT_POST_ATOMIC_MS;
+  }
+  if(holdMs>0){
+    state.crossDspAtomicGuardUntilMs=Math.max(Number(state.crossDspAtomicGuardUntilMs)||0,nowMs+holdMs);
+    state.crossDspAtomicGuardEvents=(Number(state.crossDspAtomicGuardEvents)||0)+1;
+  }
+  if(transientHoldMs>0)state.crossDspTransientGuardUntilMs=Math.max(Number(state.crossDspTransientGuardUntilMs)||0,nowMs+transientHoldMs);
+}
+function deferHostTransitionForAtomic(type,nowMs=Date.now()){
+  if(!crossDspAtomicBusy(nowMs))return false;
+  state.crossDspHostDefers=(Number(state.crossDspHostDefers)||0)+1;
+  state.crossDspLastDeferredType=String(type||"host");
+  return true;
+}
+function armAtomicForHostTransition(type,holdMs=CROSS_DSP_HOST_TO_ATOMIC_MS){
+  const stage=state.nodes?.atomicSphere;
+  if(!stage?.node?.port||!stage.enabled)return false;
+  const nowMs=Date.now();
+  // One Worklet guard is enough inside a 20 ms cluster, but preserve every caller for
+  // diagnostics instead of letting the first structural transition erase later causes.
+  const src=String(type||"host");
+  if(nowMs-Number(state.crossDspLastHostGuardAtMs||0)<20){
+    const list=Array.isArray(state.crossDspLastHostGuardSources)?state.crossDspLastHostGuardSources:[];
+    if(!list.includes(src))list.push(src);
+    state.crossDspLastHostGuardSources=list.slice(-8);
+    return false;
+  }
+  state.crossDspLastHostGuardAtMs=nowMs;state.crossDspLastHostGuardType=src;state.crossDspLastHostGuardSources=[src];
+  try{stage.node.port.postMessage({type:"host-transition-guard",holdMs,source:src});return true;}catch{return false;}
+}
+function armAtomicForTransientRepair(type){
+  const armed=armAtomicForHostTransition(`transient-${String(type||"repair")}`,CROSS_DSP_TRANSIENT_TO_ATOMIC_MS);
+  if(armed){
+    state.crossDspTransientReverseGuards=(Number(state.crossDspTransientReverseGuards)||0)+1;
+    state.crossDspLastTransientReverseGuardType=String(type||"repair");
+  }
+  return armed;
+}
+
 function createFilter(ctx, type, frequency, gain = 0, q = 0.7) {
   const node = ctx.createBiquadFilter();
   node.type = type;
   node.frequency.value = frequency;
   node.gain.value = gain;
   node.Q.value = (type === "lowpass" || type === "highpass") ? webAudioResonanceDb(q) : q;
+  FilterSafety?.register(node,ctx);
   return node;
 }
 
-function smooth(param, value, now, seconds = 0.05) {
-  param.cancelScheduledValues(now);
-  param.setValueAtTime(param.value, now);
-  param.linearRampToValueAtTime(value, now + seconds);
+const LAST_SMOOTH_TARGET = new WeakMap();
+function smooth(param, value, now, seconds = 0.05, epsilon = 1e-5) {
+  if (!param) return;
+  if(FilterSafety?.smooth(param,value,now,seconds))return;
+  const target = Number(value);
+  if (!Number.isFinite(target)) return;
+  const last = LAST_SMOOTH_TARGET.get(param);
+  // Most adaptive callbacks repeat the same targets many times per second. Do not cancel
+  // and rebuild an already-valid AudioParam ramp unless the target actually changed.
+  if (Number.isFinite(last) && Math.abs(last - target) <= Math.max(epsilon, Math.abs(target) * 1e-5)) return;
+  LAST_SMOOTH_TARGET.set(param, target);
+  if (typeof param.cancelAndHoldAtTime === "function") param.cancelAndHoldAtTime(now);
+  else {
+    const held = param.value;
+    param.cancelScheduledValues(now);
+    param.setValueAtTime(held, now);
+  }
+  param.linearRampToValueAtTime(target, now + seconds);
 }
 
 async function createNoiseNode(ctx) {
+  const input=ctx.createGain(),output=ctx.createGain(),dry=ctx.createGain(),wet=ctx.createGain();
+  dry.gain.value=1;wet.gain.value=0;input.connect(dry);dry.connect(output);wet.connect(output);
+  const stage={available:false,failed:false,error:null,stateResets:0,node:null,input,output,dry,wet};
   try {
     await ctx.audioWorklet.addModule(chrome.runtime.getURL("noise-worklet.js"));
-    return { node: new AudioWorkletNode(ctx, "yurika-noise-suppressor"), available: true };
-  } catch {
-    return { node: ctx.createGain(), available: false };
+    const node=new AudioWorkletNode(ctx,"yurika-noise-suppressor");
+    stage.node=node;input.connect(node);node.connect(wet);dry.gain.value=0;wet.gain.value=1;stage.available=true;
+    node.port.onmessage=e=>{if(e.data?.type==="noise-state-reset")stage.stateResets=Number(e.data.stateResets)||stage.stateResets;};
+    node.onprocessorerror=()=>{
+      if(stage.failed)return;
+      stage.failed=true;stage.available=false;stage.error="Noise processor failed; clean audio retained";
+      // No latency in this stage: two complementary gains can return to clean
+      // audio without deleting the live upstream/downstream connections.
+      smooth(wet.gain,0,ctx.currentTime,.012);smooth(dry.gain,1,ctx.currentTime,.012);
+      if(state.context===ctx)state.noiseWorkletAvailable=false;
+    };
+  } catch (error) {
+    stage.error=error?.message||String(error);
   }
+  return stage;
 }
 
 async function createSafetyMeterNode(ctx) {
@@ -85,9 +325,19 @@ async function createSafetyMeterNode(ctx) {
     await ctx.audioWorklet.addModule(chrome.runtime.getURL("safety-meter-worklet.js"));
     const node = new AudioWorkletNode(ctx, "yurika-safety-meter");
     node.port.onmessage = (event) => {
+      if(state.context!==ctx||state.nodes?.safetyMeter!==node)return;
       const data = event?.data;
-      if (!data || data.type !== "stats") return;
-      handleSafetyStats(data);
+      if (!data) return;
+      if (data.type === "fault") {
+        latchSafetyBypass(data);
+        return;
+      }
+      if (data.type === "stats") handleSafetyStats(data);
+    };
+    node.onprocessorerror=()=>{
+      if(state.context!==ctx||state.nodes?.safetyMeter!==node)return;
+      state.safetyMeterAvailable=false;
+      latchSafetyBypass({reason:"safety-meter-processor-failed",stage:"pre-atomic-dsp"});
     };
     return { node, available: true };
   } catch {
@@ -134,20 +384,26 @@ function applySpatialLayer(initial = false, previous = {}) {
     const resolved=SpatialProfiles.resolve({
       requestedProfile:state.settings.spatialDeviceProfile,
       outputTarget:state.settings.spatialOutputTarget,
-      label:state.settings.spatialOutputLabel || state.spatialRuntimeOutputLabel,
+      label:state.spatialRuntimeOutputLabel || state.settings.spatialOutputLabel,
       legacyDeviceProfile:state.settings.deviceProfile,
-      headphoneIntent:Boolean(state.settings.deviceProfile === "headphone" || state.settings.headphoneOutputDeviceId || state.settings.headphoneOutputLabel || state.settings.headphoneCorrectionEnabled)
+      headphoneIntent:isLocalHeadphoneIntent(state.settings)
     });
     const remoteBinaural=state.settings.spatialOutputTarget==="sonobus-mobile-headphones" && state.settings.spatialEnabled;
-    const spatialSettings=remoteBinaural ? {...state.settings,hrtfEnabled:true,hrtfProfile:state.settings.hrtfEnabled?state.settings.hrtfProfile:"front",deviceProfile:"headphone"} : state.settings;
-    const result=SpatialEngine.apply(stage,spatialSettings,{resolved,scene:spatialSceneHint(),initial});
+    const effectiveHrtfProfile=state.hrtfEffectiveProfile || (state.settings.hrtfEnabled ? state.settings.hrtfProfile : (remoteBinaural ? "natural" : state.settings.hrtfProfile));
+    const atomicOwns=Boolean(state.settings.atomicEnabled&&state.nodes?.atomicSphere?.available&&!state.safetyFaultLatched);
+    const spatialSettings={...state.settings,spatialEnabled:state.settings.spatialEnabled&&!atomicOwns,hrtfEnabled:remoteBinaural?true:state.settings.hrtfEnabled,hrtfProfile:effectiveHrtfProfile,hrtfEffectiveEnabled:Boolean(state.hrtfEffectiveActive),headphoneEffectiveMode:Boolean(state.headphoneEffectiveMode),...(remoteBinaural?{deviceProfile:"headphone"}:{})};
+    FilterSafety?.beginSource?.(ctx,atomicOwns?"standard-spatial:bypassed-by-atomic":"standard-spatial:active",{preset:state.settings.preset,profile:resolved.profileId,atomicOwns});
+    let result;
+    try{result=SpatialEngine.apply(stage,spatialSettings,{resolved,scene:spatialSceneHint(),initial});}
+    finally{FilterSafety?.endSource?.(ctx);}
     state.spatialResolved=resolved;
+    AtomicSphere?.updateOutput?.(state.nodes?.atomicSphere,{resolved,outputLabel:state.spatialRuntimeOutputLabel||state.settings.spatialOutputLabel});
     state.spatialParams=result?.params || stage.lastParams || null;
     if (stage.monoBypass && state.settings.spatialEnabled) state.spatialFallbackStatus="mono-input-conservative-bypass";
     else if (state.spatialFallbackStatus === "spatial-module-unavailable") state.spatialFallbackStatus="none";
     const nowEnabled=Boolean(state.settings.spatialEnabled);
     if (!initial && nowEnabled !== beforeEnabled) emitSpatialEvent(nowEnabled ? "spatial:on" : "spatial:off", { mode:state.settings.spatialMode, profile:resolved.profileId });
-    if (!initial && beforeProfile && beforeProfile !== resolved.profileId) emitSpatialEvent("spatial:device-change", { from:beforeProfile, to:resolved.profileId, label:state.settings.spatialOutputLabel || state.spatialRuntimeOutputLabel || "" });
+    if (!initial && beforeProfile && beforeProfile !== resolved.profileId) emitSpatialEvent("spatial:device-change", { from:beforeProfile, to:resolved.profileId, label:state.spatialRuntimeOutputLabel || state.settings.spatialOutputLabel || "" });
   } catch (error) {
     state.spatialFallbackStatus=`spatial-engine-error:${error?.message || error}`;
     try { SpatialEngine.apply(stage,{...state.settings,spatialEnabled:false},{resolved:state.spatialResolved,scene:{},initial:false}); } catch {}
@@ -172,6 +428,7 @@ async function applyOutputSink(next, previous = {}, force = false) {
   if (typeof ctx.setSinkId !== "function") {
     state.spatialSinkApplied=false;
     state.spatialSinkError=targetId ? "AudioContext.setSinkId unsupported" : null;
+    state.headphoneOutputSinkApplied=false; state.headphoneOutputSinkError=state.spatialSinkError;
     if (targetId) { state.spatialFallbackStatus="setSinkId-unsupported"; emitSpatialEvent("spatial:fallback",{reason:state.spatialFallbackStatus}); }
     return;
   }
@@ -201,7 +458,9 @@ async function handleSpatialDeviceChange(reason = "devicechange") {
       state.settings=sanitizeSettings({...state.settings,...patch});
       state.spatialRuntimeOutputLabel="";
       state.spatialFallbackStatus="saved-output-missing-default-used";
+      applyHrtfAndHeadphone(state.settings,false,previous);
       applySpatialLayer(false,previous);
+      if (state.nodes?.concertHall && ConcertHall?.apply) ConcertHall.apply(state.nodes.concertHall,state.settings,state.spatialResolved,{initial:false});
       await applyOutputSink(state.settings,previous,true);
       try { await chrome.runtime.sendMessage({target:"service-worker",type:"SPATIAL_RUNTIME_PATCH",patch}); } catch {}
       emitSpatialEvent("spatial:fallback",{reason:state.spatialFallbackStatus,source:reason});
@@ -210,17 +469,18 @@ async function handleSpatialDeviceChange(reason = "devicechange") {
     if (selected) {
       if (String(state.spatialFallbackStatus || "").startsWith("saved-output-")) state.spatialFallbackStatus="none";
       const label=selected.label || state.settings.spatialOutputLabel || "";
+      const runtimeLabelChanged=label !== state.spatialRuntimeOutputLabel;
       state.spatialRuntimeOutputLabel=label;
       if (saved && label && label !== state.settings.spatialOutputLabel) {
         const previous=state.settings;
         const patch={spatialOutputLabel:label};
         state.settings=sanitizeSettings({...state.settings,...patch});
-        if (state.settings.spatialOutputTarget === "local") applySpatialLayer(false,previous);
+        if (state.settings.spatialOutputTarget === "local") { applyHrtfAndHeadphone(state.settings,false,previous); applySpatialLayer(false,previous); if (state.nodes?.concertHall && ConcertHall?.apply) ConcertHall.apply(state.nodes.concertHall,state.settings,state.spatialResolved,{initial:false}); }
         try { await chrome.runtime.sendMessage({target:"service-worker",type:"SPATIAL_RUNTIME_PATCH",patch}); } catch {}
-      } else if (state.settings.spatialDeviceProfile === "auto" && state.settings.spatialOutputTarget === "local") {
-        // Remote SonoBus profiles are fixed by outputTarget and do not depend on an OS label.
-        // Avoid re-ramping Spatial parameters on unrelated sink/device notifications.
+      } else if (state.settings.spatialDeviceProfile === "auto" && state.settings.spatialOutputTarget === "local" && (runtimeLabelChanged || !state.spatialResolved)) {
+        applyHrtfAndHeadphone(state.settings,false,state.settings);
         applySpatialLayer(false,state.settings);
+        if (state.nodes?.concertHall && ConcertHall?.apply) ConcertHall.apply(state.nodes.concertHall,state.settings,state.spatialResolved,{initial:false});
       }
       emitSpatialEvent("spatial:device-change",{source:reason,label:label||"unavailable",profile:state.spatialResolved?.profileId||null});
     }
@@ -299,6 +559,7 @@ function createPerspectiveStage(ctx, input) {
   const ambientHp = createFilter(ctx, "highpass", 150, 0, 0.7);
   const ambientDelay = ctx.createDelay(0.05); ambientDelay.delayTime.value = 0.003;
   const ambientLp = createFilter(ctx, "lowpass", 16000, 0, 0.7);
+  FilterSafety?.tag?.(ambientHp,"perspective:ambient-HPF");FilterSafety?.tag?.(ambientLp,"perspective:ambient-LPF");
   const convolver = ctx.createConvolver(); convolver.normalize = false; convolver.buffer = createPerspectiveBuffer(ctx);
   const wet = ctx.createGain(); wet.gain.value = 0;
   const sum = ctx.createGain();
@@ -308,81 +569,193 @@ function createPerspectiveStage(ctx, input) {
 }
 
 
+
+// FIX52: the main 2.6 kHz clarity Biquad used to be rewritten in-place by the
+// seam naturalizer. Even tiny coefficient jumps can expose Chromium's recursive
+// filter state as a short "zip"/"tick" on dense material. Keep two identical
+// clarity filters running continuously, program only the silent bank, let its state
+// settle, then linearly crossfade the bank outputs. The audible bank is never
+// coefficient-rewritten.
+function createMainClarityShadowStage(ctx, input) {
+  const makeBank = name => {
+    const filter=createFilter(ctx,"peaking",2600,0,0.9);
+    const gain=ctx.createGain(); gain.gain.value=name==="a"?1:0;
+    FilterSafety?.tag?.(filter,`main:clarity:${name}`);
+    input.connect(filter); filter.connect(gain);
+    return {filter,gain};
+  };
+  const a=makeBank("a"), b=makeBank("b"), output=ctx.createGain();
+  a.gain.connect(output); b.gain.connect(output);
+  return {output,stage:{banks:{a,b},bankGains:{a:a.gain,b:b.gain},activeBank:"a",transitionUntilMs:0,pendingTargetDb:null,pendingDetails:null,pendingTimer:null,commits:0,deferred:0,filter:a.filter}};
+}
+
+const CLARITY_BANK_SETTLE_MS=45, CLARITY_BANK_XFADE_MS=105;
+function programMainClarityShadow(stage,targetDb,ctx,details={}) {
+  if(!stage?.banks||!stage?.bankGains||!ctx)return false;
+  const target=Math.max(-24,Math.min(24,Number(targetDb)||0));
+  const wall=Date.now();
+  if(wall<Number(stage.transitionUntilMs||0)){
+    stage.pendingTargetDb=target; stage.pendingDetails={...details}; stage.deferred=(Number(stage.deferred)||0)+1;
+    if(stage.pendingTimer===null){
+      const wait=Math.max(8,Number(stage.transitionUntilMs||0)-wall+8);
+      stage.pendingTimer=setTimeout(()=>{
+        stage.pendingTimer=null;
+        const pending=stage.pendingTargetDb, pd=stage.pendingDetails||{};
+        stage.pendingTargetDb=null; stage.pendingDetails=null;
+        if(Number.isFinite(pending)&&state.context===ctx)programMainClarityShadow(stage,pending,ctx,pd);
+      },wait);
+    }
+    return false;
+  }
+  const dynamicSeamSource=String(details?.source||"").startsWith("seam");
+  if(dynamicSeamSource&&deferHostStructuralTransition("seam-clarity",wall)){
+    stage.pendingTargetDb=target;stage.pendingDetails={...details};stage.deferred=(Number(stage.deferred)||0)+1;
+    if(stage.pendingTimer===null){
+      const wait=Math.max(8,hostStructuralRemainingMs(wall)+8);
+      stage.pendingTimer=setTimeout(()=>{
+        stage.pendingTimer=null;
+        const pending=stage.pendingTargetDb,pd=stage.pendingDetails||{};
+        stage.pendingTargetDb=null;stage.pendingDetails=null;
+        if(Number.isFinite(pending)&&state.context===ctx)programMainClarityShadow(stage,pending,ctx,pd);
+      },wait);
+    }
+    return false;
+  }
+  const oldKey=stage.activeBank==="b"?"b":"a",newKey=oldKey==="a"?"b":"a";
+  const bank=stage.banks[newKey],oldGain=stage.bankGains[oldKey].gain,newGain=stage.bankGains[newKey].gain;
+  FilterSafety?.beginSource?.(ctx,"main:clarity-shadow",{...details,audible:false,bank:newKey,mode:"fix52-shadow-xfade"});
+  try{ if(FilterSafety?.configure)FilterSafety.configure(bank.filter,{gain:target},ctx);else bank.filter.gain.value=target; }
+  finally{FilterSafety?.endSource?.(ctx);}
+  const now=ctx.currentTime,start=now+CLARITY_BANK_SETTLE_MS/1000,end=start+CLARITY_BANK_XFADE_MS/1000;
+  for(const [param,from,to] of [[oldGain,1,0],[newGain,0,1]]){
+    try{param.cancelScheduledValues(now);param.setValueAtTime(from,now);param.setValueAtTime(from,start);param.linearRampToValueAtTime(to,end);}catch{param.value=to;}
+  }
+  stage.activeBank=newKey; stage.filter=bank.filter; stage.transitionUntilMs=wall+CLARITY_BANK_SETTLE_MS+CLARITY_BANK_XFADE_MS+12; stage.commits=(Number(stage.commits)||0)+1;
+  if(dynamicSeamSource)beginHostStructuralTransition("seam-clarity",HOST_STRUCTURAL_WINDOWS_MS["seam-clarity"],wall);
+  recordDspTransition("clarity-shadow",{bank:newKey,targetDb:target,source:details?.source||"unknown",settleMs:CLARITY_BANK_SETTLE_MS,xfadeMs:CLARITY_BANK_XFADE_MS});
+  if(state.nodes?.clarityShadow===stage)state.nodes.clarity=bank.filter;
+  return true;
+}
+
 function createVoiceMaterialStage(ctx, input) {
-  const body = createFilter(ctx, "peaking", 185, 0, 0.78);
-  const mud = createFilter(ctx, "peaking", 430, 0, 0.85);
-  const presence = createFilter(ctx, "peaking", 2200, 0, 0.92);
-  const air = createFilter(ctx, "highshelf", 9000, 0, 0.70);
+  // FIX45: never rewrite coefficients on the audible voice EQ bank. Two identical
+  // banks process continuously; targets are programmed only on the silent bank, then
+  // the outputs crossfade. This keeps Chromium's recursive Biquad state out of the
+  // audible path while preserving the same filter frequencies/Q/target gains.
+  const makeBank = name => {
+    const body=createFilter(ctx,"peaking",185,0,0.78), mud=createFilter(ctx,"peaking",430,0,0.85);
+    const presence=createFilter(ctx,"peaking",2200,0,0.92), air=createFilter(ctx,"highshelf",9000,0,0.70);
+    const gain=ctx.createGain(); gain.gain.value=name==="a"?1:0;
+    FilterSafety?.tag?.(body,`voice-material:${name}:body`);FilterSafety?.tag?.(mud,`voice-material:${name}:mud`);
+    FilterSafety?.tag?.(presence,`voice-material:${name}:presence`);FilterSafety?.tag?.(air,`voice-material:${name}:air`);
+    input.connect(body);body.connect(mud);mud.connect(presence);presence.connect(air);air.connect(gain);
+    return {body,mud,presence,air,gain};
+  };
+  const a=makeBank("a"), b=makeBank("b"), filtered=ctx.createGain();
+  a.gain.connect(filtered);b.gain.connect(filtered);
   const direct = ctx.createGain(); direct.gain.value = 1;
   const delay = ctx.createDelay(0.03); delay.delayTime.value = 0.007;
   const reflectionLp = createFilter(ctx, "lowpass", 6800, 0, 0.70);
+  FilterSafety?.tag?.(reflectionLp,"voice-material:reflection-LPF");
   const reflectionGain = ctx.createGain(); reflectionGain.gain.value = 0;
   const sum = ctx.createGain();
-  input.connect(body); body.connect(mud); mud.connect(presence); presence.connect(air);
-  air.connect(direct); direct.connect(sum);
-  air.connect(delay); delay.connect(reflectionLp); reflectionLp.connect(reflectionGain); reflectionGain.connect(sum);
-  return { output:sum, stage:{body,mud,presence,air,direct,delay,reflectionLp,reflectionGain,sum} };
+  filtered.connect(direct); direct.connect(sum);
+  filtered.connect(delay); delay.connect(reflectionLp); reflectionLp.connect(reflectionGain); reflectionGain.connect(sum);
+  return { output:sum, stage:{banks:{a,b},bankGains:{a:a.gain,b:b.gain},activeBank:"a",transitionUntilMs:0,body:a.body,mud:a.mud,presence:a.presence,air:a.air,direct,delay,reflectionLp,reflectionGain,sum} };
+}
+
+const VOICE_BANK_SETTLE_MS=45, VOICE_BANK_XFADE_MS=85;
+function programVoiceMaterialShadow(stage, vector, ctx, details={}) {
+  if(!stage?.banks||!stage?.bankGains||!ctx)return false;
+  const wall=Date.now();if(wall<Number(stage.transitionUntilMs||0))return false;
+  const oldKey=stage.activeBank==="b"?"b":"a",newKey=oldKey==="a"?"b":"a";
+  const bank=stage.banks[newKey], oldGain=stage.bankGains[oldKey].gain, newGain=stage.bankGains[newKey].gain;
+  FilterSafety?.beginSource?.(ctx,"voice:material-shadow",{...details,audible:false,bank:newKey});
+  try{
+    for(const key of ["body","mud","presence","air"]){
+      const node=bank[key],target=Number(vector?.[key])||0;
+      if(FilterSafety?.configure)FilterSafety.configure(node,{gain:target},ctx);else node.gain.value=target;
+    }
+  }finally{FilterSafety?.endSource?.(ctx);}
+  const now=ctx.currentTime,start=now+VOICE_BANK_SETTLE_MS/1000,end=start+VOICE_BANK_XFADE_MS/1000;
+  for(const [param,from,to] of [[oldGain,1,0],[newGain,0,1]]){
+    try{param.cancelScheduledValues(now);param.setValueAtTime(from,now);param.setValueAtTime(from,start);param.linearRampToValueAtTime(to,end);}catch{param.value=to;}
+  }
+  stage.activeBank=newKey;stage.transitionUntilMs=wall+VOICE_BANK_SETTLE_MS+VOICE_BANK_XFADE_MS+12;
+  stage.body=bank.body;stage.mud=bank.mud;stage.presence=bank.presence;stage.air=bank.air;
+  return true;
 }
 
 
 function isLocalHeadphoneIntent(settings = {}) {
   if (String(settings.spatialOutputTarget || "local").startsWith("sonobus-")) return false;
   const spatialHeadphone=["generic-headphone","generic-iem","generic-earbuds","sennheiser-hd600","sony-wh1000xm5","airpods-family"].includes(String(settings.spatialDeviceProfile||""));
-  const label=String(settings.headphoneOutputLabel||settings.spatialOutputLabel||"");
+  const label=String(state.spatialRuntimeOutputLabel||settings.spatialOutputLabel||settings.headphoneOutputLabel||"");
   const labelHeadphone=/headphone|headset|headphones|ヘッドホン|ヘッドセット|airpods|earbuds|iem|audio[- ]?technica|\bath[- _]?[a-z0-9]+|wh[- ]?1000|wf[- ]?/i.test(label);
-  return settings.deviceProfile === "headphone" || spatialHeadphone || labelHeadphone || Boolean(settings.headphoneOutputDeviceId);
+  return Boolean(settings.atomicEnabled) || settings.deviceProfile === "headphone" || spatialHeadphone || labelHeadphone || Boolean(settings.headphoneOutputDeviceId) || Boolean(settings.headphoneCorrectionEnabled);
 }
 function createHrtfStage(ctx, input, channels = 2) {
-  if (channels < 2) { const bypass=ctx.createGain(); input.connect(bypass); return {output:bypass,stage:{bypass,mono:true}}; }
+  if (channels < 2) { const bypass=ctx.createGain(); input.connect(bypass); return {output:bypass,stage:{bypass,mono:true,_active:false,_bypassReason:"mono"}}; }
+  // FIX30: give the legacy/pre-Atomic HRTF a true dry bypass. Previously Atomic ownership
+  // set its crossfeed/pinna gains to neutral values, but the signal still traversed the
+  // native Biquad chain. A 0 dB Biquad is mathematically transparent, yet it still exists
+  // as mutable WebAudio state and can participate in Chromium filter failures. When Atomic
+  // owns spatialization, no second HRTF stage should touch the audible signal at all.
+  const output=ctx.createGain(),dry=ctx.createGain(),wet=ctx.createGain();
+  dry.gain.value=1;wet.gain.value=0;input.connect(dry);dry.connect(output);
   const split=ctx.createChannelSplitter(2), merge=ctx.createChannelMerger(2);
   const directL=ctx.createGain(), directR=ctx.createGain(); directL.gain.value=1; directR.gain.value=1;
   const crossL=ctx.createGain(), crossR=ctx.createGain(); crossL.gain.value=0; crossR.gain.value=0;
   const delayL=ctx.createDelay(0.01), delayR=ctx.createDelay(0.01);
   const lpL=createFilter(ctx,"lowpass",5200,0,0.7), lpR=createFilter(ctx,"lowpass",5200,0,0.7);
   const pinna=createFilter(ctx,"peaking",3200,0,1.05), air=createFilter(ctx,"highshelf",8500,0,0.7);
+  FilterSafety?.tag?.(lpL,"pre-atomic-hrtf:cross-L-LPF");FilterSafety?.tag?.(lpR,"pre-atomic-hrtf:cross-R-LPF");FilterSafety?.tag?.(pinna,"pre-atomic-hrtf:pinna");FilterSafety?.tag?.(air,"pre-atomic-hrtf:air");
   input.connect(split);
   split.connect(directL,0); directL.connect(merge,0,0); split.connect(directR,1); directR.connect(merge,0,1);
   split.connect(delayL,0); delayL.connect(lpL); lpL.connect(crossL); crossL.connect(merge,0,1);
   split.connect(delayR,1); delayR.connect(lpR); lpR.connect(crossR); crossR.connect(merge,0,0);
-  merge.connect(pinna); pinna.connect(air);
-  return {output:air,stage:{split,merge,directL,directR,crossL,crossR,delayL,delayR,lpL,lpR,pinna,air,mono:false}};
+  merge.connect(pinna); pinna.connect(air); air.connect(wet);wet.connect(output);
+  return {output,stage:{output,dry,wet,split,merge,directL,directR,crossL,crossR,delayL,delayR,lpL,lpR,pinna,air,mono:false,_active:false,_bypassReason:"initial"}};
 }
 
-function createHeadphoneCorrectionStage(ctx, input) {
+function createHeadphoneCorrectionStage(ctx, input, labelPrefix="headphone-correction") {
   const pre=ctx.createGain(); pre.gain.value=1; input.connect(pre);
   const filters=[]; let node=pre;
-  for(let i=0;i<10;i++){ const f=createFilter(ctx,"peaking",1000,0,0.7); node.connect(f); node=f; filters.push(f); }
+  for(let i=0;i<10;i++){ const f=createFilter(ctx,"peaking",1000,0,0.7); FilterSafety?.tag?.(f,`${labelPrefix}:model:${i+1}`); node.connect(f); node=f; filters.push(f); }
   const calPre=ctx.createGain(); calPre.gain.value=1; node.connect(calPre); node=calPre;
   const calibrationFilters=[]; const freqs=AdaptiveV29?.CALIBRATION_FREQUENCIES||[80,160,315,630,1250,2500,5000,10000];
-  for(const hz of freqs){const f=createFilter(ctx,"peaking",hz,0,0.95);node.connect(f);node=f;calibrationFilters.push(f);}
-  return {output:node,stage:{pre,filters,calPre,calibrationFilters}};
+  for(const hz of freqs){const f=createFilter(ctx,"peaking",hz,0,0.95);FilterSafety?.tag?.(f,`${labelPrefix}:cal:${hz}Hz`);node.connect(f);node=f;calibrationFilters.push(f);}
+  return {output:node,stage:{pre,filters,calPre,calibrationFilters,_active:false,_neutralized:true,labelPrefix}};
 }
 
 async function createContext(settings) {
   let ctx;
   const remoteTarget=String(settings.spatialOutputTarget||"local").startsWith("sonobus-");
   const localHeadphone=isLocalHeadphoneIntent(settings);
+  const wantsHiRes=Boolean(settings.hiResMode || settings.aiHiResEnabled);
 
-  if(remoteTarget){
-    state.contextLatencyPolicy="interactive-remote-48k";
-    try { ctx = new AudioContext({ latencyHint:"interactive", sampleRate:48000 }); }
-    catch { try { ctx = new AudioContext({ latencyHint:"interactive" }); } catch {} }
+  // FIX42: keep the browser/Windows boundary at 48 kHz. Real-device measurements showed
+  // Chrome selecting 480 frames (10 ms) at 48 kHz but 1920 frames (20 ms) at 96 kHz.
+  // High-quality nonlinear stages still use their existing 2x/4x internal oversampling;
+  // AI Resolution remains available in-band at 44.1/48 kHz. Above-Nyquist (>24 kHz) BWE
+  // is intentionally not advertised at a 48 kHz host rate because it cannot reach output.
+  // This removes the whole-graph 96 kHz scheduling penalty instead of merely hiding it.
+  const policy = remoteTarget ? "fix42-interactive-remote-48k"
+    : wantsHiRes ? "fix42-native-48k-internal-oversampling"
+    : settings.atomicEnabled ? "fix42-interactive-atomic-48k"
+    : localHeadphone ? "fix42-interactive-headphone-48k"
+    : "fix42-interactive-default-48k";
+  state.contextLatencyPolicy=policy;
+  try { ctx = new AudioContext({ latencyHint:"interactive", sampleRate:48000 }); }
+  catch {
+    try { ctx = new AudioContext({ latencyHint:"interactive" }); }
+    catch {
+      state.contextLatencyPolicy="fix42-balanced-fallback-48k";
+      try { ctx = new AudioContext({ latencyHint:"balanced", sampleRate:48000 }); }
+      catch { try { ctx = new AudioContext({ latencyHint:"balanced" }); } catch {} }
+    }
   }
-  if(!ctx && localHeadphone && settings.hiResMode){
-    state.contextLatencyPolicy="interactive-headphone-hires";
-    try { ctx = new AudioContext({ latencyHint:"interactive", sampleRate:96000 }); }
-    catch { try { ctx = new AudioContext({ latencyHint:"interactive" }); } catch {} }
-  }
-  if(!ctx && localHeadphone){
-    state.contextLatencyPolicy="interactive-headphone";
-    try { ctx = new AudioContext({ latencyHint:"interactive" }); } catch {}
-  }
-  if (!ctx && settings.hiResMode) {
-    state.contextLatencyPolicy="playback-hires";
-    try { ctx = new AudioContext({ latencyHint: "playback", sampleRate: 96000 }); }
-    catch { /* browser/device does not support requested sample rate */ }
-  }
-  if(!ctx){ state.contextLatencyPolicy="playback-default"; ctx=new AudioContext({ latencyHint: "playback" }); }
+  if(!ctx){ state.contextLatencyPolicy="fix42-playback-fallback"; ctx=new AudioContext({ latencyHint:"playback" }); }
   state.headphoneOutputSinkApplied=false; state.headphoneOutputSinkError=null;
   const sink=String(settings.headphoneOutputDeviceId||"");
   if(sink && typeof ctx.setSinkId==="function"){
@@ -393,6 +766,9 @@ async function createContext(settings) {
 }
 
 function handleSparkReport(raw) {
+  if (ArrayBuffer.isView(raw) && raw.length >= 13) {
+    raw={type:"spark",pulse:raw[0],fastEnv:raw[1],slowEnv:raw[2],peak:raw[3],rms:raw[4],crest:raw[5],discontinuity:raw[6],speechRatio:raw[7],breathRatio:raw[8],speechStability:raw[9],zcr:raw[10],derivativeSparsity:raw[11],frames:raw[12]};
+  }
   if (!raw || raw.type !== "spark") return;
   state.sparkRawPulse = Math.max(0, Math.min(1, Number(raw.pulse) || 0));
   state.sparkPulse = state.sparkRawPulse;
@@ -408,22 +784,46 @@ function handleSparkReport(raw) {
   state.sparkReports++;
   state.sparkFallbackActive = false;
   if (!state.context || !state.nodes) return;
+  // FIX63: release only the newest still-relevant Valley/Edge candidate after an Atomic
+  // morph settles. Stale transient events are dropped rather than replayed late.
+  flushDeferredTransientRepairs(nowMs);
 
-  applySeamNaturalizer(raw);
-  applyVoiceMaterial(raw);
-  scheduleTransientValley(state.sparkPulse);
-  scheduleTransientEdge(raw);
+  // Detect a genuine media onset after a short silence and protect the first attack from
+  // seam/transient repair. This covers YouTube/video starts without disabling the tools later.
+  const audible = state.sparkRms >= 0.0022 || state.sparkPeak >= 0.010;
+  if (!audible) {
+    if (!state.fastMonitorSilenceSinceMs) state.fastMonitorSilenceSinceMs = nowMs;
+    if (nowMs - state.fastMonitorSilenceSinceMs >= 120) state.fastMonitorSilenceArmed = true;
+  } else {
+    if (state.fastMonitorSilenceArmed) state.onsetGraceUntilMs = Math.max(state.onsetGraceUntilMs, nowMs + 140);
+    state.fastMonitorSilenceArmed = false;
+    state.fastMonitorSilenceSinceMs = 0;
+  }
+  const onsetGrace = nowMs < state.onsetGraceUntilMs;
 
-  if (!state.settings.sparkEnabled || state.orbitDegraded || !state.sceneRuntime || !SceneEngine) return;
+  const transientEligibility = AdaptiveV27?.deriveTransientEligibility ? AdaptiveV27.deriveTransientEligibility(raw) : {eligible:true,strength:1,score:1,reason:"legacy"};
+  state.transientDriveGate = onsetGrace ? 0 : Math.max(0, Math.min(1, Number(transientEligibility.strength) || 0));
+  state.transientDriveScore = Math.max(0, Math.min(1, Number(transientEligibility.score) || 0));
+  state.transientDriveReason = onsetGrace ? "media-onset-grace" : String(transientEligibility.reason || "unknown");
+
+  if (!onsetGrace && state.settings.seamNaturalizerEnabled && (nowMs-state.seamLastAppliedAtMs>=16 || state.seamLastAppliedAtMs===0)) {
+    state.seamLastAppliedAtMs=nowMs; applySeamNaturalizer(raw);
+  } else if (onsetGrace && state.seamConfidence > 0) resetSeamNaturalizer(0.035);
+  if (state.settings.voiceMaterialEnabled) applyVoiceMaterial(raw);
+  if (!onsetGrace && state.settings.transientValleyEnabled) scheduleTransientValley(raw);
+  if (!onsetGrace && state.settings.transientEdgeEnabled) scheduleTransientEdge(raw);
+
+  // FIX68: Spark / 弾け is removed from the audible control plane. Keep only the
+  // independent Impact lane, driven by the monitor's generic transient metric.
+  if (state.orbitDegraded || !SceneEngine || state.settings.impactEnabled === false) return;
   const delta = Math.abs(state.sparkPulse - state.sparkLastAppliedPulse);
   const elapsed = nowMs - state.sparkLastAppliedAtMs;
-  if (delta < 0.02 && elapsed < 20) return; // keep the onset, thin only redundant release updates
+  if (delta < 0.02 && elapsed < 20) return;
   state.sparkLastAppliedPulse = state.sparkPulse;
   state.sparkLastAppliedAtMs = nowMs;
-  const effectiveSparkPulse = state.sparkPulse * (1 - 0.62 * Math.max(0, Math.min(1, state.seamConfidence)));
-  const fastDelta = SceneEngine.deriveFastSparkDelta(state.settings, effectiveSparkPulse);
-  state.sceneRuntime.fastSpark = fastDelta;
-  applyFastSparkControls(state.sceneRuntime.controls, fastDelta);
+  const effectivePulse = state.sparkPulse * (1 - 0.62 * Math.max(0, Math.min(1, state.seamConfidence)));
+  const fastDelta = SceneEngine.deriveFastSparkDelta(state.settings, effectivePulse);
+  applyFastSparkControls(null, fastDelta);
 }
 
 function linearToDb(value) {
@@ -433,18 +833,45 @@ function linearToDb(value) {
 
 
 function fastMonitorNeeded(settings = state.settings) {
-  return Boolean(settings.sparkEnabled || settings.seamNaturalizerEnabled || settings.transientValleyEnabled || settings.transientEdgeEnabled || settings.voiceMaterialEnabled);
+  return Boolean(settings.impactEnabled || settings.seamNaturalizerEnabled || settings.transientValleyEnabled || settings.transientEdgeEnabled || settings.voiceMaterialEnabled || settings.reflectionCharacterEnabled);
+}
+
+// FIX34: audible native Biquads are a low-rate timbre control plane, not a transient
+// processor. Fast reports still drive gain-only/transient lanes, while spectral EQ holds
+// through genuine attacks and moves in small one-shot coefficient commits. This avoids
+// repeatedly walking Chromium's recursive Biquad state while a dense/bright mix is changing.
+const DYNAMIC_EQ_HOLD_MS=600, VOICE_EQ_COMMIT_MS=420, SEAM_EQ_COMMIT_MS=900;
+const DYNAMIC_EQ_DEADBAND_DB=0.05, VOICE_EQ_MAX_STEP_DB=0.28, VOICE_EQ_HIGH_MAX_STEP_DB=0.18, SEAM_EQ_MAX_STEP_DB=0.10;
+function boundedDbStep(current,target,maxStep){
+  const c=Number.isFinite(Number(current))?Number(current):Number(target)||0,t=Number(target)||0,d=t-c;
+  return Math.abs(d)<=maxStep?t:c+Math.sign(d)*maxStep;
+}
+function dynamicEqTransientHold(raw,nowMs=Date.now()){
+  const report=raw&&typeof raw==="object"?raw:{pulse:raw};
+  let eligible=false,strength=0,reason="none";
+  try{const e=AdaptiveV27?.deriveTransientEligibility?.(report);eligible=Boolean(e?.eligible);strength=Math.max(0,Math.min(1,Number(e?.strength)||0));reason=String(e?.reason||"transient");}catch{}
+  const pulse=Math.max(0,Math.min(1,Number(report.pulse)||0));
+  const sharp=eligible&&strength>=0.25 || pulse>=0.52;
+  if(sharp){
+    const next=nowMs+DYNAMIC_EQ_HOLD_MS;
+    if(next>state.dynamicEqHoldUntilMs){state.dynamicEqHoldUntilMs=next;state.dynamicEqHoldEvents++;state.dynamicEqLastHoldReason=reason||"sharp-onset";}
+  }
+  return nowMs<state.dynamicEqHoldUntilMs;
 }
 
 function resetSeamNaturalizer(seconds = 0.10) {
   const ctx = state.context, nodes = state.nodes;
-  state.seamConfidence = 0;
+  state.seamConfidence = 0; state.seamLastAppliedAtMs = 0; state.seamBiquadLastAppliedAtMs=0;
+  state.seamEqAppliedDb=Number(state.settings.clarityDb)||0;
   if (!ctx || !nodes?.clarity) return;
-  smooth(nodes.clarity.gain, state.settings.clarityDb, ctx.currentTime, Math.max(0.03, seconds));
+  FilterSafety?.beginSource?.(ctx,"seam:naturalizer-reset",{preset:state.settings.preset});
+  try{ if(nodes.clarityShadow)programMainClarityShadow(nodes.clarityShadow,state.seamEqAppliedDb,ctx,{preset:state.settings.preset,source:"seam-reset"}); else if(FilterSafety?.configure)FilterSafety.configure(nodes.clarity,{gain:state.seamEqAppliedDb},ctx); else smooth(nodes.clarity.gain,state.seamEqAppliedDb,ctx.currentTime,Math.max(0.10,seconds)); }
+  finally{ FilterSafety?.endSource?.(ctx); }
 }
 
 function applySeamNaturalizer(raw) {
   if (!AdaptiveV26 || !state.context || !state.nodes) return;
+  const nowMs = Date.now();
   const confidence = state.orbitDegraded ? 0 : AdaptiveV26.deriveSeamConfidence(raw, state.settings);
   const previous = state.seamConfidence;
   state.seamConfidence = confidence;
@@ -453,57 +880,176 @@ function applySeamNaturalizer(raw) {
   // Bounded post-detection de-harshing. No look-ahead and no phoneme synthesis: only a small 2.6 kHz contour relaxation.
   const cutDb = state.settings.seamNaturalizerEnabled ? Math.min(1.35, 1.35 * confidence * (0.45 + 0.55 * amount)) : 0;
   const target = Number(state.settings.clarityDb) - cutDb;
-  smooth(state.nodes.clarity.gain, target, state.context.currentTime, confidence >= previous ? 0.010 : 0.095);
+  // FIX27: seam detection may update at audio-feature cadence, but native Biquad shape
+  // must not. Commit the 2.6 kHz contour at <=4 Hz; fast confidence still feeds
+  // diagnostics and the rest of the non-Biquad transient lane.
+  const eqHeld=dynamicEqTransientHold(raw,nowMs);
+  if(eqHeld){state.seamEqSkipped++;return;}
+  if(nowMs-state.seamBiquadLastAppliedAtMs>=SEAM_EQ_COMMIT_MS){
+    if(deferHostTransitionForAtomic("seam-clarity",nowMs)){state.seamEqSkipped++;return;}
+    if(deferHostStructuralTransition("seam-clarity",nowMs)){state.seamEqSkipped++;return;}
+    const current=Number.isFinite(Number(state.seamEqAppliedDb))?Number(state.seamEqAppliedDb):Number(state.nodes.clarity.gain.value)||0;
+    if(Math.abs(target-current)<DYNAMIC_EQ_DEADBAND_DB){state.seamEqSkipped++;return;}
+    const next=boundedDbStep(current,target,SEAM_EQ_MAX_STEP_DB);
+    armAtomicForHostTransition("seam-clarity");
+    FilterSafety?.beginSource?.(state.context,"seam:naturalizer",{preset:state.settings.preset,confidence:Number(confidence.toFixed(3)),mode:"fix45-shadow-bank"});
+    let committed=false;
+    try{
+      if(state.nodes.clarityShadow)committed=programMainClarityShadow(state.nodes.clarityShadow,next,state.context,{preset:state.settings.preset,confidence:Number(confidence.toFixed(3)),source:"seam-naturalizer"});
+      else if(FilterSafety?.configure){FilterSafety.configure(state.nodes.clarity,{gain:next},state.context);beginHostStructuralTransition("seam-clarity");committed=true;}
+      else{smooth(state.nodes.clarity.gain,next,state.context.currentTime,0.25,0.05);beginHostStructuralTransition("seam-clarity");committed=true;}
+    } finally { FilterSafety?.endSource?.(state.context); }
+    if(committed){
+      state.seamBiquadLastAppliedAtMs=nowMs;state.seamEqAppliedDb=next;state.seamEqCommits++;recordDspTransition("seam",{targetDb:next,confidence:Number(confidence.toFixed(3))});
+    }else state.seamEqSkipped++;
+  }
+}
+
+function applyDeferredTransientValley(pending){
+  const ctx=state.context,node=state.nodes?.transientValley;
+  if(!ctx||!node||!pending)return false;
+  // FIX65 reverse guard is armed before AudioParam automation is scheduled so the audio
+  // thread sees the hold as early as possible. Valley+Edge pairs are naturally deduped by
+  // the existing 20 ms host-guard coalescer.
+  const reverseGuarded=armAtomicForTransientRepair("valley");
+  const now=ctx.currentTime,depthDb=Math.max(0,Number(pending.depthDb)||0);
+  const attackMs=Math.max(0.5,Number(pending.attackMs)||0),holdMs=Math.max(0,Number(pending.holdMs)||0),releaseMs=Math.max(1,Number(pending.releaseMs)||0);
+  const target=dbToGain(-depthDb),held=Math.max(0.70,Math.min(1.05,holdAudioParamAtNow(node.gain,now)));
+  try{node.gain.setValueAtTime(held,now);}catch{}
+  node.gain.linearRampToValueAtTime(target,now+attackMs/1000);
+  node.gain.setValueAtTime(target,now+(attackMs+holdMs)/1000);
+  node.gain.linearRampToValueAtTime(1,now+(attackMs+holdMs+releaseMs)/1000);
+  const triggerWall=Date.now(),envelopeMs=attackMs+holdMs+releaseMs;
+  state.transientValleyDepthDb=depthDb;state.transientValleyLastTriggerAtMs=triggerWall;state.transientValleyBusyUntilMs=triggerWall+Math.max(78,envelopeMs+8);state.transientValleyTriggers++;
+  recordDspTransition("valley",{depthDb,attackMs,holdMs,releaseMs,deferred:Boolean(pending.deferred),reverseGuardMs:reverseGuarded?CROSS_DSP_TRANSIENT_TO_ATOMIC_MS:0});
+  return true;
+}
+function applyDeferredTransientEdge(pending){
+  const ctx=state.context,n=state.nodes?.edgeAccentGain;
+  if(!ctx||!n||!pending)return false;
+  const reverseGuarded=armAtomicForTransientRepair("edge");
+  const now=ctx.currentTime,centerHz=Number(pending.centerHz)||0,q=Number(pending.q)||0.7,wet=Math.max(0,Number(pending.wet)||0);
+  const holdMs=Math.max(0,Number(pending.holdMs)||0),releaseMs=Math.max(1,Number(pending.releaseMs)||0),edgeAttackSec=0.0028;
+  FilterSafety?.beginSource?.(ctx,"transient:edge",{preset:state.settings.preset,centerHz,q,mode:pending.deferred?"fix63-post-atomic-release":"fix22-edge"});
+  try{smooth(state.nodes.edgeAccentBand.frequency,centerHz,now,.25,1.0);smooth(state.nodes.edgeAccentBand.Q,q,now,.25,.01);}
+  finally{FilterSafety?.endSource?.(ctx);}
+  const held=Math.max(0,Math.min(1.25,holdAudioParamAtNow(n.gain,now)));
+  try{n.gain.setValueAtTime(held,now);}catch{}
+  n.gain.linearRampToValueAtTime(wet,now+edgeAttackSec);n.gain.setValueAtTime(wet,now+edgeAttackSec+holdMs/1000);n.gain.linearRampToValueAtTime(0,now+edgeAttackSec+(holdMs+releaseMs)/1000);
+  const triggerWall=Date.now(),edgeEnvelopeMs=edgeAttackSec*1000+holdMs+releaseMs;
+  state.transientEdgeWet=wet;state.transientEdgeLastTriggerAtMs=triggerWall;state.transientEdgeBusyUntilMs=triggerWall+Math.max(48,edgeEnvelopeMs+8);state.transientEdgeTriggers++;
+  recordDspTransition("edge",{wet,deferred:Boolean(pending.deferred),reverseGuardMs:reverseGuarded?CROSS_DSP_TRANSIENT_TO_ATOMIC_MS:0});
+  return true;
+}
+function holdTransientRepairForAtomic(type,payload,nowMs=Date.now()){
+  if(!crossDspTransientBusy(nowMs))return false;
+  const entry={...payload,queuedAtMs:nowMs,deferred:true};
+  if(type==="valley")state.crossDspPendingValley=entry;
+  else if(type==="edge")state.crossDspPendingEdge=entry;
+  else return false;
+  state.crossDspTransientDefers=(Number(state.crossDspTransientDefers)||0)+1;
+  state.crossDspLastTransientAction=`hold-${type}`;
+  return true;
+}
+function flushDeferredTransientRepairs(nowMs=Date.now()){
+  if(crossDspTransientBusy(nowMs))return;
+  for(const type of ["valley","edge"]){
+    const key=type==="valley"?"crossDspPendingValley":"crossDspPendingEdge";
+    const pending=state[key];if(!pending)continue;state[key]=null;
+    const age=Math.max(0,nowMs-Number(pending.queuedAtMs||nowMs));
+    if(age>CROSS_DSP_TRANSIENT_MAX_REPLAY_AGE_MS){
+      state.crossDspTransientStaleDrops=(Number(state.crossDspTransientStaleDrops)||0)+1;
+      state.crossDspLastTransientAction=`drop-stale-${type}`;
+      recordDspTransition("transient-hold",{kind:type,action:"stale-drop",holdAgeMs:age});
+      continue;
+    }
+    const applied=type==="valley"?applyDeferredTransientValley(pending):applyDeferredTransientEdge(pending);
+    if(applied){
+      state.crossDspTransientReleases=(Number(state.crossDspTransientReleases)||0)+1;
+      state.crossDspLastTransientAction=`release-${type}`;
+      recordDspTransition("transient-hold",{kind:type,action:"release",holdAgeMs:age});
+    }
+  }
 }
 
 function resetTransientValley(seconds = 0.08) {
   const ctx = state.context, node = state.nodes?.transientValley;
   state.transientValleyDepthDb = 0;
   if (!ctx || !node) return;
-  node.gain.cancelScheduledValues(ctx.currentTime);
-  node.gain.setValueAtTime(node.gain.value, ctx.currentTime);
-  node.gain.linearRampToValueAtTime(1, ctx.currentTime + Math.max(0.01, seconds));
+  const now=ctx.currentTime,held=Math.max(0.70,Math.min(1.05,holdAudioParamAtNow(node.gain,now)));
+  try{node.gain.setValueAtTime(held,now);}catch{}
+  const dur=Math.max(0.01,seconds);
+  node.gain.linearRampToValueAtTime(1,now+dur);
+  state.transientValleyBusyUntilMs=Date.now()+dur*1000+8;
 }
 
-function scheduleTransientValley(pulse) {
+function scheduleTransientValley(report) {
   const ctx = state.context, node = state.nodes?.transientValley;
   if (!AdaptiveV26 || !ctx || !node || state.orbitDegraded || state.seamConfidence > 0.38) return;
   const nowMs = Date.now();
-  const p = Math.max(0, Math.min(1, Number(pulse) || 0));
+  const raw = report && typeof report === "object" ? report : { pulse: report };
+  const p = Math.max(0, Math.min(1, Number(raw.pulse) || 0));
+  // FIX22: only classify an actual onset candidate. The monitor reports every ~8-12 ms;
+  // counting every quiet/steady report as a rejected transient made diagnostics meaningless.
   const rising = p >= 0.36 && (state.transientValleyLastPulse < 0.30 || p - state.transientValleyLastPulse >= 0.18);
   state.transientValleyLastPulse = p;
-  if (!rising || nowMs - state.transientValleyLastTriggerAtMs < 58) return;
+  if (!rising || nowMs < Number(state.transientValleyBusyUntilMs||0)) return;
+
+  const eligibility = AdaptiveV27?.deriveTransientEligibility ? AdaptiveV27.deriveTransientEligibility(raw) : {eligible:true,strength:1,reason:"legacy"};
+  if (!eligibility.eligible) {
+    state.transientValleyRejects++; state.transientContinuityLastReason = `gate:${eligibility.reason||"rejected"}`; return;
+  }
+  // Transient Continuity Guard: do not use a broadband gain valley on legitimate bright,
+  // sharp or very hot attacks. Those are exactly the cases where a 5-17 ms full-band dip
+  // can be heard as a tiny dropout even though the graph never actually stops rendering.
+  const continuity = AdaptiveV26.transientContinuityGuard?.(raw);
+  if (continuity?.protect) {
+    state.transientContinuityProtects++;
+    state.transientContinuityLastReason = continuity.reason || "protected";
+    return;
+  }
+  // Bright sustained material is also a poor target for a broadband valley. Keep cymbals,
+  // sibilance and high-register synths from being interpreted as an attack that must be ducked.
+  const hfTexture = Math.max(0,Math.min(1,(Number(raw.breathRatio)||0))) * Math.max(0,Math.min(1,(Number(raw.zcr)||0)*3.0));
+  if (hfTexture > 0.42 && Number(raw.derivativeSparsity||0) < 4.2) { state.transientContinuityProtects++; state.transientContinuityLastReason="hf-texture"; return; }
   const profile = AdaptiveV26.deriveValleyProfile(state.settings, p, scenePressure());
   if (!profile.active) return;
   const now = ctx.currentTime;
-  const target = dbToGain(-profile.depthDb);
-  node.gain.cancelScheduledValues(now);
-  node.gain.setValueAtTime(Math.max(0.70, Math.min(1.05, node.gain.value)), now);
-  node.gain.linearRampToValueAtTime(target, now + profile.attackMs / 1000);
-  node.gain.setValueAtTime(target, now + (profile.attackMs + profile.holdMs) / 1000);
-  node.gain.linearRampToValueAtTime(1, now + (profile.attackMs + profile.holdMs + profile.releaseMs) / 1000);
-  state.transientValleyDepthDb = profile.depthDb;
-  state.transientValleyLastTriggerAtMs = nowMs;
-  state.transientValleyTriggers++;
+  const gatedDepthDb = profile.depthDb * Math.max(0.20, Math.min(1, Number(eligibility.strength)||0));
+  if (gatedDepthDb < 0.06) { state.transientValleyRejects++; return; }
+  const pending={depthDb:gatedDepthDb,attackMs:profile.attackMs,holdMs:profile.holdMs,releaseMs:profile.releaseMs};
+  if(holdTransientRepairForAtomic("valley",pending,nowMs))return;
+  applyDeferredTransientValley({...pending,queuedAtMs:nowMs,deferred:false});
 }
 
-
 function resetVoiceMaterial(seconds = 0.10) {
-  state.voiceConfidence=0; state.voiceConfidenceRaw=0; state.voiceSyntheticTendency=0; state.voiceSyntheticTendencyRaw=0; state.voiceLastActive=false; state.voiceLastReportAtMs=0;
+  state.voiceConfidence=0; state.voiceConfidenceRaw=0; state.voiceSyntheticTendency=0; state.voiceSyntheticTendencyRaw=0; state.voiceLastActive=false; state.voiceLastReportAtMs=0; state.voiceLastAppliedAtMs=0;
+  state.voiceEqDesiredDb={body:0,mud:0,presence:0,air:0};
   const ctx=state.context, v=state.nodes?.voiceMaterial; if(!ctx||!v) return;
-  for(const [param,val] of [[v.body.gain,0],[v.mud.gain,0],[v.presence.gain,0],[v.air.gain,0],[v.reflectionGain.gain,0]]) smooth(param,val,ctx.currentTime,seconds);
+  const zero={body:0,mud:0,presence:0,air:0},wall=Date.now();
+  if(wall<Number(v.transitionUntilMs||0)){
+    const wait=Math.max(8,Number(v.transitionUntilMs||0)-wall+8);
+    setTimeout(()=>{if(state.context===ctx&&!state.settings.voiceMaterialEnabled)resetVoiceMaterial(seconds);},wait);
+    smooth(v.reflectionGain.gain,0,ctx.currentTime,Math.max(seconds,0.10));
+    return;
+  }
+  if(deferHostStructuralTransition("voice-shadow",wall)){
+    const wait=Math.max(8,hostStructuralRemainingMs(wall)+8);
+    setTimeout(()=>{if(state.context===ctx&&!state.settings.voiceMaterialEnabled)resetVoiceMaterial(seconds);},wait);
+  }else if(programVoiceMaterialShadow(v,zero,ctx,{preset:state.settings.preset,mode:"fix67-shadow-reset"})){
+    beginHostStructuralTransition("voice-shadow",HOST_STRUCTURAL_WINDOWS_MS["voice-shadow"],wall);
+    state.voiceBiquadLastAppliedAtMs=Date.now();state.voiceEqAppliedDb=zero;state.voiceEqCommits++;state.voiceEqBankSwitches++;recordDspTransition("voice-shadow",{mode:"reset",bank:v.activeBank||null});
+  }
+  smooth(v.reflectionGain.gain,0,ctx.currentTime,Math.max(seconds,0.10));
 }
 
 function applyVoiceMaterial(raw) {
-  if(!AdaptiveV27 || !state.context || !state.nodes?.voiceMaterial) return;
+  if(!AdaptiveV27 || !state.context || !state.nodes?.voiceMaterial || !state.settings.voiceMaterialEnabled || state.orbitDegraded) return;
   const v=AdaptiveV27.deriveVoiceMaterial(raw,state.settings);
   const ctx=state.context, n=state.nodes.voiceMaterial;
   if(v.active && !state.voiceLastActive) state.voiceEvents++;
   state.voiceLastActive=v.active;
 
-  // Keep the audible Voice Material processing exactly on the raw detector output,
-  // but stabilize the diagnostic confidence so a single ~8 ms consonant/pause block
-  // cannot masquerade as a large quality regression. Raw values remain inspectable.
   const nowMs=Date.now();
   const firstReport=!state.voiceLastReportAtMs;
   const dtSec=firstReport ? .008 : Math.max(.004,Math.min(.25,(nowMs-state.voiceLastReportAtMs)/1000));
@@ -523,29 +1069,72 @@ function applyVoiceMaterial(raw) {
     state.voiceSyntheticTendency=follow(state.voiceSyntheticTendency,v.syntheticTendency,.060,.460);
   }
 
-  const disabled=state.orbitDegraded || !state.settings.voiceMaterialEnabled;
-  smooth(n.body.gain,disabled?0:v.bodyDb,ctx.currentTime,0.045);
-  smooth(n.mud.gain,disabled?0:v.mudDb,ctx.currentTime,0.055);
-  smooth(n.presence.gain,disabled?0:v.presenceDb,ctx.currentTime,0.040);
-  smooth(n.air.gain,disabled?0:v.airDb,ctx.currentTime,0.065);
-  smooth(n.reflectionGain.gain,disabled?0:v.reflectionWet,ctx.currentTime,0.075);
+  const disabled=false;
+  if(!state.voiceLastAppliedAtMs || nowMs-state.voiceLastAppliedAtMs>=24){
+    state.voiceLastAppliedAtMs=nowMs;
+    smooth(n.reflectionGain.gain,disabled?0:v.reflectionWet,ctx.currentTime,0.075,0.0005);
+  }
+
+  // FIX45: detector blocks arrive at ~8-12 ms cadence. Do not let one consonant, pause or
+  // sudden high note become the next audible EQ vector. First low-pass the *targets*; the
+  // native Biquads themselves are only programmed on the silent shadow bank.
+  const rawTargets={body:disabled?0:v.bodyDb,mud:disabled?0:v.mudDb,presence:disabled?0:v.presenceDb,air:disabled?0:v.airDb};
+  const desired=state.voiceEqDesiredDb||{body:0,mud:0,presence:0,air:0};
+  for(const key of ["body","mud","presence","air"]){
+    const high=key==="presence"||key==="air",cur=Number(desired[key])||0,target=Number(rawTargets[key])||0;
+    desired[key]=follow(cur,target,high ? .24 : .16,high ? .72 : .52);
+  }
+  state.voiceEqDesiredDb=desired;
+
+  // A voice-like bright onset is exactly where a recursive-EQ coefficient jump is most
+  // audible. Extend the transient hold even when the generic transient classifier calls
+  // the block tonal/steady; the desired target keeps following underneath the hold.
+  const speech=Math.max(0,Math.min(1,Number(raw?.speechRatio)||0)),breath=Math.max(0,Math.min(1,Number(raw?.breathRatio)||0));
+  const zcr=Math.max(0,Math.min(1,Number(raw?.zcr)||0)),pulse=Math.max(0,Math.min(1,Number(raw?.pulse)||0));
+  const brightVoice=v.voiceConfidence>=0.06&&speech>=0.10&&(breath>=0.16||zcr>=0.16);
+  const highJump=Math.max(Math.abs((Number(rawTargets.presence)||0)-(Number(desired.presence)||0)),Math.abs((Number(rawTargets.air)||0)-(Number(desired.air)||0)));
+  if(brightVoice&&(pulse>=0.28||highJump>=0.12)){
+    const until=nowMs+520;if(until>state.dynamicEqHoldUntilMs){state.dynamicEqHoldUntilMs=until;state.dynamicEqHoldEvents++;state.voiceEqBrightHolds++;state.dynamicEqLastHoldReason="voice-bright-onset";}
+  }
+
+  const eqHeld=dynamicEqTransientHold(raw,nowMs);
+  if(eqHeld){state.voiceEqSkipped++;return;}
+  if(!state.voiceBiquadLastAppliedAtMs || nowMs-state.voiceBiquadLastAppliedAtMs>=VOICE_EQ_COMMIT_MS){
+    if(deferHostTransitionForAtomic("voice-shadow",nowMs)){state.voiceEqSkipped++;return;}
+    if(deferHostStructuralTransition("voice-shadow",nowMs)){state.voiceEqSkipped++;return;}
+    const next={};let changed=false;
+    for(const key of ["body","mud","presence","air"]){
+      const cur=Number(state.voiceEqAppliedDb?.[key])||0,t=Number(desired[key])||0;
+      const maxStep=(key==="presence"||key==="air")?VOICE_EQ_HIGH_MAX_STEP_DB:VOICE_EQ_MAX_STEP_DB;
+      if(Math.abs(t-cur)>=DYNAMIC_EQ_DEADBAND_DB){next[key]=boundedDbStep(cur,t,maxStep);changed=true;}else next[key]=cur;
+    }
+    if(!changed){state.voiceEqSkipped++;return;}
+    armAtomicForHostTransition("voice-shadow");
+    if(programVoiceMaterialShadow(n,next,ctx,{preset:state.settings.preset,confidence:Number(state.voiceConfidence.toFixed(3)),mode:"fix45-shadow-bank"})){
+      beginHostStructuralTransition("voice-shadow",HOST_STRUCTURAL_WINDOWS_MS["voice-shadow"],nowMs);
+      state.voiceBiquadLastAppliedAtMs=nowMs;state.voiceEqAppliedDb=next;state.voiceEqCommits++;state.voiceEqBankSwitches++;recordDspTransition("voice-shadow",{mode:"commit",bank:n.activeBank||null,presenceDb:Number(next.presence)||0,airDb:Number(next.air)||0});
+    }else state.voiceEqSkipped++;
+  }
 }
 
 function resetTransientEdge(seconds=0.04){
   const ctx=state.context,n=state.nodes?.edgeAccentGain; state.transientEdgeWet=0; if(!ctx||!n)return;
-  n.gain.cancelScheduledValues(ctx.currentTime); n.gain.setValueAtTime(n.gain.value,ctx.currentTime); n.gain.linearRampToValueAtTime(0,ctx.currentTime+Math.max(0.008,seconds));
+  const now=ctx.currentTime,held=Math.max(0,Math.min(1.25,holdAudioParamAtNow(n.gain,now))),dur=Math.max(0.008,seconds);
+  try{n.gain.setValueAtTime(held,now);}catch{}
+  n.gain.linearRampToValueAtTime(0,now+dur);
+  state.transientEdgeBusyUntilMs=Date.now()+dur*1000+8;
 }
 
 function scheduleTransientEdge(raw={}){
   const ctx=state.context,n=state.nodes?.edgeAccentGain; if(!AdaptiveV27||!ctx||!n||state.orbitDegraded)return;
   const p=Math.max(0,Math.min(1,Number(raw.pulse)||0)); const nowMs=Date.now();
   const rising=p>=0.38 && (state.transientEdgeLastPulse<0.30 || p-state.transientEdgeLastPulse>=0.20); state.transientEdgeLastPulse=p;
-  if(!rising || nowMs-state.transientEdgeLastTriggerAtMs<48)return;
+  if(!rising || nowMs<Number(state.transientEdgeBusyUntilMs||0))return;
   const prof=AdaptiveV27.deriveEdgeAccent(state.settings,raw,scenePressure(),state.seamConfidence);
-  if(!prof.active)return;
-  const now=ctx.currentTime; state.nodes.edgeAccentBand.frequency.setValueAtTime(prof.centerHz,now); state.nodes.edgeAccentBand.Q.setValueAtTime(prof.q,now);
-  n.gain.cancelScheduledValues(now); n.gain.setValueAtTime(0,now); n.gain.linearRampToValueAtTime(prof.wet,now+0.0008); n.gain.setValueAtTime(prof.wet,now+prof.holdMs/1000); n.gain.linearRampToValueAtTime(0,now+(prof.holdMs+prof.releaseMs)/1000);
-  state.transientEdgeWet=prof.wet; state.transientEdgeLastTriggerAtMs=nowMs; state.transientEdgeTriggers++;
+  if(!prof.active){state.transientEdgeRejects++;state.transientDriveReason=String(prof.eligibility?.reason||state.transientDriveReason||"edge-rejected");return;}
+  const pending={centerHz:prof.centerHz,q:prof.q,wet:prof.wet,holdMs:prof.holdMs,releaseMs:prof.releaseMs};
+  if(holdTransientRepairForAtomic("edge",pending,nowMs))return;
+  applyDeferredTransientEdge({...pending,queuedAtMs:nowMs,deferred:false});
 }
 
 function applyHrtfAndHeadphone(next, initial=false, previous=null){
@@ -561,16 +1150,98 @@ function applyHrtfAndHeadphone(next, initial=false, previous=null){
   // field. This avoids stacking a strong front cue field on top of the dedicated Spatial layer.
   const hrtfName=remoteBinaural && !next.hrtfEnabled ? "natural" : next.hrtfProfile;
   const hrtfAmount=remoteBinaural ? Math.max(30,Number(next.hrtfAmount)||0) : Number(next.hrtfAmount)||0;
-  const hp=AdaptiveV27.hrtfProfile(hrtfName,hrtfMode && (next.hrtfEnabled||remoteBinaural) ? hrtfAmount : 0);
-  if(!h.mono){ const d=1/(1+hp.crossfeed); smooth(h.directL.gain,d,ctx.currentTime,initial?0.05:0.10); smooth(h.directR.gain,d,ctx.currentTime,initial?0.05:0.10); smooth(h.crossL.gain,hp.crossfeed*d,ctx.currentTime,0.10); smooth(h.crossR.gain,hp.crossfeed*d,ctx.currentTime,0.10); smooth(h.delayL.delayTime,hp.delaySeconds,ctx.currentTime,0.10); smooth(h.delayR.delayTime,hp.delaySeconds,ctx.currentTime,0.10); smooth(h.lpL.frequency,Math.min(hp.lowpassHz,ctx.sampleRate*0.44),ctx.currentTime,0.10); smooth(h.lpR.frequency,Math.min(hp.lowpassHz,ctx.sampleRate*0.44),ctx.currentTime,0.10); smooth(h.pinna.gain,hp.pinnaDb,ctx.currentTime,0.10); smooth(h.air.gain,hp.airDb,ctx.currentTime,0.10); }
-  const profile=HeadphoneProfiles.getProfile(next.headphoneModel); const strength=next.headphoneCorrectionEnabled&&localHeadphoneMode?Math.max(0,Math.min(1,next.headphoneCorrectionStrength/100)):0;
+  const atomicOwns=Boolean(next.atomicEnabled&&state.nodes?.atomicSphere?.available&&!state.safetyFaultLatched);
+  const hrtfEffectiveActive=Boolean((hrtfMode && (next.hrtfEnabled||remoteBinaural))||atomicOwns);
+  const legacyHrtfActive=Boolean(hrtfEffectiveActive&&!atomicOwns);
+  const hp=AdaptiveV27.hrtfProfile(hrtfName,legacyHrtfActive ? hrtfAmount : 0);
+  state.headphoneEffectiveMode=Boolean(localHeadphoneMode); state.hrtfEffectiveActive=hrtfEffectiveActive; state.hrtfEffectiveProfile=hrtfEffectiveActive?hrtfName:null;
+  // Device-change callbacks use this function without a full settings update.
+  // Refresh the final Side stage whenever headphone intent changes as well.
+  applyStereoRecovery(state.nodes?.densityStereoRecovery,next,ctx,initial?0.35:0.18);
+  if(!h.mono){
+    // FIX30: Atomic owns the only audible HRTF when active. Hard-bypass the legacy
+    // HRTF path instead of merely programming it to a nominally neutral coefficient set.
+    smooth(h.dry.gain,legacyHrtfActive?0:1,ctx.currentTime,initial?0.04:0.08);
+    smooth(h.wet.gain,legacyHrtfActive?1:0,ctx.currentTime,initial?0.04:0.08);
+    h._active=legacyHrtfActive;h._bypassReason=legacyHrtfActive?"none":atomicOwns?"atomic-owns-hrtf":"hrtf-disabled";
+    if(legacyHrtfActive){
+      const d=1/(1+hp.crossfeed);
+      FilterSafety?.beginSource?.(ctx,"pre-atomic-hrtf",{preset:next.preset,profile:hrtfName,amount:hrtfAmount});
+      try{
+        smooth(h.directL.gain,d,ctx.currentTime,initial?0.05:0.10); smooth(h.directR.gain,d,ctx.currentTime,initial?0.05:0.10);
+        smooth(h.crossL.gain,hp.crossfeed*d,ctx.currentTime,0.10); smooth(h.crossR.gain,hp.crossfeed*d,ctx.currentTime,0.10);
+        smooth(h.delayL.delayTime,hp.delaySeconds,ctx.currentTime,0.10); smooth(h.delayR.delayTime,hp.delaySeconds,ctx.currentTime,0.10);
+        smooth(h.lpL.frequency,Math.min(hp.lowpassHz,ctx.sampleRate*0.44),ctx.currentTime,0.10); smooth(h.lpR.frequency,Math.min(hp.lowpassHz,ctx.sampleRate*0.44),ctx.currentTime,0.10);
+        smooth(h.pinna.gain,hp.pinnaDb,ctx.currentTime,0.10); smooth(h.air.gain,hp.airDb,ctx.currentTime,0.10);
+      }finally{FilterSafety?.endSource?.(ctx);}
+    }
+  }
+  applyHeadphoneCorrection(c,next,localHeadphoneMode&&!atomicOwns,initial);
+  if(state.nodes?.finalHeadphoneCorrection)applyHeadphoneCorrection(state.nodes.finalHeadphoneCorrection,next,(localHeadphoneMode||next.spatialOutputTarget==="sonobus-mobile-headphones")&&atomicOwns,initial);
+  const finalC=state.nodes?.finalHeadphoneCorrection;
+  if(finalC?.dry&&finalC?.wet){
+    const correctionActive=atomicOwns&&(localHeadphoneMode||next.spatialOutputTarget==="sonobus-mobile-headphones")&&(next.headphoneCorrectionEnabled||(next.headphoneCalibrationEnabled&&next.headphoneCalibrationMode==="measurement"));
+    smooth(finalC.dry.gain,correctionActive?0:1,ctx.currentTime,.08);smooth(finalC.wet.gain,correctionActive?1:0,ctx.currentTime,.08);
+  }
+}
+
+function atomicDiagnosticsSnapshot(){
+  const a=AtomicSphere?.snapshot?.(state.nodes?.atomicSphere);if(!a)return null;
+  const s=state.settings,owns=Boolean(a.enabled&&a.available&&!state.safetyFaultLatched),final=state.nodes?.finalHeadphoneCorrection;
+  const hp=Boolean(owns&&final&&(isLocalHeadphoneIntent(s)||s.spatialOutputTarget==="sonobus-mobile-headphones"));
+  const model=Boolean(hp&&s.headphoneCorrectionEnabled&&Number(s.headphoneCorrectionStrength)>0);
+  const calibration=Boolean(hp&&s.headphoneCalibrationEnabled&&s.headphoneCalibrationMode==="measurement"&&Number(s.headphoneCalibrationStrength)>0);
+  const legacy=state.nodes?.hrtf;
+  const postCorrection=Boolean(model||calibration);
+  const hrtfRouting={
+    owner:owns?"atomic-sphere":legacy?._active?"legacy-pre-atomic":"none",
+    atomicHrtf:owns?(a.hrtfSource||"pending"):"inactive",
+    preAtomicHrtf:legacy?.mono?"mono-bypass":legacy?._active?"active":`hard-bypass:${legacy?._bypassReason||"unknown"}`,
+    standardSpatial:owns?"bypass":"available",
+    postAtomicStage:postCorrection?"headphone-eq-only":"bypass",
+    duplicateAudibleHrtf:Boolean(owns&&legacy?._active),
+    interpolation:"continuous-triangle-3tap",
+    fullMixReflectionField:true
+  };
+  return {...a,iir:{available:Boolean(final),enabled:model||calibration,model:s.headphoneModel,modelEnabled:model,modelStrength:model?Number(s.headphoneCorrectionStrength):0,
+    calibrationEnabled:calibration,calibrationStrength:calibration?Number(s.headphoneCalibrationStrength):0,calibrationMode:s.headphoneCalibrationMode},
+    hrtfRouting,outputPosition:"before-final-output-guard",legacyHrtfSuppressed:owns,legacySpatialSuppressed:owns};
+}
+
+function applyHeadphoneCorrection(c,next,active,initial=false){
+  const ctx=state.context;if(!c||!ctx)return;
+  const profile=HeadphoneProfiles.getProfile(next.headphoneModel); const strength=next.headphoneCorrectionEnabled&&active?Math.max(0,Math.min(1,next.headphoneCorrectionStrength/100)):0;
+  FilterSafety?.beginSource?.(ctx,"headphone:correction",{model:next.headphoneModel,preset:next.preset,strength});
+  const calEnabled=Boolean(next.headphoneCalibrationEnabled&&next.headphoneCalibrationMode==="measurement"&&active&&AdaptiveV29); const calStrength=calEnabled?Math.max(0,Math.min(1,next.headphoneCalibrationStrength/100)):0;
+  const wantsActive=strength>0||calStrength>0;
+  // FIX25: when correction is OFF, do not continually rewrite 36 native Biquads.
+  // Chromium may emit "state is bad" even for a zero-mix bank if coefficients are
+  // repeatedly automated. Neutralize only on the active->inactive edge, then leave it alone.
+  if(!wantsActive){
+    smooth(c.pre.gain,1,ctx.currentTime,initial?0.04:0.10);if(c.calPre)smooth(c.calPre.gain,1,ctx.currentTime,initial?0.04:0.10);
+    if(c._active||!c._neutralized){
+      for(let i=0;i<c.filters.length;i++){const f=c.filters[i];FilterSafety?.configure?.(f,{frequency:1000,Q:.7,gain:0,detune:0},ctx,"peaking",false);}
+      for(let i=0;i<(c.calibrationFilters||[]).length;i++){const f=c.calibrationFilters[i];const hz=AdaptiveV29.CALIBRATION_FREQUENCIES[i]||1000;FilterSafety?.configure?.(f,{frequency:Math.min(hz,ctx.sampleRate*.44),Q:.95,gain:0,detune:0},ctx,"peaking",false);}
+      c._neutralized=true;
+    }
+    c._active=false;FilterSafety?.endSource?.(ctx);return;
+  }
+  c._active=true;c._neutralized=false;
   smooth(c.pre.gain,dbToGain(profile.preampDb*strength),ctx.currentTime,initial?0.08:0.18);
-  for(let i=0;i<c.filters.length;i++){ const f=c.filters[i],spec=profile.filters[i]||{type:"peaking",frequency:1000,gain:0,q:0.7}; f.type=spec.type; smooth(f.frequency,Math.min(spec.frequency,ctx.sampleRate*0.44),ctx.currentTime,0.15); const q=(spec.type==="lowpass"||spec.type==="highpass")?webAudioResonanceDb(spec.q):spec.q; smooth(f.Q,q,ctx.currentTime,0.15); smooth(f.gain,(spec.gain||0)*strength,ctx.currentTime,0.18); }
-  const calEnabled=Boolean(next.headphoneCalibrationEnabled&&localHeadphoneMode&&AdaptiveV29); const calStrength=calEnabled?Math.max(0,Math.min(1,next.headphoneCalibrationStrength/100)):0;
+  for(let i=0;i<c.filters.length;i++){
+    const f=c.filters[i],spec=profile.filters[i]||{type:"peaking",frequency:1000,gain:0,q:0.7};
+    const frequency=Math.min(spec.frequency,ctx.sampleRate*0.44),q=(spec.type==="lowpass"||spec.type==="highpass")?webAudioResonanceDb(spec.q):spec.q,gain=(spec.gain||0)*strength;
+    // FIX23: a topology change must commit type/frequency/Q/gain as one tuple.
+    // Leaving the new filter type alive with the old profile's Q/frequency for even one
+    // control tick is exactly the half-updated state Chromium can reject.
+    if(FilterSafety?.configure && (initial||f.type!==spec.type))FilterSafety.configure(f,{frequency,Q:q,gain},ctx,spec.type,false);
+    else{if(FilterSafety)FilterSafety.setType(f,spec.type,ctx);else f.type=spec.type;smooth(f.frequency,frequency,ctx.currentTime,0.15);smooth(f.Q,q,ctx.currentTime,0.15);smooth(f.gain,gain,ctx.currentTime,0.18);}
+  }
   const cal=AdaptiveV29?.safeCalibrationArray(next.headphoneCalibrationGainsDb)||Array(8).fill(0); const preDb=calEnabled?AdaptiveV29.calibrationPrecutDb(cal,next.headphoneCalibrationStrength):0;
   if(c.calPre)smooth(c.calPre.gain,dbToGain(preDb),ctx.currentTime,initial?0.08:0.18);
-  for(let i=0;i<(c.calibrationFilters||[]).length;i++){const f=c.calibrationFilters[i],hz=AdaptiveV29.CALIBRATION_FREQUENCIES[i];f.type="peaking";smooth(f.frequency,Math.min(hz,ctx.sampleRate*0.44),ctx.currentTime,0.12);smooth(f.Q,0.95,ctx.currentTime,0.12);smooth(f.gain,(cal[i]||0)*calStrength,ctx.currentTime,0.18);}
+  for(let i=0;i<(c.calibrationFilters||[]).length;i++){const f=c.calibrationFilters[i],hz=AdaptiveV29.CALIBRATION_FREQUENCIES[i];if(FilterSafety)FilterSafety.setType(f,"peaking",ctx);else f.type="peaking";smooth(f.frequency,Math.min(hz,ctx.sampleRate*0.44),ctx.currentTime,0.12);smooth(f.Q,0.95,ctx.currentTime,0.12);smooth(f.gain,(cal[i]||0)*calStrength,ctx.currentTime,0.18);}
   if(calEnabled)state.headphoneCalibrationLastAppliedAtMs=Date.now();
+  FilterSafety?.endSource?.(ctx);
 }
 
 function baselineAdaptiveControls() {
@@ -734,26 +1405,283 @@ function applyAvSync(){
   if(!state.context||!state.nodes?.avSync)return;
   const on=Boolean(state.settings.avSyncEnabled)&&Number(state.settings.avSyncDelayMs)>0;
   const now=state.context.currentTime;
-  const requestedSec=Math.max(0,Math.min(.15,Number(state.settings.avSyncDelayMs)||0)/1000);
+  const requestedSec=Math.max(0,Math.min(150,Number(state.settings.avSyncDelayMs)||0))/1000;
   const effectiveSec=on?requestedSec:0;
   smooth(state.nodes.avSync.direct.gain,on?0:1,now,.025);
   smooth(state.nodes.avSync.delayed.gain,on?1:0,now,.025);
   smooth(state.nodes.avSync.delay.delayTime,requestedSec,now,.04);
-  const base=Number(state.context.baseLatency||0)+Number(state.context.outputLatency||0);
+  const guardLatency=Number(state.nodes?.outputGuard?.algorithmicLatencyFrames||0)/state.context.sampleRate;
+  const atomicFirLatency=Number(state.nodes?.atomicSphere?.fir?.groupDelayFrames||0)/state.context.sampleRate;
+  // FIX24 moved direct audio onto Atomic's common-latency lane as well. Its
+  // transport delay is audible and must be counted, including the FIX31 lead.
+  const atomic=state.nodes?.atomicSphere,core=globalThis.YurikaAtomicCore;
+  const atomicTransportLatency=atomic?.enabled&&core?(core.transportDelay?core.transportDelay(state.context.sampleRate):core.WET_DELAY)/state.context.sampleRate:0;
+  const base=Number(state.context.baseLatency||0)+Number(state.context.outputLatency||0)+guardLatency+atomicFirLatency+atomicTransportLatency;
   state.avSyncBaseLatencyMs=base*1000;
   state.avSyncAppliedDelayMs=effectiveSec*1000;
   state.avSyncEstimatedAudioLatencyMs=(base+effectiveSec)*1000;
 }
 
+function createSafetyIoMeters(ctx,input,output,sink) {
+  const make=source=>{
+    const split=ctx.createChannelSplitter(2);source.connect(split);
+    const analysers=[],buffers=[];
+    for(let ch=0;ch<2;ch++) {
+      const analyser=ctx.createAnalyser();analyser.fftSize=256;analyser.smoothingTimeConstant=0;
+      split.connect(analyser,ch,0);analyser.connect(sink);analysers.push(analyser);buffers.push(new Float32Array(256));
+    }
+    return {analysers,buffers};
+  };
+  return {input:make(input),output:make(output)};
+}
+
+function sampleSafetyIo() {
+  const meters=state.nodes?.safetyIoMeters;
+  if(!meters)return;
+  const measure=side=>{
+    let peak=0,sum=0,count=0;
+    for(let ch=0;ch<side.analysers.length;ch++) {
+      side.analysers[ch].getFloatTimeDomainData(side.buffers[ch]);
+      for(const v of side.buffers[ch]) {if(!Number.isFinite(v))return null;peak=Math.max(peak,Math.abs(v));sum+=v*v;count++;}
+    }
+    return {peak,rms:Math.sqrt(sum/Math.max(1,count))};
+  };
+  try {state.safetyIo={input:measure(meters.input),output:measure(meters.output),measuredAtMs:Date.now()};}catch{}
+}
+
+function attachSafetyInputObservers(ctx) {
+    if(state.nodes.atomicSphere)state.nodes.atomicSphere.onDiagnosticFault=message=>{if(state.context===ctx)recordStageFault(message);};
+    for(const [key,label] of [["stemSeparator","before-5stem"],["realityResolution","before-r5"],["virtualAmp","before-virtual-amp"]]) {
+      const stage=state.nodes[key];if(!stage)continue;
+      stage.onInputFault=message=>{
+        if(state.context!==ctx||state.nodes?.[key]!==stage||Number(message.count)<4)return;
+        state.safetyFaults+=Number(message.count)||0;
+        latchSafetyBypass({reason:"upstream-nonfinite-samples",stage:label,nonFiniteCount:message.count});
+      };
+    }
+}
+
+function recordStageFault(detail={}){
+  const item={atMs:Date.now(),frame:Number.isFinite(detail.frame)?detail.frame:null,stage:String(detail.stage||"unknown"),stageOrder:Number.isFinite(detail.stageOrder)?detail.stageOrder:99,reason:String(detail.reason||"non-finite sample"),nonFiniteCount:Number(detail.nonFiniteCount)||1,kind:detail.kind||"safety-fault",observation:detail.observation||"processor boundary"};
+  state.stageFaultHistory.push(item);if(state.stageFaultHistory.length>32)state.stageFaultHistory.shift();
+  if(item.kind==="gpu-fault"||item.kind==="contained-fault")return;
+  const first=state.firstStageFault;
+  if(!first||!state.safetyFaultLatched||item.frame!==null&&first.frame!==null&&item.frame<first.frame||item.frame===first.frame&&item.stageOrder<first.stageOrder)state.firstStageFault=item;
+  if(state.safetyFaultLatched&&state.firstStageFault===item){state.safetyLastFault={...state.safetyLastFault,...item};if(state.safetyHistory.length)state.safetyHistory[state.safetyHistory.length-1]={...state.safetyLastFault};}
+  latchSafetyBypass(item);
+}
+
+async function createDspStageMeter(ctx,sources,sink,stageNames=null,{sparseScan=true,sampleStride=64,stateKey="stageMeter",deferred=false}={}){
+  try{
+    await ctx.audioWorklet.addModule(chrome.runtime.getURL("dsp-stage-meter-worklet.js"));
+    const names=Array.isArray(stageNames)&&stageNames.length===sources.length?stageNames:null;
+    const node=new AudioWorkletNode(ctx,"yurika-dsp-stage-meter",{numberOfInputs:sources.length,numberOfOutputs:1,channelCount:2,channelCountMode:"explicit",outputChannelCount:[1],processorOptions:{stageNames:names,sampleStride,sparseScan}});
+    let connected=false,disableTimer=null;
+    const connect=()=>{if(connected)return;try{sources.forEach((source,i)=>source.connect(node,0,i));node.connect(sink);node.port.postMessage({type:"meter-reset"});connected=true;}catch{}};
+    const disconnect=()=>{if(!connected)return;for(const source of sources)try{source.disconnect(node);}catch{}try{node.disconnect();}catch{}connected=false;if(stateKey==="stageMeter")state.stageMeterActive=false;else if(stateKey==="deepStageMeter")state.deepStageMeterActive=false;};
+    const control={
+      enableFor(ms=4000,reason="anomaly"){
+        connect();if(disableTimer)clearTimeout(disableTimer);
+        if(stateKey==="stageMeter"){state.stageMeterActive=true;state.stageMeterLastReason=String(reason);state.stageMeterLastActivatedAtMs=Date.now();}
+        else if(stateKey==="deepStageMeter"){state.deepStageMeterActive=true;state.deepStageMeterLastReason=String(reason);state.deepStageMeterLastActivatedAtMs=Date.now();}
+        disableTimer=setTimeout(()=>{if(state.context===ctx)disconnect();},Math.max(1000,Number(ms)||4000));
+      },
+      disable(){if(disableTimer)clearTimeout(disableTimer);disableTimer=null;disconnect();},
+      get active(){return connected;}
+    };
+    if(!deferred)connect();
+    node.port.onmessage=e=>{
+      if(state.context!==ctx||state.nodes?.[stateKey]!==node)return;const m=e.data||{};
+      if(m.type==="stage-fault"){
+        if(stateKey==="deepStageMeter"){state.deepStageFaultHistory.push({atMs:Date.now(),...m,kind:"diagnostic-only"});if(state.deepStageFaultHistory.length>32)state.deepStageFaultHistory.shift();}
+        else recordStageFault(m);
+      }else if(m.type==="stage-stats"){
+        state.stageTelemetry={...state.stageTelemetry,...m.stages};state.stageTelemetryAtMs=Date.now();
+      }else if(m.type==="stage-anomaly"&&stateKey==="stageMeter"){
+        state.deepStageMeterControl?.enableFor?.(4000,`critical:${m.reason||"anomaly"}:${m.stage||"unknown"}`);
+      }
+    };
+    node.onprocessorerror=()=>{if(state.context===ctx){if(stateKey==="stageMeter")state.stageMeterAvailable=false;else{state.deepStageMeterAvailable=false;state.deepStageMeterActive=false;}}};
+    return {node,available:true,control};
+  }catch{return {node:null,available:false,control:null};}
+}
+
+// FIX72: opt-in quality measurement across all observable DSP boundaries, including
+// the ACTUAL feed to AudioContext.destination (post AV-sync and startup handoff).
+// Sidechain only: no audio passes through this node toward the listener.
+const finalQualityModulePromises=new WeakMap();
+async function createFinalQualityMeter(ctx,pairs,sink,kind="full"){
+  const isOr=kind==="or",qp=isOr?"orQualityMeter":"qualityMeter";
+  let node=null,connected=false,timer=null,backup=null,generation=0;
+  const sources=pairs.map(x=>x[1]),sourceOutputs=pairs.map(x=>x[2]||0),names=pairs.map(x=>x[0]);
+  const referenceIndex=isOr?0:names.indexOf("Captured input");
+  const finalIndex=isOr?1:names.indexOf("Playback feed (after AV sync / startup)");
+  try{
+    let moduleReady=finalQualityModulePromises.get(ctx);
+    if(!moduleReady){
+      moduleReady=ctx.audioWorklet.addModule(chrome.runtime.getURL("final-quality-meter-worklet.js"));
+      finalQualityModulePromises.set(ctx,moduleReady);
+    }
+    await moduleReady;
+    node=new AudioWorkletNode(ctx,"yurika-final-quality-meter",{
+      numberOfInputs:sources.length,numberOfOutputs:1,channelCount:2,
+      channelCountMode:"explicit",outputChannelCount:[1],
+      processorOptions:{stageNames:names,referenceIndex,finalIndex,stageStride:16,orMode:isOr}
+    });
+    const disconnect=()=>{
+      if(timer)clearTimeout(timer);if(backup)clearTimeout(backup);timer=backup=null;
+      if(!connected)return;
+      for(const source of sources)try{source.disconnect(node);}catch{}
+      try{node.disconnect();}catch{}
+      connected=false;
+    };
+    const control={
+      start(ms=6000){
+        if(state.context!==ctx||!state.nodes||!state.context||state.context.state!=="running")
+          return {ok:false,error:"音声処理が動作していません"};
+        if(connected)return {ok:false,error:"測定中です"};
+        const other=state[(isOr?"qualityMeter":"orQualityMeter")+"Control"];
+        if(other?.active)return {ok:false,error:"他の音質測定中です。完了後に開始してください"};
+        generation++;
+        const duration=Math.max(2000,Math.min(10000,Number(ms)||(isOr?3000:6000)));
+        if(isOr){control.orAtStart={...OrReality.snapshot(state.nodes?.orReality)};control.revisionAtStart=state.lastSettingsRevision;}
+        let joined=0;
+        try{
+          // Ensure the observer is part of a live graph before arming the worklet.
+          node.connect(sink);
+          for(let i=0;i<sources.length;i++){sources[i].connect(node,sourceOutputs[i],i);joined++;}
+          connected=true;
+        }catch(error){
+          for(let i=0;i<joined;i++)try{sources[i].disconnect(node);}catch{}
+          try{node.disconnect();}catch{}
+          state[qp+"State"]="error";state[qp+"Error"]=String(error?.message||error);
+          return {ok:false,error:state[qp+"Error"]};
+        }
+        state[qp+"LastResult"]=null;state[qp+"Error"]=null;
+        state[qp+"State"]="running";state[qp+"StartedAtMs"]=Date.now();
+        const ticket=generation;
+        node.port.postMessage({type:"start",generation:ticket});
+        timer=setTimeout(()=>{
+          if(state.context!==ctx||generation!==ticket)return;
+          state[qp+"State"]="finalizing";
+          node.port.postMessage({type:"finish",generation:ticket});
+          backup=setTimeout(()=>{
+            if(state.context!==ctx||generation!==ticket||state[qp+"State"]==="complete")return;
+            state[qp+"State"]="error";state[qp+"Error"]="測定レポートの応答なし";
+            disconnect();
+          },1500);
+        },duration);
+        return {ok:true,started:true,durationMs:duration,stages:names.length};
+      },
+      disable(){generation++;disconnect();},
+      get active(){return connected;}
+    };
+    node.port.onmessage=e=>{
+      if(state.context!==ctx)return;
+      const m=e.data||{};
+      if(m.type!=="final-quality-result"||m.generation!==generation)return;
+      const settings=state.settings||{};
+      state[qp+"LastResult"]={
+        ...m,atMs:Date.now(),build:"3.8.4-FIX79",sampleRate:ctx.sampleRate,
+        ...(isOr?{orRealityConfig:{atStart:control.orAtStart,atEnd:OrReality.snapshot(state.nodes?.orReality),settingsChanged:Boolean(control.orAtStart&&(control.revisionAtStart!==state.lastSettingsRevision||control.orAtStart.enabled!==state.nodes?.orReality?.enabled||control.orAtStart.amount!==state.nodes?.orReality?.amount))}}:{}),
+        ...(!isOr?{atomicWetBalance:{requested:Boolean(settings.atomicWetBalanceEnabled),targetDb:Number(settings.atomicWetTargetDb??-40),runtime:state.nodes?.atomicSphere?.runtime?.wetBalance||null,note:"runtime is the last periodic Atomic status; dry/wet output meters are independent and measured for this interval"}}:{}),
+        settingsRevision:state.lastSettingsRevision,mode:state.inputMode,
+        preset:settings.preset||null,
+        atomicRequested:Boolean(settings.atomicEnabled),atomicActive:Boolean(state.nodes?.atomicSphere?.enabled),
+        hrtfSource:state.nodes?.atomicSphere?.runtime?.hrtfSource||null,
+        safetyBypass:Boolean(state.safetyFaultLatched),
+        limitation:isOr?"OR直前直後の同期・処理後変化の実測。音質の優劣、THD、音源再生成を証明しない。": "入力と出力は別の遅延経路なので波形null測定ではない。4x True Peakは推定値、帯域変化はプログラムスペクトルの比較で伝達関数ではない。録音中の実測信号を比較する記述統計。処理段の通過後信号は上流処理を含むため、個別機能単体の寄与ではない。最終出力はAudioContext.destination直前のデジタル音声であり、OS、DAC、ヘッドホンは対象外。音楽のみではTHD、SNR、定位精度、聴感品質を認定できない。"
+      };
+      state[qp+"State"]="complete";disconnect();
+    };
+    node.onprocessorerror=()=>{
+      if(state.context!==ctx)return;
+      state[qp+"Available"]=false;state[qp+"State"]="error";
+      state[qp+"Error"]="計測用AudioWorklet異常";disconnect();
+    };
+    return {node,available:true,control,names};
+  }catch(error){return {node:null,available:false,control:null,names,error:String(error?.message||error)};}
+}
+
+async function createFiniteFallbackStage(ctx,processed,fallback){
+  try{
+    await ctx.audioWorklet.addModule(chrome.runtime.getURL("finite-fallback-worklet.js"));
+    const node=new AudioWorkletNode(ctx,"yurika-finite-fallback",{numberOfInputs:2,numberOfOutputs:1,channelCount:2,channelCountMode:"explicit",outputChannelCount:[2]});
+    const guarded=ctx.createGain(), emergency=ctx.createGain(), output=ctx.createGain();
+    guarded.gain.value=1;emergency.gain.value=0;
+    processed.connect(node,0,0);fallback.connect(node,0,1);node.connect(guarded);guarded.connect(output);fallback.connect(emergency);emergency.connect(output);
+    const stage={ctx,node,guarded,emergency,output,available:true,error:null,replacements:0,fallbackNonFinite:0,faultActive:false,lastFault:null,lastRecoveredAtMs:0};
+    node.port.onmessage=e=>{
+      if(state.context!==ctx)return;const m=e.data||{};
+      if(m.type==="finite-fallback-fault"){
+        stage.replacements=Number(m.replacements)||stage.replacements;stage.fallbackNonFinite=Number(m.fallbackNonFinite)||stage.fallbackNonFinite;stage.faultActive=true;
+        stage.lastFault={atMs:Date.now(),count:Number(m.count)||0,replacements:stage.replacements,fallbackNonFinite:stage.fallbackNonFinite};
+        state.containedFaults+=Number(m.count)||0;state.preAmpFallbackReplacements=stage.replacements;
+        state.lastContainedFault={...stage.lastFault,stage:"Pre-Amp finite containment",reason:"upstream non-finite replaced with clean captured sample"};
+        recordStageFault({stage:"Pre-Amp finite containment",stageOrder:1,reason:"upstream non-finite contained before Virtual Amp",nonFiniteCount:Number(m.count)||1,kind:"contained-fault",observation:"processed sample replaced from clean captured fallback; global Safety not latched"});
+      } else if(m.type==="finite-fallback-recovered"){
+        stage.faultActive=false;stage.lastRecoveredAtMs=Date.now();state.preAmpFallbackRecoveredAtMs=stage.lastRecoveredAtMs;
+      }
+    };
+    node.onprocessorerror=()=>{
+      stage.available=false;stage.error="Pre-Amp finite containment worklet failed; clean captured emergency path selected";
+      try{guarded.gain.setValueAtTime(0,ctx.currentTime);emergency.gain.setValueAtTime(1,ctx.currentTime);}catch{guarded.gain.value=0;emergency.gain.value=1;}
+    };
+    return {output,stage};
+  }catch(error){
+    // Module creation failure selects the clean captured source rather than risking
+    // a malformed processed lane or silence. Existing downstream safety still applies.
+    return {output:fallback,stage:{ctx,node:null,output:fallback,available:false,error:String(error?.message||error),replacements:0,fallbackNonFinite:0,faultActive:false}};
+  }
+}
+
+function latchSafetyBypass(detail={}) {
+  if (state.safetyFaultLatched || !state.context || !state.nodes?.masterSafety) return;
+  if(detail.stageOrder===undefined)state.firstStageFault=null;
+  state.safetyFaultLatched = true;
+  state.safetyLastFault={atMs:Date.now(),reason:String(detail.reason||"non-finite-dsp-samples"),stage:String(detail.stage||"pre-atomic-dsp"),nonFiniteCount:Number(detail.nonFiniteCount)||0,frame:detail.frame??null,observation:detail.observation||null};
+  state.safetyHistory.push({...state.safetyLastFault});if(state.safetyHistory.length>16)state.safetyHistory.shift();
+  if(!state.staticIncident)captureStaticIncident("safety-fault",{source:"auto",detail:state.safetyLastFault});
+  state.safetyRecoveryReason="waiting-for-healthy-dsp";state.safetyStableFrames=0;
+  // FIX44: critical boundary diagnostics are normally disconnected. Arm them only
+  // after a real safety event so recovery still receives fresh stage telemetry.
+  state.stageMeterControl?.enableFor?.(5000,`safety:${String(detail.reason||"fault")}`);
+  if(state.nodes?.atomicSphere&&AtomicSphere){AtomicSphere.apply(state.nodes.atomicSphere,state.settings,{safetyBypass:true});applyHrtfAndHeadphone(state.settings);}
+  state.safetyStableReports = 0;
+  applyAvSync();
+  const now = state.context.currentTime;
+  // A malformed DSP sample should fall back to clean captured audio, not silence the listener.
+  smooth(state.nodes.masterSafety.gain, 0, now, 0.012);
+  if (state.nodes.safetyBypass) smooth(state.nodes.safetyBypass.gain, 1, now, 0.012);
+  if(FilterSafety) {
+    const ctx=state.context;
+    FilterSafety.hold(ctx,true);
+    state.safetyFilterResetTimes=state.safetyFilterResetTimes.filter(t=>Date.now()-t<30000);
+    if(state.safetyFilterResetTimes.length<3) {
+      state.safetyFilterResetTimer=setTimeout(()=>{
+        state.safetyFilterResetTimer=null;
+        if(state.context!==ctx||!state.safetyFaultLatched)return;
+        try {
+          const result=FilterSafety.resetContext(ctx);
+          state.safetyFilterResets++;state.safetyFilterResetTimes.push(Date.now());
+          state.safetyLastFilterReset={atMs:Date.now(),...result};state.safetyStableReports=state.safetyStableFrames=0;
+        }catch(error){state.safetyNativeResetBlocked=true;state.safetyRecoveryReason="native-reset-failed";state.safetyLastFilterReset={atMs:Date.now(),error:String(error?.message||error)};}
+      },25);
+    }else {state.safetyNativeResetBlocked=true;state.safetyRecoveryReason="native-reset-budget-exhausted";}
+  }
+}
+
 function handleSafetyStats(raw) {
+  sampleSafetyIo();
+  const finiteNonnegative=v=>Number.isFinite(Number(v))?Math.max(0,Number(v)):0;
   const stats = {
-    peak: Math.max(0, Number(raw.peak) || 0),
-    rms: Math.max(0, Number(raw.rms) || 0),
-    correlation: Number.isFinite(Number(raw.correlation)) ? Math.max(-1, Math.min(1, Number(raw.correlation))) : null,
-    balanceDb: Number.isFinite(Number(raw.balanceDb)) ? Number(raw.balanceDb) : null,
+    peak: finiteNonnegative(raw.peak),
+    rms: finiteNonnegative(raw.rms),
+    correlation: raw.correlation != null && Number.isFinite(Number(raw.correlation)) ? Math.max(-1, Math.min(1, Number(raw.correlation))) : null,
+    balanceDb: raw.balanceDb != null && Number.isFinite(Number(raw.balanceDb)) ? Number(raw.balanceDb) : null,
     nonFiniteCount: Math.max(0, Number(raw.nonFiniteCount) || 0),
     clipCount: Math.max(0, Number(raw.clipCount) || 0),
-    channels: Math.max(0, Number(raw.channels) || 0)
+    channels: finiteNonnegative(raw.channels),frames:finiteNonnegative(raw.frames)
   };
   state.safetyStats = stats;
   state.safetyLastStatsAtMs = Date.now();
@@ -766,20 +1694,42 @@ function handleSafetyStats(raw) {
     else state.monoLikeStreak = Math.max(0, state.monoLikeStreak - 2);
   }
 
+  if(state.safetyNativeResetBlocked){state.safetyFaults+=stats.nonFiniteCount;return;}
   if (stats.nonFiniteCount > 0) {
     state.safetyFaults += stats.nonFiniteCount;
     state.safetyStableReports = 0;
-    if (stats.nonFiniteCount >= 4 && !state.safetyFaultLatched && state.context && state.nodes?.masterSafety) {
-      state.safetyFaultLatched = true;
-      smooth(state.nodes.masterSafety.gain, 0, state.context.currentTime, 0.012);
-    }
+    state.safetyStableFrames=0;state.safetyRecoveryReason="non-finite-dsp-samples";
+    if (stats.nonFiniteCount >= 4) latchSafetyBypass({...raw,reason:"non-finite-dsp-samples"});
   } else if (state.safetyFaultLatched) {
+    if(state.safetyFilterResetTimer||state.safetyNativeResetBlocked)return;
+    const stageFresh=state.stageTelemetryAtMs>0&&Date.now()-state.stageTelemetryAtMs<2500;
+    const unhealthyStage=stageFresh?Object.entries(state.stageTelemetry).find(([,m])=>m.samples>0&&m.finite===false):null;
+    if(unhealthyStage||state.stageMeterAvailable&&!stageFresh){
+      state.safetyStableReports=0;state.safetyStableFrames=0;
+      state.safetyRecoveryReason=unhealthyStage?"unhealthy-dsp-stage:"+unhealthyStage[0]:"waiting-stage-telemetry";
+      return;
+    }
+    const input=state.safetyIo?.input,ioFresh=Date.now()-state.safetyIo.measuredAtMs<1000;
+    if(!state.safetyMeterAvailable||!stats.channels||!stats.frames||(ioFresh&&input?.peak>.0032&&stats.peak<1e-10)) {
+      state.safetyStableReports=0;state.safetyStableFrames=0;
+      state.safetyRecoveryReason=!state.safetyMeterAvailable?"safety-meter-unavailable":!stats.channels||!stats.frames?"waiting-for-input":"dsp-silent-while-source-active";
+      return;
+    }
     state.safetyStableReports++;
-    if (state.safetyStableReports >= 8 && state.context && state.nodes?.masterSafety) {
+    state.safetyStableFrames+=stats.frames;state.safetyRecoveryReason="checking-healthy-dsp";
+    if (state.safetyStableReports >= 2 && state.context && state.safetyStableFrames>=state.context.sampleRate*.30 && state.nodes?.masterSafety) {
       state.safetyFaultLatched = false;
       state.safetyStableReports = 0;
+      state.safetyStableFrames=0;state.safetyRecoveryReason="recovered";
+      FilterSafety?.hold(state.context,false);
       state.runtimeRecoveries++;
-      smooth(state.nodes.masterSafety.gain, 1, state.context.currentTime, 0.20);
+      if (state.nodes.atomicSphere && AtomicSphere) AtomicSphere.apply(state.nodes.atomicSphere, state.settings, { safetyBypass: false });
+      applyHrtfAndHeadphone(state.settings);
+      applySpatialLayer();
+      applyAvSync();
+      const now = state.context.currentTime;
+      smooth(state.nodes.masterSafety.gain, 1, now, 0.20);
+      if (state.nodes.safetyBypass) smooth(state.nodes.safetyBypass.gain, 0, now, 0.20);
     }
   }
 }
@@ -787,17 +1737,77 @@ function handleSafetyStats(raw) {
 function stopSafetyMonitor() {
   if (state.safetyMonitorTimer) clearInterval(state.safetyMonitorTimer);
   state.safetyMonitorTimer = null;
+  if(state.safetyFilterResetTimer)clearTimeout(state.safetyFilterResetTimer);
+  state.safetyFilterResetTimer=null;
+}
+
+function currentAiConcertStrategy() {
+  const ai=state.nodes?.aiHiRes;
+  if (!state.settings.aiHiResEnabled || !ai?.available || ai.runtime?.active !== true) return null;
+  const st=ai.runtime?.strategy;
+  if (!st || typeof st!=="object") return null;
+  const finite=(v)=>Number.isFinite(Number(v))?Math.max(0,Math.min(1,Number(v))):0;
+  return {
+    harmonic:finite(st.harmonic), transient:finite(st.transient), texture:finite(st.texture), ambience:finite(st.ambience),
+    confidence:finite(st.confidence)
+  };
+}
+
+function applyAiConcertAdaptation(force=false) {
+  const hall=state.nodes?.concertHall;
+  if (!hall || !ConcertHall?.apply || !state.context) return;
+  const enabled=Boolean(state.settings.concertHallEnabled);
+  const ai=currentAiConcertStrategy();
+  const active=Boolean(enabled && ai && ai.confidence>=0.08);
+  const q=(v)=>Math.round((Number(v)||0)*20)/20; // 0.05 buckets prevent control chatter.
+  const key=active?`ai:${q(ai.harmonic)}:${q(ai.transient)}:${q(ai.texture)}:${q(ai.ambience)}:${q(ai.confidence)}`:"base";
+  const nowMs=Date.now();
+  if (!force && key===state.concertAiLastKey && nowMs-state.concertAiLastApplyAtMs<1000) return;
+  if (!force && nowMs-state.concertAiLastApplyAtMs<220) return;
+  if (!force && deferHostTransitionForAtomic("hall-adapt",nowMs)) return;
+  if (!force && deferHostStructuralTransition("hall-adapt",nowMs)) return;
+  armAtomicForHostTransition("hall-adapt");
+  beginHostStructuralTransition("hall-adapt",HOST_STRUCTURAL_WINDOWS_MS["hall-adapt"],nowMs);
+  state.concertAiLastKey=key;
+  state.concertAiLastApplyAtMs=nowMs;
+  if (active) state.concertAiUpdates++;
+  recordDspTransition("hall-adapt",{active,key});
+  ConcertHall.apply(hall,state.settings,state.spatialResolved,{initial:false,aiStrategy:active?ai:null});
 }
 
 function safetyMonitorTick() {
   const ctx = state.context, nodes = state.nodes;
   if (!ctx || !nodes) return;
+  sampleSafetyIo();
   const nowMs = Date.now();
   if (state.safetyMeterAvailable && state.safetyLastStatsAtMs && nowMs - state.safetyLastStatsAtMs > 3000) state.runtimeWatchdogMisses++;
 
-  if (ctx.state === "suspended") {
-    ctx.resume().then(() => { state.runtimeRecoveries++; }).catch(() => {});
+  if ((ctx.state === "suspended" || ctx.state === "interrupted") && !state.contextResumePending) {
+    state.contextResumePending=true;
+    ctx.resume().then(() => { if(state.context===ctx&&ctx.state==="running")state.runtimeRecoveries++; }).catch(() => {})
+      .finally(()=>{if(state.context===ctx)state.contextResumePending=false;});
   }
+
+  // FIX41: wall-clock callback jitter alone is not proof of an audible dropout. On the
+  // target Chrome/Windows build it can accumulate while every DSP boundary remains finite
+  // and non-zero, and using it as a trigger kept the 22-boundary observer almost always ON.
+  // Arm deep diagnostics only for an actual internal zero or a measured Atomic process overrun.
+  // Critical-stage non-finite/8-12 ms zero anomalies still arm the deep scan immediately via
+  // the stage-meter message handler above.
+  const aw=nodes.atomicSphere?.runtime?.renderWatchdog||{},fw=nodes.outputGuard?.runtime?.renderWatchdog||{};
+  const watchNow={aZero:Number(aw.unexpectedZeroEvents)||0,fZero:Number(fw.unexpectedZeroEvents)||0,aOverrun:Number(nodes.atomicSphere?.runtime?.overrunBlocks)||0};
+  const prev=state.deepDiagWatch||{aZero:0,fZero:0,aOverrun:0};
+  if(watchNow.aZero>prev.aZero||watchNow.fZero>prev.fZero||watchNow.aOverrun>prev.aOverrun){
+    state.stageMeterControl?.enableFor?.(4000,"render-watchdog-anomaly");
+    state.deepStageMeterControl?.enableFor?.(3000,"confirmed-audio-anomaly");
+  }
+  state.deepDiagWatch=watchNow;
+  // FIX66: common 8-12 ms wall jitter is intentionally excluded from auto-latching.
+  maybeAutoLatchStaticIncident();
+
+  // Re-use the existing 250 ms supervisor tick for AI->Concert control. No extra timer,
+  // analyser or audio-thread model is created.
+  applyAiConcertAdaptation(false);
 
   const enabled = state.settings.adaptiveSafetyEnabled !== false;
   const limiterReduction = Number(nodes.limiter?.reduction);
@@ -837,8 +1847,19 @@ function safetyMonitorTick() {
           state.adaptiveTrimHoldReason = next < 0 ? "quiet-release-step" : "unity";
         }
       } else {
-        state.adaptiveTrimQuietStreak = 0; state.limiterRelaxStreak = 0;
-        state.adaptiveTrimHoldReason = "active-program-hold";
+        // Do not leave a transient safety cut parked for the rest of a song.
+        // While program audio is active, recover extremely slowly only after sustained
+        // limiter calm. 0.10 dB every ~4 s with a 1.2 s ramp is below normal gain-pump
+        // audibility, yet eventually restores loudness after a brief hot passage.
+        state.adaptiveTrimQuietStreak = 0;
+        state.limiterRelaxStreak++;
+        state.adaptiveTrimHoldReason = "active-program-recovery-pending";
+        if (state.limiterRelaxStreak >= 16) {
+          const next = Math.min(0, state.adaptiveTrimDb + 0.10);
+          state.adaptiveTrimDb = next; smooth(nodes.adaptiveTrim.gain, dbToGain(next), ctx.currentTime, 1.20);
+          state.limiterRelaxStreak = 0; state.adaptiveTrimReleaseCount++;
+          state.adaptiveTrimHoldReason = next < 0 ? "active-program-recovery-step" : "unity";
+        }
       }
     } else {
       state.adaptiveTrimQuietStreak = 0; state.limiterRelaxStreak = 0; state.adaptiveTrimHoldReason = "unity";
@@ -860,52 +1881,29 @@ function stopAutoLevelMonitor() {
 }
 
 function commitEffectiveLevelGain({ seconds = 0.02, force = false } = {}) {
-  const ctx = state.context, gain = state.nodes?.autoLevel;
-  if (!ctx || !gain) return;
-  const effectiveDb = Modular.composeEffectiveLevelDb({
-    autoLevelEnabled: state.settings.autoLevelEnabled, autoLevelDb: state.autoLevelDb,
-    sparkEnabled: state.settings.sparkEnabled, sparkMakeupDb: state.sparkMakeupDb, minDb: -12, maxDb: 6.8
-  });
-  if (!force && Math.abs(effectiveDb - state.effectiveLevelDb) < 0.002) return;
-  state.effectiveLevelDb = effectiveDb;
-  state.effectiveLevelWrites++;
-  smooth(gain.gain, dbToGain(effectiveDb), ctx.currentTime, Math.max(0.002, Number(seconds) || 0.02));
+  // FIX68 compatibility no-op: AUTO LEVEL and Spark makeup are retired.
+  const gain = state.nodes?.autoLevel, ctx = state.context;
+  state.autoLevelDb = 0; state.autoLevelMeasuredDbfs = null; state.autoLevelRmsEma = null;
+  state.sparkMakeupDb = 0; state.effectiveLevelDb = 0;
+  if (gain?.gain && ctx) smooth(gain.gain, 1, ctx.currentTime, Math.max(0.002, Number(seconds) || 0.02));
+  void force;
 }
 
 function resetSparkMakeup(seconds = 0.045) {
-  const changed = state.sparkMakeupDb !== 0;
-  state.sparkMakeupDb = 0;
-  if (changed || Math.abs(state.effectiveLevelDb - (state.settings.autoLevelEnabled ? state.autoLevelDb : 0)) >= 0.002) {
-    commitEffectiveLevelGain({ seconds, force: true });
-  }
+  state.sparkMakeupDb = 0; state.effectiveLevelDb = 0;
+  commitEffectiveLevelGain({ seconds, force:true });
 }
 
 function autoLevelTick() {
-  const ctx = state.context, analyser = state.nodes?.sharedAnalyser;
-  if (!ctx || !analyser || !state.nodes?.autoLevel) return;
-  if (!state.settings.autoLevelEnabled) {
-    if (state.autoLevelDb !== 0) { state.autoLevelDb = 0; commitEffectiveLevelGain({ seconds: 0.8, force: true }); }
-    state.autoLevelMeasuredDbfs = null; state.autoLevelRmsEma = null; return;
-  }
-  if (!state.autoLevelBuffer || state.autoLevelBuffer.length !== analyser.fftSize) state.autoLevelBuffer = new Float32Array(analyser.fftSize);
-  analyser.getFloatTimeDomainData(state.autoLevelBuffer);
-  let ss = 0; for (let i=0;i<state.autoLevelBuffer.length;i++) { const x=state.autoLevelBuffer[i]; ss += x*x; }
-  const rms = Math.sqrt(ss / Math.max(1,state.autoLevelBuffer.length));
-  state.autoLevelRmsEma = state.autoLevelRmsEma === null ? rms : state.autoLevelRmsEma*0.88 + rms*0.12;
-  const dbfs = linearToDb(state.autoLevelRmsEma); state.autoLevelMeasuredDbfs = dbfs;
-  const target = Modular.autoLevelTarget(state.settings.autoLevelProfile, state.settings.autoLevelTargetDbfs);
-  const desired = Modular.autoLevelCorrection({ measuredDbfs:dbfs, targetDbfs:target, currentDb:state.autoLevelDb, maxBoostDb:6, maxCutDb:12, deadbandDb:0.6 });
-  const delta = desired - state.autoLevelDb;
-  const step = Math.abs(delta) > 2 ? Math.sign(delta)*0.35 : Math.sign(delta)*Math.min(Math.abs(delta),0.15);
-  if (Math.abs(delta) > 0.05) {
-    state.autoLevelDb = Math.max(-12,Math.min(6,state.autoLevelDb+step));
-    commitEffectiveLevelGain({ seconds: delta < 0 ? 0.22 : 0.65 });
-  }
+  // FIX68: AUTO LEVEL is removed, not merely switched off.
+  state.autoLevelDb = 0; state.autoLevelMeasuredDbfs = null; state.autoLevelRmsEma = null;
+  state.autoLevelBuffer = null; state.effectiveLevelDb = 0;
 }
 
 function startAutoLevelMonitor() {
+  // Legacy entry point retained so older lifecycle code cannot resurrect a timer.
+  stopAutoLevelMonitor();
   autoLevelTick();
-  if (!state.autoLevelTimer) state.autoLevelTimer = setInterval(autoLevelTick, 250);
 }
 
 
@@ -918,12 +1916,12 @@ function stopSceneMonitor() {
 }
 
 function sceneRuntimeNeeded(settings = state.settings) {
-  return Boolean(SceneEngine && (settings.sceneEnabled || settings.sparkEnabled || settings.multiSpeakerEnabled || settings.deviceProfile !== "stereo"));
+  return Boolean(SceneEngine && (settings.sceneEnabled || settings.multiSpeakerEnabled || settings.spatialEnabled || settings.reflectionCharacterEnabled || settings.deviceProfile !== "stereo"));
 }
 
 function currentFastSparkPulse() {
   const fresh = state.sparkWorkletAvailable && state.sparkLastReportAtMs > 0 && (Date.now() - state.sparkLastReportAtMs) < 180;
-  state.sparkFallbackActive = Boolean(state.settings.sparkEnabled && !fresh);
+  state.sparkFallbackActive = false;
   return fresh ? state.sparkPulse : undefined;
 }
 
@@ -947,10 +1945,28 @@ function applySceneControls(c) {
   const effectiveDetail = blend(state.settings.detail, c.detail);
   const effectiveReality = blend(state.settings.reality, c.reality);
 
-  applyLowCutRouting(nodes, blend(state.settings.lowCutHz, c.lowCutHz), ctx, 0.18);
-  smooth(nodes.bass.gain, blend(state.settings.bassDb, c.bassDb), ctx.currentTime, 0.22);
-  smooth(nodes.warmth.gain, blend(state.settings.warmthDb, c.warmthDb), ctx.currentTime, 0.22);
-  smooth(nodes.air.gain, blend(state.settings.airDb, c.airDb), ctx.currentTime, 0.22);
+  // FIX34: scene analysis may remain fast, but audible native Biquads are limited to
+  // 2 Hz and are frozen during the short transient EQ hold. Fast gain/width lanes continue.
+  const wallNow=Date.now();
+  const sceneEqHeld=wallNow<Number(state.dynamicEqHoldUntilMs||0);
+  const sceneAtomicHeld=crossDspAtomicBusy(wallNow);
+  const sceneStructuralHeld=hostStructuralBusy(wallNow);
+  const sceneBiquadDue=!sceneEqHeld&&wallNow-state.sceneBiquadLastApplyMs>=500;
+  const sceneBiquadCommit=sceneBiquadDue&&!sceneAtomicHeld&&!sceneStructuralHeld;
+  if(sceneAtomicHeld&&sceneBiquadDue){state.crossDspHostDefers=(Number(state.crossDspHostDefers)||0)+1;state.crossDspLastDeferredType="scene-biquad";}
+  if(sceneStructuralHeld&&sceneBiquadDue){state.hostStructuralDefers=(Number(state.hostStructuralDefers)||0)+1;state.hostStructuralLastDeferredType="scene-biquad";}
+  if(sceneBiquadCommit){
+    armAtomicForHostTransition("scene-biquad");
+    beginHostStructuralTransition("scene-biquad",HOST_STRUCTURAL_WINDOWS_MS["scene-biquad"],wallNow);
+    state.sceneBiquadLastApplyMs=wallNow;state.sceneBiquadApplies++;recordDspTransition("scene-biquad",{preset:state.settings.preset});
+    FilterSafety?.beginSource?.(ctx,"scene:adaptive",{preset:state.settings.preset,cadenceMs:500,mode:"fix34-transient-safe"});
+    try{
+      applyLowCutRouting(nodes, blend(state.settings.lowCutHz, c.lowCutHz), ctx, 0.28);
+      smooth(nodes.bass.gain, blend(state.settings.bassDb, c.bassDb), ctx.currentTime, 0.30,0.035);
+      smooth(nodes.warmth.gain, blend(state.settings.warmthDb, c.warmthDb), ctx.currentTime, 0.30,0.035);
+      smooth(nodes.air.gain, blend(state.settings.airDb, c.airDb), ctx.currentTime, 0.30,0.035);
+    } finally { FilterSafety?.endSource?.(ctx); }
+  } else state.sceneBiquadSkipped++;
 
   smooth(nodes.detailGain.gain, detailMixGain(effectiveDetail), ctx.currentTime, 0.055);
   const reality = realityMixGains(effectiveReality);
@@ -960,8 +1976,13 @@ function applySceneControls(c) {
 
   const pp = perspectiveProfile(effectiveDepth > 0.05, effectiveDepth);
   smooth(nodes.perspective.direct.gain, dbToGain(pp.directDb), ctx.currentTime, 0.12);
-  smooth(nodes.perspective.ambientHp.frequency, pp.highpassHz, ctx.currentTime, 0.12);
-  smooth(nodes.perspective.ambientLp.frequency, Math.min(pp.lowpassHz, ctx.sampleRate * 0.44), ctx.currentTime, 0.12);
+  if(sceneBiquadCommit){
+    FilterSafety?.beginSource?.(ctx,"scene:perspective",{preset:state.settings.preset});
+    try{
+      smooth(nodes.perspective.ambientHp.frequency, pp.highpassHz, ctx.currentTime, 0.28,1.0);
+      smooth(nodes.perspective.ambientLp.frequency, Math.min(pp.lowpassHz, ctx.sampleRate * 0.44), ctx.currentTime, 0.28,2.0);
+    } finally { FilterSafety?.endSource?.(ctx); }
+  }
   smooth(nodes.perspective.ambientDelay.delayTime, pp.predelaySeconds, ctx.currentTime, 0.14);
   smooth(nodes.perspective.wet.gain, pp.wet, ctx.currentTime, 0.16);
 
@@ -1009,23 +2030,17 @@ function resetImpactLiberation(seconds = 0.075) {
 }
 
 function applyFastSparkControls(base, delta) {
+  // FIX68: Spark additive width/detail/reality/makeup controls are removed.
+  // Only the separately exposed Impact Liberation lane remains.
   const ctx = state.context, nodes = state.nodes;
-  if (!ctx || !nodes || !base || !delta) return;
-  const targets = SceneEngine.composeFastSparkTargets(base, delta, state.settings.deviceProfile, scenePressure());
-
-  smooth(nodes.detailGain.gain, detailMixGain(targets.detail), ctx.currentTime, 0.006);
-  const reality = realityMixGains(targets.reality);
-  smooth(nodes.realityHarmGain.gain, reality.harmonic, ctx.currentTime, 0.009);
-  applyWidth(nodes.widthMatrix, targets.width, ctx, 0.012);
-
-  const nextImpact = state.settings.impactEnabled !== false ? Math.max(0, Number(targets.impactGain) || 0) : 0;
+  if (!ctx || !nodes || !delta) return;
+  const transientGate = Math.max(0, Math.min(1, Number(state.transientDriveGate) || 0));
+  const nextImpact = state.settings.impactEnabled !== false ? Math.max(0, Number(delta.impactGain) || 0) * transientGate : 0;
   state.impactGain = nextImpact;
-  if (nodes.impactGain) smooth(nodes.impactGain.gain, nextImpact, ctx.currentTime, nextImpact >= nodes.impactGain.gain.value ? 0.0035 : 0.060);
-  applyCompressorEscape(state.settings.impactEnabled !== false ? targets.compressorEscape : 0, 0.070);
-
-  const previousSparkDb = state.sparkMakeupDb;
-  state.sparkMakeupDb = Math.max(0, Number(targets.sparkMakeupDb) || 0);
-  commitEffectiveLevelGain({ seconds: state.sparkMakeupDb >= previousSparkDb ? 0.004 : 0.045 });
+  if (nodes.impactGain) smooth(nodes.impactGain.gain, nextImpact, ctx.currentTime, nextImpact >= nodes.impactGain.gain.value ? 0.0060 : 0.075);
+  applyCompressorEscape(state.settings.impactEnabled !== false ? (Number(delta.compressorEscape)||0) * transientGate : 0, 0.085);
+  state.sparkMakeupDb = 0; state.effectiveLevelDb = 0;
+  void base;
 }
 
 function sceneTick() {
@@ -1042,19 +2057,29 @@ function sceneTick() {
   const nowMs = performance.now();
   const dt = state.sceneLastTickMs ? Math.max(0.02, Math.min(0.25, (nowMs - state.sceneLastTickMs) / 1000)) : 0.05;
   state.sceneLastTickMs = nowMs;
-  const currentPulse = currentFastSparkPulse();
   state.sceneRuntime = SceneEngine.updateRuntime(
     state.sceneRuntime, state.sceneFreqData, state.sceneTimeData, ctx.sampleRate,
     state.settings, dt
   );
+  // FIX26: a manual settings transaction already changes several audible controls at once.
+  // Do not stack Scene/Spark/Spatial adaptive rewrites on top of that transition. Keep
+  // analysing during the short settle window, but hold the last audible adaptive state.
+  const dynamicGuardActive = Date.now() < Number(state.settingsTransitionUntilMs||0);
+  if (dynamicGuardActive) { state.dynamicGuardSkips++; return; }
   applySceneControls(state.sceneRuntime.controls);
-  if (state.settings.sparkEnabled) {
-    const fallbackPulse = Number(state.sceneRuntime.features?.transient) || 0;
-    const sourcePulse = Number.isFinite(currentPulse) ? currentPulse : fallbackPulse;
-    const effectivePulse = sourcePulse * (1 - 0.62 * Math.max(0, Math.min(1, state.seamConfidence)));
-    const fastDelta = SceneEngine.deriveFastSparkDelta(state.settings, effectivePulse);
-    state.sceneRuntime.fastSpark = fastDelta;
-    applyFastSparkControls(state.sceneRuntime.controls, fastDelta);
+  // FIX68: no fast Spark audible rewrite is scheduled from the slow Scene loop.
+
+  // Scene-aware spatial/reflection parameters were previously calculated only when settings
+  // changed. Re-apply at a deliberately low rate so the adaptive fields actually follow audio
+  // without turning the 50 ms monitor into an AudioParam scheduling storm.
+  const wallNowMs = Date.now();
+  if (state.settings.spatialEnabled && wallNowMs - state.spatialLastAdaptiveApplyMs >= 180) {
+    state.spatialLastAdaptiveApplyMs = wallNowMs;
+    applySpatialLayer(false, state.settings);
+  }
+  if (state.settings.reflectionCharacterEnabled && wallNowMs - state.reflectionLastAdaptiveApplyMs >= 120) {
+    state.reflectionLastAdaptiveApplyMs = wallNowMs;
+    applyReflectionCharacter({ pulse:state.sparkPulse, speechRatio:state.seamSpeechRatio });
   }
 }
 
@@ -1118,6 +2143,20 @@ function applyWidth(matrix, amount, ctx, seconds) {
     [matrix.ll.gain, m.same], [matrix.rr.gain, m.same],
     [matrix.lr.gain, m.cross], [matrix.rl.gain, m.cross]
   ]) smooth(param, value, now, seconds);
+}
+
+function applyStereoRecovery(matrix, settings, ctx, seconds=0.18) {
+  if (!matrix) return;
+  const liveAi=state.nodes?.aiHiRes;
+  const enabled=Boolean(settings?.aiHiResEnabled) && Number(settings?.aiHiResAmount)>0 &&
+    Boolean(liveAi?.available && liveAi?.enabled) && settings?.aiHiResStereoPreserve !== false && !state.headphoneEffectiveMode;
+  const db=enabled?Math.max(0,Math.min(1.5,Number(settings?.aiHiResStereoRecoveryDb)||0)):0;
+  // M stays at unity, only Side is trimmed. FIX10 final-output A/B calibration is +0.61 dB.
+  const width=dbToGain(db), same=(1+width)/2, cross=(1-width)/2, now=ctx.currentTime;
+  for (const [param,value] of [
+    [matrix.ll.gain,same],[matrix.rr.gain,same],[matrix.lr.gain,cross],[matrix.rl.gain,cross]
+  ]) smooth(param,value,now,seconds);
+  matrix._recoveryDb=db; matrix._sideGain=width;
 }
 
 function createDapCrossfeed(ctx, input, inputChannels) {
@@ -1287,18 +2326,37 @@ function applySettings(raw, { initial = false, revision = 0, replace = false } =
   if (!initial && state.djAutoMixActive && raw && Object.prototype.hasOwnProperty.call(raw, "djCrossfader")) stopDjAutoMix();
   const candidate = replace ? raw : { ...previous, ...(raw || {}) };
   const next = sanitizeSettings(candidate);
-  const restartRequired = Boolean(state.context && next.hiResMode !== previous.hiResMode);
+  const contextPolicy=state.contextPolicySettings||previous;
+  if(state.context&&!state.contextPolicySettings)state.contextPolicySettings={hiResMode:contextPolicy.hiResMode,aiHiResEnabled:contextPolicy.aiHiResEnabled,spatialOutputTarget:contextPolicy.spatialOutputTarget};
+  // FIX42: host rate/latency are fixed at 48 kHz interactive. These DSP toggles no longer
+  // require tearing down the AudioContext; sink changes are handled by setSinkId where available.
+  const restartRequired=false;
+  state.contextRestartRequired=restartRequired;
+  state.requestedHiRes=Boolean(next.hiResMode||next.aiHiResEnabled);
   state.settings = next;
   if (rev > 0) state.lastSettingsRevision = Math.max(state.lastSettingsRevision, rev);
   const { context: ctx, nodes } = state;
   if (!ctx || !nodes) return { restartRequired, stale:false, applied:true, revision:state.lastSettingsRevision };
   const now = ctx.currentTime;
-
-  applyLowCutRouting(nodes, next.lowCutHz, ctx, initial ? 0.02 : 0.05);
-  smooth(nodes.bass.gain, next.bassDb, now);
-  smooth(nodes.warmth.gain, next.warmthDb, now);
-  smooth(nodes.clarity.gain, next.clarityDb, now);
-  smooth(nodes.air.gain, next.airDb, now);
+  const presetChanged=!initial&&next.preset!==previous.preset;
+  const changedKeys=Object.keys(next).filter(k=>next[k]!==previous[k]);
+  const changedAny=(...keys)=>initial||keys.some(k=>changedKeys.includes(k));
+  if(!initial&&changedKeys.length){
+    state.settingsLastChangeAtMs=Date.now();
+    state.settingsTransitionUntilMs=state.settingsLastChangeAtMs+1200;
+    state.settingsTransitionCount++;
+    state.settingsLastChangedKeys=changedKeys.slice(0,32);
+  }
+  if(presetChanged){state.presetDiagnostics={current:next.preset,previous:previous.preset,lastAppliedAtMs:Date.now(),applyCount:Number(state.presetDiagnostics?.applyCount||0)+1,changedKeys:changedKeys.slice(0,32),hiResRestart:next.hiResMode!==previous.hiResMode};}
+  else if(state.presetDiagnostics)state.presetDiagnostics.current=next.preset;
+  FilterSafety?.beginSource?.(ctx,presetChanged?`preset:${next.preset}`:"settings:update",{preset:next.preset,changedKeys:changedKeys.slice(0,24),revision:rev});
+  try{
+    applyLowCutRouting(nodes, next.lowCutHz, ctx, initial ? 0.02 : 0.08);
+    smooth(nodes.bass.gain, next.bassDb, now,0.18,0.02);
+    smooth(nodes.warmth.gain, next.warmthDb, now,0.18,0.02);
+    if(nodes.clarityShadow){programMainClarityShadow(nodes.clarityShadow,next.clarityDb,ctx,{preset:next.preset,source:"settings"});state.seamEqAppliedDb=Number(next.clarityDb)||0;}else smooth(nodes.clarity.gain, next.clarityDb, now,0.18,0.02);
+    smooth(nodes.air.gain, next.airDb, now,0.18,0.02);
+  } finally { FilterSafety?.endSource?.(ctx); }
 
   const fill = spectralFillGains(next.spectralFill);
   smooth(nodes.fillBody.gain, fill.bodyDb, now);
@@ -1319,13 +2377,10 @@ function applySettings(raw, { initial = false, revision = 0, replace = false } =
   if (!next.transientEdgeEnabled) resetTransientEdge(0.04);
   if (!next.voiceMaterialEnabled) resetVoiceMaterial(0.10);
   if (!next.orbitKeeperEnabled && state.orbitLevel !== 0) applyOrbitLevel(0, "disabled");
-  if (!next.sparkEnabled) {
-    state.sparkPulse = 0; state.sparkRawPulse = 0; state.sparkLastAppliedPulse = 0; state.sparkFallbackActive = false;
-    resetSparkMakeup(0.06);
-    resetImpactLiberation(0.07);
-  } else if (!next.impactEnabled) {
-    resetImpactLiberation(0.07);
-  }
+  // FIX68: Spark enhancement stays retired regardless of legacy persisted settings.
+  state.sparkMakeupDb = 0; state.effectiveLevelDb = 0; state.sparkFallbackActive = false;
+  resetSparkMakeup(0.06);
+  if (!next.impactEnabled) resetImpactLiberation(0.07);
 
   applyWidth(nodes.widthMatrix, next.width, ctx, initial ? 6.0 : 1.2);
 
@@ -1394,22 +2449,40 @@ function applySettings(raw, { initial = false, revision = 0, replace = false } =
   }
   applyDapCrossfeed(nodes.dapCrossfeed, dap.crossfeed, ctx, 0.18);
 
+  // FIX9: apply AI state before the DAC stage so DAC BWE routing follows the live stage,
+  // not a potentially stale canonical flag during restart/deferred-setting transitions.
+  if (nodes.aiHiRes && AiHiRes?.apply) AiHiRes.apply(nodes.aiHiRes, next);
+  if (nodes.orReality && OrReality?.apply) OrReality.apply(nodes.orReality, next);
+  YurikaAnalogCut.apply(nodes.analogCut, next);
   AudioModules.applyCartridgeStage(nodes.cartridge, next, ctx);
-  AudioModules.applyDacMatrixStage(nodes.dacMatrix, next, ctx, initial);
+  AudioModules.applyDacMatrixStage(nodes.dacMatrix, next, ctx, initial, { aiHiResEnabled:Boolean(nodes.aiHiRes?.enabled) });
   AudioModules.applyRoomStage(nodes.room, next, ctx);
   AudioModules.applyIntegrityStage(nodes.integrity, next, ctx);
-  applyHrtfAndHeadphone(next, initial, previous);
-  void applyOutputSink(next, previous, initial);
-  applySpatialLayer(initial, previous);
+  const atomicRelated=changedKeys.some(k=>k.startsWith("atomic")||["hrtfProfile","hrtfAmount","spatialDeviceProfile","spatialOutputTarget","deviceProfile","headphoneCorrectionEnabled"].includes(k));
+  const headphoneRelated=changedKeys.some(k=>k.startsWith("headphone")||k.startsWith("hrtf")||["deviceProfile","spatialOutputTarget","spatialEnabled","atomicEnabled"].includes(k));
+  const spatialRelated=changedKeys.some(k=>k.startsWith("spatial")||k.startsWith("hrtf")||["deviceProfile","atomicEnabled","headphoneCorrectionEnabled"].includes(k));
+  if(nodes.atomicSphere&&AtomicSphere&&(initial||atomicRelated))AtomicSphere.apply(nodes.atomicSphere,next,{safetyBypass:state.safetyFaultLatched});
+  if(initial||headphoneRelated)applyHrtfAndHeadphone(next, initial, previous);
+  if(initial||changedAny("spatialOutputTarget","headphoneOutputDeviceId","deviceProfile"))void applyOutputSink(next, previous, initial);
+  if(initial||spatialRelated)applySpatialLayer(initial, previous);
+  if (nodes.stemSeparator && StemSeparator?.apply) StemSeparator.apply(nodes.stemSeparator, next);
+  if (nodes.realityResolution && RealityResolution?.apply) RealityResolution.apply(nodes.realityResolution, next);
+  const hallRelated=changedKeys.some(k=>k.startsWith("concertHall")||k.startsWith("aiHiRes")||["deviceProfile","spatialOutputTarget"].includes(k));
+  if (nodes.concertHall && ConcertHall?.apply && (initial||hallRelated)) {
+    ConcertHall.apply(nodes.concertHall, next, state.spatialResolved, {initial});
+    if (!initial) applyAiConcertAdaptation(true);
+  }
+  applyStereoRecovery(nodes.densityStereoRecovery, next, ctx, initial ? 0.35 : 0.18);
   if (nodes.virtualAmp && VirtualAmp?.apply) VirtualAmp.apply(nodes.virtualAmp, next);
   if (!next.reflectionCharacterEnabled) resetReflectionCharacter(0.08); else applyReflectionCharacter({pulse:state.sparkPulse,speechRatio:state.seamSpeechRatio});
   applyAvSync();
   if (nodes.spatialMetrics?.port) { const blocks=AdaptiveV28?.spatialReportBlocks?.(ctx.sampleRate,state.cpuProfile?.spatialReportMs||80,128)||24; nodes.spatialMetrics.port.postMessage({active:Boolean(next.spatialTelemetryEnabled),reportEveryBlocks:blocks,maxLagMs:1.2}); }
   AudioModules.applyDecks(state.deckNodes, next, ctx);
 
-  if (nodes.autoLevel && !next.autoLevelEnabled && state.autoLevelDb !== 0) {
+  // FIX68: AUTO LEVEL is a detached compatibility node only; keep it pinned to unity.
+  if (nodes.autoLevel) {
     state.autoLevelDb = 0; state.autoLevelMeasuredDbfs = null; state.autoLevelRmsEma = null;
-    commitEffectiveLevelGain({ seconds: 0.8, force: true });
+    commitEffectiveLevelGain({ seconds: 0.05, force:true });
   }
 
   if (nodes.adaptiveTrim && !next.adaptiveSafetyEnabled && state.adaptiveTrimDb !== 0) {
@@ -1438,7 +2511,7 @@ function applySettings(raw, { initial = false, revision = 0, replace = false } =
   smooth(nodes.compressor.ratio, comp.ratio, now);
   smooth(nodes.compressor.attack, comp.attack, now);
   smooth(nodes.compressor.release, comp.release, now);
-  if (!next.sparkEnabled || !next.impactEnabled) resetImpactLiberation(0.07);
+  if (!next.impactEnabled) resetImpactLiberation(0.07);
 
   smooth(nodes.output.gain, dbToGain(computeEffectiveOutputDb(next)), now);
   smooth(nodes.limiter.threshold, -1.0, now);
@@ -1446,10 +2519,15 @@ function applySettings(raw, { initial = false, revision = 0, replace = false } =
   smooth(nodes.limiter.ratio, 20, now);
   smooth(nodes.limiter.attack, 0.003, now);
   smooth(nodes.limiter.release, 0.10, now);
+  nodes.phrase?.noteSettings();
   return { restartRequired, stale:false, applied:true, revision:state.lastSettingsRevision };
 }
 
 async function stop() {
+  state.nodes?.phrase?.dispose();
+  state.qualityMeterControl?.disable?.();
+  state.orQualityMeterControl?.disable?.();
+  if(state.startupHandoffTimer){clearTimeout(state.startupHandoffTimer);state.startupHandoffTimer=null;}
   stopSelfDapMonitor();
   stopSafetyMonitor();
   stopOrbitKeeperMonitor();
@@ -1457,8 +2535,11 @@ async function stop() {
   stopSceneMonitor();
   stopDjAutoMix();
   removeSpatialDeviceMonitoring();
+  if(state.nodes?.atomicSphere&&AtomicSphere)AtomicSphere.dispose(state.nodes.atomicSphere);
   if (state.nodes?.spatial3d && SpatialEngine) { try { SpatialEngine.dispose(state.nodes.spatial3d); } catch {} }
+  if (state.nodes?.concertHall && ConcertHall) { try { ConcertHall.dispose(state.nodes.concertHall); } catch {} }
   const preserved = { ...state.settings, enabled: false };
+  if(state.context)FilterSafety?.disposeContext(state.context);
   if (state.context && state.context.state !== "closed" && state.nodes?.masterSafety) {
     try { smooth(state.nodes.masterSafety.gain, 0, state.context.currentTime, 0.035); await new Promise((resolve) => setTimeout(resolve, 45)); } catch {}
   }
@@ -1472,28 +2553,86 @@ async function stop() {
   return { ok: true, active: false };
 }
 
-async function start({ tabId, streamId, settings, revision = 0, deck = "A", mediaStream = null, inputMode = "tab" }) {
+function beginStartupHandoff(ctx,source,bootstrapGain,startupGain,inputMode) {
+  const core=globalThis.YurikaAtomicCore,atomic=state.nodes?.atomicSphere;
+  const frames=(atomic?.enabled&&core?(core.transportDelay?core.transportDelay(ctx.sampleRate):core.WET_DELAY):0)+
+    Number(atomic?.fir?.groupDelayFrames||0)+Number(state.nodes?.outputGuard?.algorithmicLatencyFrames||0);
+  // Extra priming time covers native compressor/lookahead/filter startup. This
+  // delays only the handoff; it adds no steady-state delay to the DSP lane.
+  const warmSeconds=frames/ctx.sampleRate+(Number(state.avSyncAppliedDelayMs)||0)/1000+.025;
+  const now=ctx.currentTime,readyAt=now+warmSeconds,doneAt=readyAt+.050;
+  startupGain.gain.cancelScheduledValues(now);startupGain.gain.setValueAtTime(0,now);
+  startupGain.gain.setValueAtTime(0,readyAt);startupGain.gain.linearRampToValueAtTime(1,doneAt);
+  if(inputMode==="tab") {
+    bootstrapGain.gain.cancelScheduledValues(now);bootstrapGain.gain.setValueAtTime(1,now);
+    bootstrapGain.gain.setValueAtTime(1,readyAt);bootstrapGain.gain.linearRampToValueAtTime(0,doneAt);
+  }
+  state.startupHandoff={phase:"priming",warmupMs:warmSeconds*1000,readyAtSeconds:readyAt,completeAtSeconds:doneAt};
+  const finish=()=>{
+    if(state.context!==ctx||ctx.state==="closed")return;
+    // A wall-clock timer may fire while the context is suspended/interrupted.
+    // Retire the direct lane only after audio-clock gain automation has finished.
+    if(ctx.currentTime<doneAt||ctx.state!=="running") {
+      state.startupHandoff.phase=ctx.currentTime<readyAt?"priming":"crossfade";
+      state.startupHandoffTimer=setTimeout(finish,40);return;
+    }
+    if(inputMode==="tab") {try{source.disconnect(bootstrapGain);}catch{}try{bootstrapGain.disconnect();}catch{}}
+    state.startupHandoff.phase="complete";state.startupHandoffTimer=null;
+  };
+  state.startupHandoffTimer=setTimeout(finish,Math.ceil((doneAt-now)*1000)+10);
+}
+
+async function start({ tabId, streamId, settings, revision = 0, deck = "A", mediaStream = null, inputMode = "tab", streamIssuedAtMs = 0, captureAttempt = 1 }) {
   const safeDeck = deck === "B" ? "B" : "A";
   if (!mediaStream && (!Number.isInteger(tabId) || tabId < 0 || typeof streamId !== "string" || !streamId)) {
     return { ok: false, error: "invalid start request" };
   }
-  await stop();
-  state.settings = sanitizeSettings({ ...settings, enabled: true });
-  if (Number.isFinite(Number(revision)) && Number(revision) > 0) state.lastSettingsRevision = Math.max(state.lastSettingsRevision, Number(revision));
-  state.requestedHiRes = state.settings.hiResMode;
 
-  let acquiredStream = null, acquiredContext = null;
+  // FIX36: tabCapture stream IDs are one-shot and expire after a few seconds. Consume the
+  // fresh ID before *any* potentially slow teardown or DSP construction. The previous draft
+  // still awaited stop() first, leaving an avoidable expiry window on a busy 96 kHz graph.
+  const nextSettings = sanitizeSettings({ ...settings, enabled: true });
+  let acquiredStream = mediaStream || null, acquiredContext = null;
+  let captureDiag = null;
+  let ownsState=false;
   try {
-    const stream = acquiredStream = mediaStream || await navigator.mediaDevices.getUserMedia({
-      audio: { mandatory: { chromeMediaSource: "tab", chromeMediaSourceId: streamId } },
-      video: false
-    });
+    if (!mediaStream) {
+      captureDiag={stage:"consume-stream-id",attempt:Number(captureAttempt)||1,streamIssuedAtMs:Number(streamIssuedAtMs)||0,
+        streamAgeMs:Number(streamIssuedAtMs)>0?Math.max(0,Date.now()-Number(streamIssuedAtMs)):null,lastError:null,lastErrorName:null,lastSuccessAtMs:0};
+      acquiredStream = await navigator.mediaDevices.getUserMedia({
+        audio: { mandatory: { chromeMediaSource: "tab", chromeMediaSourceId: streamId } },
+        video: false
+      });
+      captureDiag={...captureDiag,stage:"stream-consumed",streamAgeMs:Number(streamIssuedAtMs)>0?Math.max(0,Date.now()-Number(streamIssuedAtMs)):null,lastSuccessAtMs:Date.now()};
+    }
+
+    // Only after the one-shot stream has become a real MediaStream do we retire an old graph.
+    // acquiredStream is not yet owned by state, so stop() cannot accidentally stop it.
+    await stop();
+    ownsState=true;
+    state.settings = nextSettings;
+    state.contextPolicySettings={hiResMode:nextSettings.hiResMode,aiHiResEnabled:nextSettings.aiHiResEnabled,spatialOutputTarget:nextSettings.spatialOutputTarget};
+    if (captureDiag) state.captureDiagnostics={...captureDiag};
+    if (Number.isFinite(Number(revision)) && Number(revision) > 0) state.lastSettingsRevision = Math.max(state.lastSettingsRevision, Number(revision));
+    state.requestedHiRes = Boolean(state.settings.hiResMode || state.settings.aiHiResEnabled);
+
+    const stream = acquiredStream;
+    if(captureDiag)captureDiag={...captureDiag,stage:"build-dsp"};
+    // Only after the one-shot ID has been consumed do we construct the heavy render graph.
+    const ctx = acquiredContext = await createContext(state.settings);
+    if (ctx.state !== "running") { try { await ctx.resume(); } catch {} }
     const audioTrack = stream.getAudioTracks()[0];
     const channelCount = Number(audioTrack?.getSettings?.().channelCount) || 2;
-    const ctx = acquiredContext = await createContext(state.settings);
+    // The bus can later acquire a stereo tab/deck. A mono first stream must not
+    // permanently force AI/stem/R5 inserts to downmix every later source.
+    const processingChannels = 2;
     if (ctx.state !== "running") await ctx.resume();
 
     const source = ctx.createMediaStreamSource(stream);
+    // tabCapture silences the tab's normal output as soon as the MediaStream is consumed.
+    // Keep a temporary direct lane alive while the worklets/WASM/DSP graph are constructed.
+    const bootstrapGain = ctx.createGain(); bootstrapGain.gain.value = inputMode === "tab" ? 1 : 0;
+    if (inputMode === "tab") { source.connect(bootstrapGain); bootstrapGain.connect(ctx.destination); }
     const inputBus = ctx.createGain();
     if (inputMode === "tab") {
       const branch=AudioModules.createSessionBranch(ctx,source,inputBus);
@@ -1503,7 +2642,12 @@ async function start({ tabId, streamId, settings, revision = 0, deck = "A", medi
       state.deckNodes[safeDeck] = deckBranch;
       if (inputMode === "external") state.streams.external = stream; else { state.streams[safeDeck] = stream; state.deckTabIds[safeDeck] = tabId; }
     }
-    const cartridge = AudioModules.createCartridgeStage(ctx, inputBus);
+    const aiHiRes = AiHiRes?.createStage
+      ? await AiHiRes.createStage(ctx, inputBus, processingChannels, state.settings)
+      : (() => { const bypass=ctx.createGain(); inputBus.connect(bypass); return {output:bypass,stage:{available:false,backend:"bypass",error:"ai-hires-module-unavailable",enabled:Boolean(state.settings.aiHiResEnabled)}}; })();
+    const orReality=OrReality?await OrReality.createStage(ctx,aiHiRes.output,state.settings):{output:aiHiRes.output,stage:null};
+    const analogCut = await YurikaAnalogCut.createStage(ctx, orReality.output, state.settings);
+    const cartridge = AudioModules.createCartridgeStage(ctx, analogCut.output);
     const noise = await createNoiseNode(ctx);
     const lowCut = createFilter(ctx, "highpass", 35, 0, 0.7);
     const lowCutBypass = ctx.createGain(); lowCutBypass.gain.value = 1;
@@ -1511,20 +2655,23 @@ async function start({ tabId, streamId, settings, revision = 0, deck = "A", medi
     const lowCutSum = ctx.createGain();
     const bass = createFilter(ctx, "lowshelf", 95);
     const warmth = createFilter(ctx, "peaking", 280, 0, 0.8);
-    const clarity = createFilter(ctx, "peaking", 2600, 0, 0.9);
+    const clarityShadow = createMainClarityShadowStage(ctx, warmth);
+    const clarity = clarityShadow.stage.filter;
     const air = createFilter(ctx, "highshelf", 8500);
     const fillBody = createFilter(ctx, "lowshelf", 65);
     const fillPresence = createFilter(ctx, "peaking", 1200, 0, 0.65);
     const fillTop = createFilter(ctx, "highshelf", 10500);
+    FilterSafety?.tag?.(lowCut,"main:low-cut");FilterSafety?.tag?.(bass,"main:bass");FilterSafety?.tag?.(warmth,"main:warmth");FilterSafety?.tag?.(air,"main:air");
+    FilterSafety?.tag?.(fillBody,"main:fill-body");FilterSafety?.tag?.(fillPresence,"main:fill-presence");FilterSafety?.tag?.(fillTop,"main:fill-top");
     const mixBus = ctx.createGain();
-    // One shared side-chain analyser feeds Scene Dynamics and AUTO LEVEL without lengthening the audible DSP path.
+    // One shared side-chain analyser feeds Scene Dynamics / transient telemetry without lengthening the audible DSP path.
     const sharedAnalyser = ctx.createAnalyser(); sharedAnalyser.fftSize = 2048; sharedAnalyser.smoothingTimeConstant = 0.58;
     const sparkMonitor = await createSparkMonitorNode(ctx);
     const spatialMetrics = await createSpatialMetricsNode(ctx);
     const sceneSink = ctx.createGain(); sceneSink.gain.value = 0;
     sharedAnalyser.connect(sceneSink); sparkMonitor.node.connect(sceneSink); spatialMetrics.node.connect(sceneSink); sceneSink.connect(ctx.destination);
 
-    const detailHighpass = createFilter(ctx, "highpass", 1800, 0, 0.65);
+    const detailHighpass = createFilter(ctx, "highpass", 1800, 0, 0.65); FilterSafety?.tag?.(detailHighpass,"main:detail-HPF");
     const detailShaper = ctx.createWaveShaper();
     detailShaper.curve = makeSoftSaturationCurve(4096, 1.45);
     const detailGain = ctx.createGain(); detailGain.gain.value = 0;
@@ -1535,18 +2682,23 @@ async function start({ tabId, streamId, settings, revision = 0, deck = "A", medi
     const convolver = ctx.createConvolver(); convolver.normalize = false; convolver.buffer = createEarlyReflectionBuffer(ctx);
     const realityReflectionGain = ctx.createGain(); realityReflectionGain.gain.value = 0;
 
-    cartridge.output.connect(noise.node);
-    noise.node.connect(lowCutBypass); lowCutBypass.connect(lowCutSum);
-    noise.node.connect(lowCut); lowCut.connect(lowCutProcessed); lowCutProcessed.connect(lowCutSum);
-    lowCutSum.connect(bass); bass.connect(warmth); warmth.connect(clarity); clarity.connect(air);
+    cartridge.output.connect(noise.input);
+    noise.output.connect(lowCutBypass); lowCutBypass.connect(lowCutSum);
+    noise.output.connect(lowCut); lowCut.connect(lowCutProcessed); lowCutProcessed.connect(lowCutSum);
+    lowCutSum.connect(bass); bass.connect(warmth); clarityShadow.output.connect(air);
     air.connect(fillBody); fillBody.connect(fillPresence); fillPresence.connect(fillTop);
     fillTop.connect(mixBus);
     fillTop.connect(detailHighpass); detailHighpass.connect(detailShaper); detailShaper.connect(detailGain); detailGain.connect(mixBus);
     fillTop.connect(realityShaper); realityShaper.connect(realityHarmGain); realityHarmGain.connect(mixBus);
     fillTop.connect(convolver); convolver.connect(realityReflectionGain); realityReflectionGain.connect(mixBus);
 
-    const processingChannels = inputMode === "dj" ? 2 : channelCount;
-    const voiceMaterial = createVoiceMaterialStage(ctx, mixBus);
+    const stemSeparator = StemSeparator?.createStage
+      ? await StemSeparator.createStage(ctx, mixBus, processingChannels, state.settings)
+      : (() => { const bypass=ctx.createGain(); mixBus.connect(bypass); return {output:bypass,stage:{available:false,backend:"bypass",error:"stem-separator-module-unavailable",enabled:Boolean(state.settings.stemSeparationEnabled)}}; })();
+    const realityResolution = RealityResolution?.createStage
+      ? await RealityResolution.createStage(ctx, stemSeparator.output, processingChannels, state.settings)
+      : (() => { const bypass=ctx.createGain(); stemSeparator.output.connect(bypass); return {output:bypass,stage:{available:false,backend:"bypass",error:"r5-reality-module-unavailable",enabled:Boolean(state.settings.r5RealityEnabled)}}; })();
+    const voiceMaterial = createVoiceMaterialStage(ctx, realityResolution.output);
     const selfDap = createSelfDapStage(ctx, voiceMaterial.output, processingChannels);
     const width = createWidthMatrix(ctx, selfDap.output, processingChannels);
     const perspective = createPerspectiveStage(ctx, width.output);
@@ -1557,6 +2709,7 @@ async function start({ tabId, streamId, settings, revision = 0, deck = "A", medi
     const dapPre = ctx.createGain();
     const dapLow = createFilter(ctx, "lowshelf", 120);
     const dapHigh = createFilter(ctx, "highshelf", 12000);
+    FilterSafety?.tag?.(dapLow,"dap:low-shelf");FilterSafety?.tag?.(dapHigh,"dap:high-shelf");
     const dapDirect = ctx.createGain();
     const dapShaper = ctx.createWaveShaper();
     dapShaper.curve = makeSoftSaturationCurve(4096, 1.05);
@@ -1567,9 +2720,9 @@ async function start({ tabId, streamId, settings, revision = 0, deck = "A", medi
     dapHigh.connect(dapShaper); dapShaper.connect(dapHarmGain); dapHarmGain.connect(dapSum);
     const dapCross = createDapCrossfeed(ctx, dapSum, processingChannels);
     const room = AudioModules.createRoomStage(ctx, dapCross.output);
-    const integrity = AudioModules.createIntegrityStage(ctx, room.output);
+    const integrity = await AudioModules.createIntegrityStage(ctx, room.output);
     const hrtf = createHrtfStage(ctx, integrity.output, processingChannels);
-    const headphoneCorrection = createHeadphoneCorrectionStage(ctx, hrtf.output);
+    const headphoneCorrection = createHeadphoneCorrectionStage(ctx, hrtf.output,"pre-atomic-headphone");
     headphoneCorrection.output.connect(spatialMetrics.node);
     const reflectionCharacter = createReflectionCharacterStage(ctx, headphoneCorrection.output);
 
@@ -1581,22 +2734,42 @@ async function start({ tabId, streamId, settings, revision = 0, deck = "A", medi
     // stays out of the audible path at gain=0, and rejoins before Output/AutoLevel/Safety/Limiter.
     const impactHighpass = createFilter(ctx, "highpass", 1400, 0, 0.68);
     const impactLowpass = createFilter(ctx, "lowpass", 9000, 0, 0.70);
+    FilterSafety?.tag?.(impactHighpass,"transient-impact:HPF");FilterSafety?.tag?.(impactLowpass,"transient-impact:LPF");
     const impactGain = ctx.createGain(); impactGain.gain.value = 0;
-    const edgeAccentBand = createFilter(ctx, "bandpass", 4800, 0, 0.88);
+    const edgeAccentBand = createFilter(ctx, "bandpass", 4800, 0, 0.88); FilterSafety?.tag?.(edgeAccentBand,"transient-edge:bandpass");
     const edgeAccentShaper = ctx.createWaveShaper(); edgeAccentShaper.curve = makeSoftSaturationCurve(2048, 1.12);
     const edgeAccentGain = ctx.createGain(); edgeAccentGain.gain.value = 0;
     const output = ctx.createGain();
     // v2.6 Transient Valley is a unity GainNode at rest. It adds no look-ahead or fixed delay.
     const transientValley = ctx.createGain(); transientValley.gain.value = 1;
     const spatial3d = SpatialEngine?.createStage ? SpatialEngine.createStage(ctx, transientValley, processingChannels) : { output:transientValley, stage:null };
+    const concertHall = ConcertHall?.createStage ? await ConcertHall.createStage(ctx, spatial3d.output) : { output:spatial3d.output, stage:null };
     const autoLevel = ctx.createGain(); autoLevel.gain.value = 1;
     const adaptiveTrim = ctx.createGain(); adaptiveTrim.gain.value = 1;
+    // FIX18: contain any upstream native-DSP NaN immediately before Virtual Amp.
+    // Healthy samples remain bit-for-bit on the processed lane; malformed samples
+    // borrow the clean captured sample instead of poisoning recursive downstream DSP.
+    const preAmpFiniteGuard = await createFiniteFallbackStage(ctx, adaptiveTrim, inputBus);
     const virtualAmp = VirtualAmp?.createStage
-      ? await VirtualAmp.createStage(ctx, adaptiveTrim, processingChannels, state.settings)
-      : (() => { const bypass=ctx.createGain(); adaptiveTrim.connect(bypass); return {output:bypass,stage:{available:false,backend:"bypass",error:"virtual-amp-module-unavailable",requestedEnabled:Boolean(state.settings.virtualAmpEnabled),effectiveEnabled:false}}; })();
+      ? await VirtualAmp.createStage(ctx, preAmpFiniteGuard.output, processingChannels, state.settings)
+      : (() => { const bypass=ctx.createGain(); preAmpFiniteGuard.output.connect(bypass); return {output:bypass,stage:{available:false,backend:"bypass",error:"virtual-amp-module-unavailable",requestedEnabled:Boolean(state.settings.virtualAmpEnabled),effectiveEnabled:false}}; })();
     const limiter = ctx.createDynamicsCompressor();
+    // FIX10: place the calibrated M/S recovery after VirtualAmp + Limiter so the requested
+    // Side restoration survives the complete processed path. Safety bypass remains untouched.
+    const densityStereoRecovery = createWidthMatrix(ctx, limiter, processingChannels);
     const safetyMeter = await createSafetyMeterNode(ctx);
-    const masterSafety = ctx.createGain(); masterSafety.gain.value = 0;
+    // Prime the transport/FIR/lookahead from live audio. The final startup gate
+    // holds audible DSP until its buffers contain data.
+    const masterSafety = ctx.createGain(); masterSafety.gain.value = 1;
+    const safetyBypass = ctx.createGain(); safetyBypass.gain.value = 0;
+    const finalSafetySum = ctx.createGain();
+    const atomicSphere=AtomicSphere?await AtomicSphere.createStage(ctx,masterSafety,()=>{if(state.context===ctx&&state.nodes){applyHrtfAndHeadphone(state.settings);applySpatialLayer();applyAvSync();}}):{output:masterSafety,stage:null};
+    if(atomicSphere.stage)atomicSphere.stage.onTransitionEvent=event=>{if(state.context===ctx)noteAtomicTransitionForArbiter(event);};
+    const finalHeadphoneCorrection=createHeadphoneCorrectionStage(ctx,atomicSphere.output,"post-atomic-headphone");
+    const finalCorrectionDry=ctx.createGain(),finalCorrectionWet=ctx.createGain();finalCorrectionDry.gain.value=1;finalCorrectionWet.gain.value=0;
+    atomicSphere.output.connect(finalCorrectionDry);finalCorrectionDry.connect(finalSafetySum);
+    finalHeadphoneCorrection.output.connect(finalCorrectionWet);finalCorrectionWet.connect(finalSafetySum);
+    finalHeadphoneCorrection.stage.dry=finalCorrectionDry;finalHeadphoneCorrection.stage.wet=finalCorrectionWet;
     headphoneCorrection.output.connect(compressorBypass); compressorBypass.connect(compressorSum);
     headphoneCorrection.output.connect(compressor); compressor.connect(compressorProcessed); compressorProcessed.connect(compressorSum);
     compressorSum.connect(output);
@@ -1604,30 +2777,73 @@ async function start({ tabId, streamId, settings, revision = 0, deck = "A", medi
     headphoneCorrection.output.connect(edgeAccentBand); edgeAccentBand.connect(edgeAccentShaper); edgeAccentShaper.connect(edgeAccentGain); edgeAccentGain.connect(output);
     reflectionCharacter.output.connect(output);
     output.connect(transientValley);
-    transientValley.connect(sharedAnalyser); transientValley.connect(sparkMonitor.node); spatial3d.output.connect(autoLevel); autoLevel.connect(adaptiveTrim); virtualAmp.output.connect(limiter); limiter.connect(safetyMeter.node); safetyMeter.node.connect(masterSafety); const avSync=createAvSyncStage(ctx,masterSafety); avSync.output.connect(ctx.destination);
+    transientValley.connect(sharedAnalyser); transientValley.connect(sparkMonitor.node); concertHall.output.connect(adaptiveTrim); virtualAmp.output.connect(limiter); densityStereoRecovery.output.connect(safetyMeter.node); safetyMeter.node.connect(masterSafety); inputBus.connect(safetyBypass); safetyBypass.connect(finalSafetySum);
+    const outputGuard = OutputGuard ? await OutputGuard.createStage(ctx,finalSafetySum,applyAvSync) : {output:finalSafetySum,stage:null};
+    const criticalStagePairs=[["Captured input",inputBus],["Virtual Amp input (upstream DSP)",preAmpFiniteGuard.output],["Virtual Amp output",virtualAmp.output],["Limiter output",limiter],["Stereo Recovery output",densityStereoRecovery.output],["Atomic Sphere input",masterSafety],["Final FIR/IIR output",finalHeadphoneCorrection.output],["Final guard input",finalSafetySum],["Final output",outputGuard.output]];
+    const deepStagePairs=[
+      ["AI Hi-Res output",aiHiRes.output],["OR Reality output",orReality.output],["Noise suppressor output",noise.output],["Main EQ output",fillTop],["Main enhancement mix",mixBus],["5-Stem output",stemSeparator.output],
+      ["R5 Reality output",realityResolution.output],["Voice Material output",voiceMaterial.output],["Self-DAP output",selfDap.output],["Width output",width.output],["Perspective output",perspective.output],
+      ["DAC Matrix output",dacMatrix.output],["DAP crossfeed output",dapCross.output],["Room output",room.output],["Integrity output",integrity.output],["Pre-Atomic HRTF output",hrtf.output],
+      ["Pre-Atomic headphone correction",headphoneCorrection.output],["Transient/reflection sum",output],["Transient Valley output",transientValley],["Standard Spatial output",spatial3d.output],["Concert Hall output",concertHall.output],
+      ["Adaptive Trim output",adaptiveTrim]
+    ];
+    const stageMeter=await createDspStageMeter(ctx,criticalStagePairs.map(x=>x[1]),sceneSink,criticalStagePairs.map(x=>x[0]),{sparseScan:true,sampleStride:128,stateKey:"stageMeter",deferred:true});
+    const deepStageMeter=await createDspStageMeter(ctx,deepStagePairs.map(x=>x[1]),sceneSink,deepStagePairs.map(x=>x[0]),{sparseScan:true,sampleStride:128,stateKey:"deepStageMeter",deferred:true});
+    const safetyIoMeters=createSafetyIoMeters(ctx,inputBus,outputGuard.output,sceneSink);
+    const avSync=createAvSyncStage(ctx,outputGuard.output);
+    const startupGain=ctx.createGain();startupGain.gain.value=0;avSync.output.connect(startupGain);const liveMonitor=ctx.createGain(), monitorOutput=ctx.createGain();
+    startupGain.connect(liveMonitor);liveMonitor.connect(monitorOutput);monitorOutput.connect(ctx.destination);
+    const atomicQualityPairs=atomicSphere.stage?.node?[["Atomic direct (delayed, pre-CTC)",atomicSphere.stage.node,1],["Atomic reflection wet (pre-CTC)",atomicSphere.stage.node,2]]:[];
+    const qualityPairs=[...criticalStagePairs,...deepStagePairs,...atomicQualityPairs,
+      ["AV sync output",avSync.output],
+      ["Playback feed (after AV sync / startup)",monitorOutput]
+    ];
+    const qualityMeter=await createFinalQualityMeter(ctx,qualityPairs,sceneSink);
+    // FIX74: opt-in OR-only 2-input full-rate measurement. Avoid loading 35-channel observer.
+    const orQualityMeter=await createFinalQualityMeter(ctx,[["OR Reality input (AI Hi-Res output)",aiHiRes.output],["OR Reality output",orReality.output]],sceneSink,"or");
 
+    const phrase=YurikaOrPhrase.create(ctx,{source:[orReality.stage?.base,orReality.output],
+      or:[aiHiRes.output,orReality.output],full:[inputBus,startupGain]},sceneSink,liveMonitor,monitorOutput,(includeFull=false)=>{
+      const s=state.settings,o=OrReality?.snapshot(orReality.stage);
+      const settings={preset:s.preset,orRealityEnabled:s.orRealityEnabled,orRealityAmount:s.orRealityAmount,
+        orSourceMode:s.orSourceMode,orSourceTone:s.orSourceTone,orSourceStrength:s.orSourceStrength,orMouthFilm:s.orMouthFilm,
+        avSyncMs:state.avSyncAppliedDelayMs??0,handoff:state.startupHandoff?.phase??null,sourceAvailable:!!o?.source?.available,
+        safetyBypass:!!state.safetyFaultLatched};
+      return {revision:state.lastSettingsRevision,settings,signature:JSON.stringify(settings),
+        fullSettings:includeFull?{...s}:undefined,modelRuntime:o?.source?.runtime??null};
+    });
     state.tabId = tabId; state.stream = stream; state.context = ctx; state.source = source; state.inputMode = inputMode; state.externalActive = inputMode === "external";
     state.nodes = {
-      inputBus, cartridge: cartridge.stage, noiseNode: noise.node, lowCut, lowCutBypass, lowCutProcessed, lowCutSum, bass, warmth, clarity, air, fillBody, fillPresence, fillTop,
+      atomicSphere:atomicSphere.stage,orReality:orReality.stage,finalHeadphoneCorrection:finalHeadphoneCorrection.stage,stageMeter:stageMeter.node,deepStageMeter:deepStageMeter.node,qualityMeter:qualityMeter.node,orQualityMeter:orQualityMeter.node,
+      inputBus, phrase, analogCut, aiHiRes: aiHiRes.stage, cartridge: cartridge.stage, noiseNode: noise.node, noiseStage:noise, lowCut, lowCutBypass, lowCutProcessed, lowCutSum, bass, warmth, clarity, clarityShadow:clarityShadow.stage, air, fillBody, fillPresence, fillTop,
       detailHighpass, detailShaper, detailGain, realityShaper, realityHarmGain, convolver,
-      realityReflectionGain, mixBus, voiceMaterial: voiceMaterial.stage, selfDap: selfDap.stage, widthMatrix: width.matrix, perspective: perspective.stage,
+      realityReflectionGain, mixBus, stemSeparator:stemSeparator.stage, realityResolution:realityResolution.stage, voiceMaterial: voiceMaterial.stage, selfDap: selfDap.stage, widthMatrix: width.matrix, perspective: perspective.stage,
       dacMatrix: dacMatrix.stage, dapPre, dapLow, dapHigh, dapDirect, dapShaper, dapHarmGain, dapSum, dapCrossfeed: dapCross.matrix,
-      room: room.stage, integrity: integrity.stage, hrtf: hrtf.stage, headphoneCorrection: headphoneCorrection.stage, reflectionCharacter:reflectionCharacter.stage, compressor, compressorBypass, compressorProcessed, compressorSum, impactHighpass, impactLowpass, impactGain, edgeAccentBand, edgeAccentShaper, edgeAccentGain, output, transientValley, spatial3d:spatial3d.stage, sharedAnalyser, sparkMonitor: sparkMonitor.node, spatialMetrics:spatialMetrics.node, sceneSink, autoLevel, adaptiveTrim, virtualAmp:virtualAmp.stage, limiter, safetyMeter: safetyMeter.node, masterSafety, avSync:avSync.stage
+      room: room.stage, integrity: integrity.stage, hrtf: hrtf.stage, headphoneCorrection:headphoneCorrection.stage, reflectionCharacter:reflectionCharacter.stage, compressor, compressorBypass, compressorProcessed, compressorSum, impactHighpass, impactLowpass, impactGain, edgeAccentBand, edgeAccentShaper, edgeAccentGain, output, transientValley, spatial3d:spatial3d.stage, concertHall:concertHall.stage, densityStereoRecovery:densityStereoRecovery.matrix, sharedAnalyser, sparkMonitor: sparkMonitor.node, spatialMetrics:spatialMetrics.node, sceneSink, autoLevel, adaptiveTrim, preAmpFiniteGuard:preAmpFiniteGuard.stage, virtualAmp:virtualAmp.stage, limiter, safetyMeter: safetyMeter.node, safetyIoMeters, masterSafety, safetyBypass, finalSafetySum, outputGuard:outputGuard.stage, bootstrapGain, startupGain, avSync:avSync.stage
     };
     state.noiseWorkletAvailable = noise.available;
     state.safetyMeterAvailable = safetyMeter.available;
+    state.qualityMeterAvailable=qualityMeter.available;state.qualityMeterControl=qualityMeter.control;state.qualityMeterState=qualityMeter.available?"idle":"unavailable";state.qualityMeterError=qualityMeter.error||null;
+    state.orQualityMeterAvailable=orQualityMeter.available;state.orQualityMeterControl=orQualityMeter.control;state.orQualityMeterState=orQualityMeter.available?"idle":"unavailable";state.orQualityMeterError=orQualityMeter.error||null;
+    state.stageMeterAvailable=stageMeter.available; state.stageMeterControl=stageMeter.control; state.stageMeterActive=false; state.deepStageMeterAvailable=deepStageMeter.available; state.deepStageMeterControl=deepStageMeter.control; state.deepStageMeterActive=false;
+    if(state.nodes.integrity) state.nodes.integrity.onContainedFault=message=>{
+      if(state.context!==ctx)return;const count=Number(message.count)||0;
+      state.containedFaults+=count;state.lastContainedFault={atMs:Date.now(),stage:"Integrity DC worklet",reason:"non-finite input/state contained",nonFiniteCount:count,stateResets:Number(message.stateResets)||0};
+      recordStageFault({stage:"Integrity DC worklet",stageOrder:1,reason:"non-finite recursive state contained",nonFiniteCount:Math.max(1,count),kind:"contained-fault",observation:"resettable worklet prevented recursive NaN persistence"});
+    };
+    attachSafetyInputObservers(ctx);
     state.sparkWorkletAvailable = sparkMonitor.available;
     state.spatialMetricsAvailable = spatialMetrics.available;
     state.inputChannels = channelCount;
-    state.startedAt = Date.now(); state.error = null;
+    state.startedAt = Date.now(); state.onsetGraceUntilMs = state.startedAt + 180; state.error = null;
     installSpatialDeviceMonitoring(ctx);
     applySettings(state.settings, { initial: true, revision: state.lastSettingsRevision, replace: true });
     void handleSpatialDeviceChange("start");
     startSafetyMonitor();
     startOrbitKeeperMonitor();
-    startAutoLevelMonitor();
+    // FIX68: AUTO LEVEL monitor intentionally not started.
     startSceneMonitor();
-    smooth(masterSafety.gain, 1, ctx.currentTime, 0.050);
+    beginStartupHandoff(ctx,source,bootstrapGain,startupGain,inputMode);
 
     if (audioTrack) audioTrack.addEventListener("ended", () => {
       if (inputMode === "dj") {
@@ -1643,34 +2859,51 @@ async function start({ tabId, streamId, settings, revision = 0, deck = "A", medi
       }
     }, { once: true });
 
+    if (!mediaStream) state.captureDiagnostics={...(state.captureDiagnostics||{}),stage:"active",lastSuccessAtMs:Date.now(),lastError:null,lastErrorName:null};
     return status();
   } catch (error) {
     const message = error?.message || String(error);
-    await stop();
+    // A failed ID consume has not replaced the old graph. Preserve other live
+    // sessions instead of stopping them while retrying this new input.
+    if(ownsState)await stop();
     if (acquiredContext && acquiredContext.state !== "closed") { try { await acquiredContext.close(); } catch {} }
     if (acquiredStream) for (const track of acquiredStream.getTracks?.() || []) { try { track.stop(); } catch {} }
     state.error = message;
-    return { ok: false, error: message || "audio start failed" };
+    if (!mediaStream) state.captureDiagnostics={...(captureDiag||state.captureDiagnostics||{}),stage:captureDiag?.stage==="build-dsp"?"build-dsp-failed":"consume-failed",lastError:message,lastErrorName:error?.name||null,
+      streamAgeMs:Number(streamIssuedAtMs)>0?Math.max(0,Date.now()-Number(streamIssuedAtMs)):(captureDiag?.streamAgeMs??state.captureDiagnostics?.streamAgeMs)};
+    return { ok: false, error: message || "audio start failed", errorName:error?.name||null, captureDiagnostics:{...(state.captureDiagnostics||{})} };
   }
 }
 
-async function addSession({tabId,streamId,settings,revision=0}){
+async function addSession({tabId,streamId,settings,revision=0,streamIssuedAtMs=0,captureAttempt=1}){
   if(!Number.isInteger(tabId)||tabId<0||typeof streamId!=="string"||!streamId)return{ok:false,error:"invalid session request"};
   const key=String(tabId);if(state.tabSessions?.[key])return status();
   const maxSessions=Math.max(1,Number(state.cpuProfile?.maxSessions)||1);if(Object.keys(state.tabSessions||{}).length>=maxSessions)return{ok:false,error:`CPU tier ${state.cpuProfile?.name||"?"}: concurrent session limit ${maxSessions}`};
-  if(!state.context||state.context.state==="closed"||!state.nodes?.inputBus)return start({tabId,streamId,settings,revision,inputMode:"tab"});
+  if(!state.context||state.context.state==="closed"||!state.nodes?.inputBus)return start({tabId,streamId,settings,revision,inputMode:"tab",streamIssuedAtMs,captureAttempt});
   let stream=null,source=null,branch=null;
   try{
+    state.captureDiagnostics={stage:"consume-stream-id",attempt:Number(captureAttempt)||1,streamIssuedAtMs:Number(streamIssuedAtMs)||0,
+      streamAgeMs:Number(streamIssuedAtMs)>0?Math.max(0,Date.now()-Number(streamIssuedAtMs)):null,lastError:null,lastErrorName:null,lastSuccessAtMs:0};
     stream=await navigator.mediaDevices.getUserMedia({audio:{mandatory:{chromeMediaSource:"tab",chromeMediaSourceId:streamId}},video:false});
-    source=state.context.createMediaStreamSource(stream);branch=AudioModules.createSessionBranch(state.context,source,state.nodes.inputBus);state.tabSessions[key]={tabId,stream,source,branch};state.stream=state.stream||stream;state.inputMode="multitab";
-    const rev=Number(revision)||0;if(rev>state.lastSettingsRevision)state.lastSettingsRevision=rev;const tr=stream.getAudioTracks()[0];const ch=Number(tr?.getSettings?.().channelCount)||2;state.inputChannels=Math.max(Number(state.inputChannels)||1,ch);
-    if(tr)tr.addEventListener("ended",()=>{if(state.tabSessions?.[key]?.stream===stream)void stopSession(tabId);},{once:true});return status();
-  }catch(error){if(stream)for(const t of stream.getTracks?.()||[]){try{t.stop();}catch{}}if(branch)for(const n of [branch.source,branch.gate]){try{n.disconnect();}catch{}}return{ok:false,error:error?.message||String(error)};}
+    state.captureDiagnostics={...state.captureDiagnostics,stage:"stream-consumed",streamAgeMs:Number(streamIssuedAtMs)>0?Math.max(0,Date.now()-Number(streamIssuedAtMs)):null,lastSuccessAtMs:Date.now()};
+    source=state.context.createMediaStreamSource(stream);branch=AudioModules.createSessionBranch(state.context,source,state.nodes.inputBus);
+    if(settings)applySettings(settings,{revision,replace:true});
+    state.tabSessions[key]={tabId,stream,source,branch};state.stream=state.stream||stream;state.inputMode="multitab";
+    const tr=stream.getAudioTracks()[0];const ch=Number(tr?.getSettings?.().channelCount)||2;state.inputChannels=Math.max(Number(state.inputChannels)||1,ch);
+    if(tr)tr.addEventListener("ended",()=>{if(state.tabSessions?.[key]?.stream===stream)void stopSession(tabId).then(notifyIfEnded);},{once:true});return status();
+  }catch(error){if(stream)for(const t of stream.getTracks?.()||[]){try{t.stop();}catch{}}if(branch)for(const n of [branch.source,branch.gate]){try{n.disconnect();}catch{}}
+    state.captureDiagnostics={...(state.captureDiagnostics||{}),stage:"failed",lastError:error?.message||String(error),lastErrorName:error?.name||null,
+      streamAgeMs:Number(streamIssuedAtMs)>0?Math.max(0,Date.now()-Number(streamIssuedAtMs)):state.captureDiagnostics?.streamAgeMs};
+    return{ok:false,error:error?.message||String(error),errorName:error?.name||null,captureDiagnostics:{...(state.captureDiagnostics||{})}};}
 }
 async function stopSession(tabId){
   const key=String(tabId),entry=state.tabSessions?.[key];if(!entry)return status();delete state.tabSessions[key];if(entry.stream)for(const t of entry.stream.getTracks()){try{t.stop();}catch{}}if(entry.branch)for(const n of [entry.branch.source,entry.branch.gate]){try{n.disconnect();}catch{}}
   if(state.stream===entry.stream){const next=Object.values(state.tabSessions||{})[0];state.stream=next?.stream||state.streams.A||state.streams.B||state.streams.external||null;}
   if(!Object.keys(state.tabSessions||{}).length&&!state.streams.A&&!state.streams.B&&!state.streams.external)return stop();return status();
+}
+
+function notifyIfEnded(result) {
+  if(result?.active===false)chrome.runtime.sendMessage({target:"service-worker",type:"OFFSCREEN_ENDED"}).catch(()=>{});
 }
 
 async function promoteSessionToDeck({ deck="A", tabId, settings, revision=0 }) {
@@ -1717,7 +2950,7 @@ async function promoteSessionToDeck({ deck="A", tabId, settings, revision=0 }) {
 
     const track = entry.stream.getAudioTracks()[0];
     if (track) track.addEventListener("ended", () => {
-      if (!state.replacingDecks?.[safeDeck] && state.streams?.[safeDeck] === entry.stream) void stopDeck(safeDeck);
+      if (!state.replacingDecks?.[safeDeck] && state.streams?.[safeDeck] === entry.stream) void stopDeck(safeDeck).then(notifyIfEnded);
     }, { once:true });
     return { ...status(), promotedSession:true };
   } catch (error) {
@@ -1732,16 +2965,20 @@ async function promoteSessionToDeck({ deck="A", tabId, settings, revision=0 }) {
   }
 }
 
-async function addDeck({ deck = "A", tabId, streamId, settings, revision = 0 }) {
+async function addDeck({ deck = "A", tabId, streamId, settings, revision = 0, streamIssuedAtMs = 0, captureAttempt = 1 }) {
   const safeDeck = deck === "B" ? "B" : "A";
   if (!Number.isInteger(tabId) || tabId < 0 || typeof streamId !== "string" || !streamId) return { ok:false, error:"invalid deck request" };
   if (!state.context || state.context.state === "closed" || !state.nodes?.inputBus) {
-    return start({ tabId, streamId, settings, revision, deck:safeDeck, inputMode:"dj" });
+    return start({ tabId, streamId, settings, revision, deck:safeDeck, inputMode:"dj", streamIssuedAtMs, captureAttempt });
   }
   let stream = null, source = null, branch = null;
   try {
-    // Build the replacement completely before touching the live deck. If construction fails, the old deck keeps playing.
+    state.captureDiagnostics={stage:"deck-consume-stream-id",attempt:Number(captureAttempt)||1,streamIssuedAtMs:Number(streamIssuedAtMs)||0,
+      streamAgeMs:Number(streamIssuedAtMs)>0?Math.max(0,Date.now()-Number(streamIssuedAtMs)):null,lastError:null,lastErrorName:null,lastSuccessAtMs:0};
+    // Build the replacement completely before touching the live deck. Consume the one-shot
+    // tabCapture ID first so a busy live DSP graph cannot age it out before getUserMedia().
     stream = await navigator.mediaDevices.getUserMedia({ audio:{ mandatory:{ chromeMediaSource:"tab", chromeMediaSourceId:streamId } }, video:false });
+    state.captureDiagnostics={...state.captureDiagnostics,stage:"deck-stream-consumed",streamAgeMs:Number(streamIssuedAtMs)>0?Math.max(0,Date.now()-Number(streamIssuedAtMs)):null,lastSuccessAtMs:Date.now()};
     source = state.context.createMediaStreamSource(stream);
     branch = AudioModules.createDeckBranch(state.context, source, state.nodes.inputBus);
     const nextSettings = settings ? sanitizeSettings({ ...state.settings, ...settings, enabled:true, djEnabled:true }) : state.settings;
@@ -1761,9 +2998,11 @@ async function addDeck({ deck = "A", tabId, streamId, settings, revision = 0 }) 
     if (old && old !== branch) for (const n of [old.source,old.low,old.mid,old.high,old.trim,old.xfade]) { try { n.disconnect(); } catch {} }
     state.replacingDecks[safeDeck] = false;
     const track = stream.getAudioTracks()[0];
-    if (track) track.addEventListener("ended", () => { if (!state.replacingDecks?.[safeDeck] && state.streams?.[safeDeck] === stream) void stopDeck(safeDeck); }, { once:true });
+    if (track) track.addEventListener("ended", () => { if (!state.replacingDecks?.[safeDeck] && state.streams?.[safeDeck] === stream) void stopDeck(safeDeck).then(notifyIfEnded); }, { once:true });
     return status();
   } catch (error) {
+    state.captureDiagnostics={...(state.captureDiagnostics||{}),stage:"deck-failed",lastError:error?.message||String(error),lastErrorName:error?.name||null,
+      streamAgeMs:Number(streamIssuedAtMs)>0?Math.max(0,Date.now()-Number(streamIssuedAtMs)):state.captureDiagnostics?.streamAgeMs};
     if (state.replacingDecks) state.replacingDecks[safeDeck] = false;
     if (stream && state.streams?.[safeDeck] !== stream) for (const track of stream.getTracks?.() || []) { try { track.stop(); } catch {} }
     if (branch && state.deckNodes?.[safeDeck] !== branch) for (const n of [branch.source,branch.low,branch.mid,branch.high,branch.trim,branch.xfade]) { try { n.disconnect(); } catch {} }
@@ -1796,16 +3035,25 @@ function status() {
   const limiterReduction = state.nodes?.limiter?.reduction;
   const sampleRate = state.context?.sampleRate || null;
   return {
+    runtimeBuild:"3.8.4-FIX79",
+    crossOriginIsolated: globalThis.crossOriginIsolated === true,
+    sharedArrayBufferAvailable: typeof SharedArrayBuffer !== "undefined",
     ok: true,
     active: Boolean((Object.keys(state.tabSessions||{}).length || state.stream || state.streams?.A || state.streams?.B || state.streams?.external) && state.context && state.context.state !== "closed"),
     tabId: state.tabId,
     audioContextState: state.context?.state || "not-created",
     sampleRate,
     contextLatencyPolicy: state.contextLatencyPolicy,
+    contextRestartRequired:state.contextRestartRequired,startupHandoff:state.startupHandoff?{...state.startupHandoff}:null,
+    noiseProcessor:state.nodes?.noiseStage?{available:state.nodes.noiseStage.available,failed:state.nodes.noiseStage.failed,error:state.nodes.noiseStage.error,stateResets:state.nodes.noiseStage.stateResets}:null,
+    captureDiagnostics:{...(state.captureDiagnostics||{})},
     audioContextBaseLatencyMs: Number.isFinite(Number(state.context?.baseLatency)) ? Number(state.context.baseLatency)*1000 : null,
     audioContextOutputLatencyMs: Number.isFinite(Number(state.context?.outputLatency)) ? Number(state.context.outputLatency)*1000 : null,
     requestedHiRes: state.requestedHiRes,
-    hiResActive: Boolean(state.requestedHiRes && sampleRate && sampleRate >= 88200),
+    hiResActive: Boolean(state.requestedHiRes && sampleRate && sampleRate >= 44100),
+    hostRatePolicy: "48k-native-output",
+    internalOversampling: state.requestedHiRes ? "2x/4x stage-local" : "normal",
+    ultrasonicBweOutput: Boolean(state.requestedHiRes && sampleRate && sampleRate >= 88200),
     noiseWorkletAvailable: state.noiseWorkletAvailable,
     inputChannels: state.inputChannels,
     preset: state.settings.preset,
@@ -1833,7 +3081,44 @@ function status() {
     sparkWorkletAvailable: state.sparkWorkletAvailable,
     spatialMetricsAvailable:state.spatialMetricsAvailable, spatialMetrics:state.spatialMetrics, spatialLastReportAtMs:state.spatialLastReportAtMs,
     spatial3d: SpatialDiagnostics?.snapshot ? SpatialDiagnostics.snapshot({settings:state.settings,resolved:state.spatialResolved,params:state.spatialParams,runtime:{fallbackStatus:state.spatialFallbackStatus,wetConnected:state.nodes?.spatial3d?.wetConnected,sinkApplied:state.spatialSinkApplied,sinkError:state.spatialSinkError,outputLabel:state.spatialRuntimeOutputLabel},context:state.context,inputChannels:state.inputChannels}) : null,
+
+    audioContextTiming:{
+      baseLatencyMs:Number.isFinite(Number(state.context?.baseLatency))?Number(state.context.baseLatency)*1000:null,
+      outputLatencyMs:Number.isFinite(Number(state.context?.outputLatency))?Number(state.context.outputLatency)*1000:null,
+      policy:state.contextLatencyPolicy||null,
+      sampleRate:state.context?.sampleRate||null
+    },
+    spatialRouting:{
+      requested3d:Boolean(state.settings.spatialEnabled),
+      atomicRequested:Boolean(state.settings.atomicEnabled),
+      atomicAvailable:Boolean(state.nodes?.atomicSphere?.available),
+      atomicEnabled:Boolean(state.nodes?.atomicSphere?.enabled),
+      atomicOwnsSpatial:Boolean(state.settings.atomicEnabled&&state.nodes?.atomicSphere?.available&&!state.safetyFaultLatched),
+      standardSpatialEffective:Boolean(state.settings.spatialEnabled&&!(state.settings.atomicEnabled&&state.nodes?.atomicSphere?.available&&!state.safetyFaultLatched)),
+      atomicInputConnected:Boolean(state.nodes?.masterSafety&&state.nodes?.atomicSphere?.node),
+      atomicOutputConnected:Boolean(state.nodes?.atomicSphere?.node&&state.nodes?.finalSafetySum),
+      finalOutputConnected:Boolean(state.nodes?.outputGuard&&state.nodes?.avSync?.sum&&state.context?.destination),
+      owner:(state.settings.atomicEnabled&&state.nodes?.atomicSphere?.available&&!state.safetyFaultLatched)?"atomic-sphere":(state.settings.spatialEnabled?"standard-spatial":"none"),
+      standardSpatialBypassParamSkips:Number(state.nodes?.spatial3d?.bypassParamSkips)||0,
+      standardSpatialLastParamCommitAtMs:Number(state.nodes?.spatial3d?.lastParamCommitAtMs)||0
+    },    concertHall: ConcertHall?.snapshot ? ConcertHall.snapshot(state.nodes?.concertHall) : null,
+    realityResolution: RealityResolution?.snapshot ? RealityResolution.snapshot(state.nodes?.realityResolution) : null,
+    aiHiRes: AiHiRes?.snapshot ? AiHiRes.snapshot(state.nodes?.aiHiRes) : null,
+    analogCut: YurikaAnalogCut.snapshot(state.nodes?.analogCut),
+    orReality: OrReality?.snapshot ? OrReality.snapshot(state.nodes?.orReality) : null,
+    stemSeparation: StemSeparator?.snapshot ? StemSeparator.snapshot(state.nodes?.stemSeparator) : null,
     virtualAmp: VirtualAmp?.snapshot ? VirtualAmp.snapshot(state.nodes?.virtualAmp) : null,
+    integrityRuntime: state.nodes?.integrity ? {available:Boolean(state.nodes.integrity.available),error:state.nodes.integrity.error||null,profile:state.nodes.integrity._profile||null,nonFiniteInputs:Number(state.nodes.integrity.nonFiniteInputs)||0,nonFiniteStateResets:Number(state.nodes.integrity.nonFiniteStateResets)||0,lastContainedFault:state.nodes.integrity.lastContainedFault||null} : null,
+    finiteContainment: state.nodes?.preAmpFiniteGuard ? {available:Boolean(state.nodes.preAmpFiniteGuard.available),error:state.nodes.preAmpFiniteGuard.error||null,faultActive:Boolean(state.nodes.preAmpFiniteGuard.faultActive),replacements:Number(state.nodes.preAmpFiniteGuard.replacements)||0,fallbackNonFinite:Number(state.nodes.preAmpFiniteGuard.fallbackNonFinite)||0,lastFault:state.nodes.preAmpFiniteGuard.lastFault||null,lastRecoveredAtMs:Number(state.nodes.preAmpFiniteGuard.lastRecoveredAtMs)||0,totalContainedFaults:state.containedFaults,lastContainedFault:state.lastContainedFault} : null,
+    outputGuard: OutputGuard?.snapshot ? OutputGuard.snapshot(state.nodes?.outputGuard,sampleRate||48000) : null,
+    atomicSphere:atomicDiagnosticsSnapshot(),
+    filterSafety: state.context&&FilterSafety?.snapshot ? FilterSafety.snapshot(state.context) : null,
+    presetDiagnostics:{...(state.presetDiagnostics||{}),sceneBiquadApplies:Number(state.sceneBiquadApplies)||0,sceneBiquadSkipped:Number(state.sceneBiquadSkipped)||0,sceneBiquadCadenceMs:500},
+    settingsTransition:{active:Date.now()<Number(state.settingsTransitionUntilMs||0),remainingMs:Math.max(0,Number(state.settingsTransitionUntilMs||0)-Date.now()),lastChangeAgeMs:state.settingsLastChangeAtMs?Math.max(0,Date.now()-state.settingsLastChangeAtMs):null,count:Number(state.settingsTransitionCount)||0,dynamicGuardSkips:Number(state.dynamicGuardSkips)||0,changedKeys:Array.isArray(state.settingsLastChangedKeys)?state.settingsLastChangedKeys.slice():[]},
+    crossDspArbiter:{active:crossDspAtomicBusy(),atomicGuardRemainingMs:crossDspAtomicRemainingMs(),atomicGuardEvents:Number(state.crossDspAtomicGuardEvents)||0,hostDefers:Number(state.crossDspHostDefers)||0,lastDeferredType:state.crossDspLastDeferredType||"none",lastHostGuardType:state.crossDspLastHostGuardType||"none",lastHostGuardSources:[...(state.crossDspLastHostGuardSources||[])],atomicDefers:Number(state.nodes?.atomicSphere?.runtime?.crossDspArbiter?.hostWaitHops)||0,hostHoldHops:Number(state.nodes?.atomicSphere?.runtime?.crossDspArbiter?.hostHoldHops)||0,hostStructuralRemainingMs:hostStructuralRemainingMs(),hostStructuralOwner:state.hostStructuralOwner||"none",hostStructuralCommits:Number(state.hostStructuralCommits)||0,hostStructuralDefers:Number(state.hostStructuralDefers)||0,hostStructuralLastDeferredType:state.hostStructuralLastDeferredType||"none",hostStructuralLastDurationMs:Number(state.hostStructuralLastDurationMs)||0,transientGuardRemainingMs:crossDspTransientRemainingMs(),transientDefers:Number(state.crossDspTransientDefers)||0,transientReleases:Number(state.crossDspTransientReleases)||0,transientStaleDrops:Number(state.crossDspTransientStaleDrops)||0,lastTransientAction:state.crossDspLastTransientAction||"none",transientReverseGuardMs:CROSS_DSP_TRANSIENT_TO_ATOMIC_MS,transientReverseGuards:Number(state.crossDspTransientReverseGuards)||0,lastTransientReverseGuardType:state.crossDspLastTransientReverseGuardType||"none"},
+    recentDspTransitions:(state.dspTransitionEvents||[]).slice(-24).map(e=>({...e,ageMs:Math.max(0,Date.now()-Number(e.atMs||Date.now()))})),
+    staticIncident:state.staticIncident?incidentPlainClone(state.staticIncident):null,
+    dynamicEqStability:{held:Date.now()<Number(state.dynamicEqHoldUntilMs||0),holdRemainingMs:Math.max(0,Number(state.dynamicEqHoldUntilMs||0)-Date.now()),holdEvents:Number(state.dynamicEqHoldEvents)||0,lastHoldReason:state.dynamicEqLastHoldReason||"none",voiceCommitMs:VOICE_EQ_COMMIT_MS,seamCommitMs:SEAM_EQ_COMMIT_MS,voiceEqCommits:Number(state.voiceEqCommits)||0,voiceEqSkipped:Number(state.voiceEqSkipped)||0,seamEqCommits:Number(state.seamEqCommits)||0,seamEqSkipped:Number(state.seamEqSkipped)||0,voiceEqAppliedDb:{...(state.voiceEqAppliedDb||{})},voiceEqDesiredDb:{...(state.voiceEqDesiredDb||{})},voiceEqBankSwitches:Number(state.voiceEqBankSwitches)||0,voiceEqBrightHolds:Number(state.voiceEqBrightHolds)||0,seamEqAppliedDb:Number.isFinite(Number(state.seamEqAppliedDb))?Number(state.seamEqAppliedDb):null,clarityShadow:state.nodes?.clarityShadow?{activeBank:state.nodes.clarityShadow.activeBank,transitioning:Date.now()<Number(state.nodes.clarityShadow.transitionUntilMs||0),settleMs:CLARITY_BANK_SETTLE_MS,xfadeMs:CLARITY_BANK_XFADE_MS,commits:Number(state.nodes.clarityShadow.commits)||0,deferred:Number(state.nodes.clarityShadow.deferred)||0}:null},
     sparkPulse: Number(state.sparkPulse.toFixed(3)),
     sparkReports: state.sparkReports,
     sparkFallbackActive: Boolean(state.sparkFallbackActive),
@@ -1842,6 +3127,10 @@ function status() {
     safetyClipCount: state.safetyStats?.clipCount ?? 0,
     safetyFaults: state.safetyFaults,
     safetyFaultLatched: state.safetyFaultLatched,
+    safetySupervisor:{latched:state.safetyFaultLatched,lastFault:state.safetyLastFault,history:state.safetyHistory.slice(),recoveryReason:state.safetyRecoveryReason,stableReports:state.safetyStableReports,stableFrames:state.safetyStableFrames,io:state.safetyIo,meterAvailable:state.safetyMeterAvailable,nativeFilterResets:state.safetyFilterResets,lastNativeFilterReset:state.safetyLastFilterReset,stage:"pre-atomic-dsp"},
+    orQuality:{available:state.orQualityMeterAvailable,state:state.orQualityMeterState,startedAtMs:state.orQualityMeterStartedAtMs,error:state.orQualityMeterError,report:state.orQualityMeterLastResult,scope:"FIX77: OR input/output, two full-rate taps, 3s opt-in; synchronized residual, not a subjective quality score"},
+    finalQuality:{available:state.qualityMeterAvailable,state:state.qualityMeterState,startedAtMs:state.qualityMeterStartedAtMs,error:state.qualityMeterError,report:state.qualityMeterLastResult,scope:"FIX77: read-only 6s opt-in, complete 2ch playback feed at AudioContext.destination; all stage taps are sparse-sampled"},
+    dspStages:{available:state.stageMeterAvailable,active:state.stageMeterActive,lastReason:state.stageMeterLastReason,lastActivatedAtMs:state.stageMeterLastActivatedAtMs,deepAvailable:state.deepStageMeterAvailable,deepActive:state.deepStageMeterActive,deepLastReason:state.deepStageMeterLastReason,deepLastActivatedAtMs:state.deepStageMeterLastActivatedAtMs,measuredAtMs:state.stageTelemetryAtMs,stages:state.stageTelemetry,firstFault:state.firstStageFault,history:state.stageFaultHistory.slice(),deepHistory:state.deepStageFaultHistory.slice(),scope:"FIX44: 48 kHz host; critical/deep stage observers are disconnected during healthy playback and armed only by confirmed safety/render anomalies."},
     adaptiveSafetyEnabled: state.settings.adaptiveSafetyEnabled !== false,
     adaptiveTrimDb: Number(state.adaptiveTrimDb.toFixed(2)),
     adaptiveTrimHoldReason: state.adaptiveTrimHoldReason,
@@ -1854,11 +3143,11 @@ function status() {
     runtimeWatchdogMisses: state.runtimeWatchdogMisses,
     compressorReductionDb: Number.isFinite(reduction) ? Number(reduction.toFixed(2)) : null,
     limiterReductionDb: Number.isFinite(limiterReduction) ? Number(limiterReduction.toFixed(2)) : null,
-    autoLevelEnabled: Boolean(state.settings.autoLevelEnabled),
-    autoLevelProfile: state.settings.autoLevelProfile,
-    autoLevelMeasuredDbfs: state.autoLevelMeasuredDbfs === null ? null : Number(state.autoLevelMeasuredDbfs.toFixed(2)),
-    autoLevelDb: Number(state.autoLevelDb.toFixed(2)),
-    sparkMakeupDb: Number(state.sparkMakeupDb.toFixed(3)),
+    autoLevelEnabled: false, autoLevelRemoved:true,
+    autoLevelProfile: "removed",
+    autoLevelMeasuredDbfs: null,
+    autoLevelDb: 0,
+    sparkMakeupDb: 0, sparkFeatureRemoved:true,
     impactEnabled: state.settings.impactEnabled !== false,
     impactAmount: state.settings.impactAmount,
     impactGain: Number(state.impactGain.toFixed(4)),
@@ -1874,19 +3163,28 @@ function status() {
     transientValleyAmount: state.settings.transientValleyAmount,
     transientValleyDepthDb: Date.now() - state.transientValleyLastTriggerAtMs < 150 ? Number(state.transientValleyDepthDb.toFixed(3)) : 0,
     transientValleyTriggers: state.transientValleyTriggers,
+    transientValleyRejects: state.transientValleyRejects,
+    transientContinuityProtects: state.transientContinuityProtects,
+    transientContinuityLastReason: state.transientContinuityLastReason,
+    concertAiUpdates: state.concertAiUpdates,
+    concertAiLastApplyAtMs: state.concertAiLastApplyAtMs,
     transientEdgeEnabled: Boolean(state.settings.transientEdgeEnabled),
     transientEdgeAmount: state.settings.transientEdgeAmount,
     transientEdgeWet: Date.now()-state.transientEdgeLastTriggerAtMs<120 ? Number(state.transientEdgeWet.toFixed(4)) : 0,
     transientEdgeTriggers: state.transientEdgeTriggers,
+    transientEdgeRejects: state.transientEdgeRejects,
+    transientDriveGate: Number(state.transientDriveGate.toFixed(3)),
+    transientDriveScore: Number(state.transientDriveScore.toFixed(3)),
+    transientDriveReason: state.transientDriveReason,
     voiceMaterialEnabled: Boolean(state.settings.voiceMaterialEnabled), voiceDepthMode: state.settings.voiceDepthMode,
     voiceConfidence: Number(state.voiceConfidence.toFixed(3)), voiceConfidenceRaw:Number(state.voiceConfidenceRaw.toFixed(3)), voiceSyntheticTendency: Number(state.voiceSyntheticTendency.toFixed(3)), voiceSyntheticTendencyRaw:Number(state.voiceSyntheticTendencyRaw.toFixed(3)), voiceEvents: state.voiceEvents,
     headphoneCorrectionEnabled: Boolean(state.settings.headphoneCorrectionEnabled), headphoneModel: state.settings.headphoneModel, headphoneCorrectionStrength: state.settings.headphoneCorrectionStrength,
     headphoneCalibrationEnabled:Boolean(state.settings.headphoneCalibrationEnabled), headphoneCalibrationStrength:state.settings.headphoneCalibrationStrength, headphoneCalibrationGainsDb:[...(state.settings.headphoneCalibrationGainsDb||[])], headphoneCalibrationMode:state.settings.headphoneCalibrationMode,
-    headphoneOutputLabel:state.settings.headphoneOutputLabel||"", headphoneOutputDeviceSelected:Boolean(state.settings.headphoneOutputDeviceId), headphoneOutputSinkApplied:Boolean(state.headphoneOutputSinkApplied), headphoneOutputSinkError:state.headphoneOutputSinkError,
-    headphoneEffectiveMode:isLocalHeadphoneIntent(state.settings),
+    headphoneOutputLabel:state.spatialRuntimeOutputLabel||state.settings.spatialOutputLabel||state.settings.headphoneOutputLabel||"", headphoneOutputDeviceSelected:Boolean(state.settings.headphoneOutputDeviceId||state.settings.spatialOutputDeviceId), headphoneOutputSinkApplied:Boolean(state.headphoneOutputSinkApplied), headphoneOutputSinkError:state.headphoneOutputSinkError,
+    headphoneEffectiveMode:Boolean(state.headphoneEffectiveMode),
     hrtfEnabled: Boolean(state.settings.hrtfEnabled), hrtfProfile: state.settings.hrtfProfile, hrtfAmount: state.settings.hrtfAmount,
-    hrtfEffectiveEnabled:Boolean((state.settings.hrtfEnabled && isLocalHeadphoneIntent(state.settings)) || (state.settings.spatialEnabled && state.settings.spatialOutputTarget==="sonobus-mobile-headphones")),
-    hrtfEffectiveProfile:(state.settings.spatialEnabled && state.settings.spatialOutputTarget==="sonobus-mobile-headphones" && !state.settings.hrtfEnabled)?"natural":state.settings.hrtfProfile,
+    hrtfEffectiveEnabled:Boolean(state.hrtfEffectiveActive),
+    hrtfEffectiveProfile:state.hrtfEffectiveProfile||state.settings.hrtfProfile,
     hrtfDatasetFreeParametric:Boolean(state.settings.spatialEnabled && state.settings.spatialOutputTarget==="sonobus-mobile-headphones"),
     orbitKeeperEnabled: state.settings.orbitKeeperEnabled !== false,
     orbitHealthScore: Number(state.orbitHealthScore.toFixed(1)),
@@ -1899,6 +3197,17 @@ function status() {
     effectiveLevelWrites: state.effectiveLevelWrites,
     dacMatrixMode: state.settings.dacMatrixMode,
     dacMatrixStrength: state.settings.dacMatrixStrength,
+    aiHiResDensityProfile: "HIGH",
+    aiHiResStereoPreserve: state.settings.aiHiResStereoPreserve !== false,
+    aiHiResStereoRecoveryDb: Number(state.settings.aiHiResStereoRecoveryDb||0),
+    aiHiResStereoSideGain: Number(state.nodes?.densityStereoRecovery?._sideGain||1),
+    dacMatrixBwePassThrough: Boolean(state.nodes?.dacMatrix?._bwePassThrough),
+    dacMatrixBwePassEligible: Boolean(state.nodes?.dacMatrix?._bwePassEligible),
+    dacMatrixBwePassMode: state.nodes?.dacMatrix?._bwePassMode || "unknown",
+    dacMatrixEnabled: Boolean(state.nodes?.dacMatrix?._dacEnabled),
+    dacMatrixProfileCutoffHz: Number(state.nodes?.dacMatrix?._profileCutoffHz||0),
+    dacMatrixTargetCutoffHz: Number(state.nodes?.dacMatrix?._targetCutoffHz||0),
+    dacMatrixEffectiveCutoffHz: Number(state.nodes?.dacMatrix?._effectiveCutoffHz||0),
     roomEnabled: Boolean(state.settings.roomEnabled), roomMode: state.settings.roomMode, roomAmount: state.settings.roomAmount,
     integrityEnabled: Boolean(state.settings.integrityEnabled), integrityMode: state.settings.integrityMode,
     cartridgeEnabled: Boolean(state.settings.cartridgeEnabled), cartridgeMode: state.settings.cartridgeMode,
@@ -1911,7 +3220,7 @@ function status() {
     deckAActive: Boolean(state.streams?.A), deckBActive: Boolean(state.streams?.B),
     deckATabId: state.deckTabIds?.A ?? null, deckBTabId: state.deckTabIds?.B ?? null,
     sceneEnabled: Boolean(state.settings.sceneEnabled), sceneStrength: state.settings.sceneStrength, sceneExponent: state.settings.sceneExponent,
-    sparkEnabled: Boolean(state.settings.sparkEnabled), sparkAmount: state.settings.sparkAmount, deviceProfile: state.settings.deviceProfile,
+    sparkEnabled: false, sparkAmount: 0, deviceProfile: state.settings.deviceProfile,
     multiSpeakerEnabled: Boolean(state.settings.multiSpeakerEnabled), multiSpeakerAmount: state.settings.multiSpeakerAmount,
     scenePatternId: state.sceneRuntime?.patternId ?? null, sceneAccent: state.sceneRuntime?.accent ?? null, sceneDna: state.sceneRuntime?.dna ?? null,
     sceneWeight: state.sceneRuntime?.controls ? Number(state.sceneRuntime.controls.sceneWeight.toFixed(3)) : 0,
@@ -1926,11 +3235,15 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (!message || message.target !== "offscreen") return false;
   (async () => {
     switch (message.type) {
+      case "PING": sendResponse({ok:true,ready:true,runtimeBuild:"3.8.4-FIX79"});break;
       case "START": sendResponse(await start(message)); break;
       case "ADD_SESSION": sendResponse(await addSession(message)); break;
       case "STOP_SESSION": sendResponse(await stopSession(message.tabId)); break;
       case "PROMOTE_SESSION_TO_DECK": sendResponse(await promoteSessionToDeck(message)); break;
-      case "VIDEO_TELEMETRY": { state.videoTelemetry[String(message.tabId ?? message.payload?.tabId ?? state.tabId ?? "active")]=message.payload||{}; sendResponse({ok:true}); break; }
+      case "VIDEO_TELEMETRY": {
+        const key=String(message.tabId ?? message.payload?.tabId ?? state.tabId ?? "active"),p=message.payload||{},previous=state.videoTelemetry[key];
+        if(state.settings.atomicNgEnabled&&previous&&Number.isFinite(p.mediaTime)&&Number.isFinite(previous.mediaTime)){const dt=(Number(p.wallTimeMs)-Number(previous.wallTimeMs))/1000,expected=previous.mediaTime+(previous.paused?0:dt*(Number(previous.playbackRate)||1));if(dt>0&&dt<2.5&&Math.abs(p.mediaTime-expected)>1.2)AtomicSphere?.resetNextgen?.(state.nodes?.atomicSphere,"video-seek");}
+        state.videoTelemetry[key]=p;sendResponse({ok:true});break; }
       case "ADD_DECK": sendResponse(await addDeck(message)); break;
       case "STOP_DECK": sendResponse(await stopDeck(message.deck)); break;
       case "START_EXTERNAL": sendResponse(await startExternal(message)); break;
@@ -1942,6 +3255,13 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         break;
       }
       case "STATUS": sendResponse(status()); break;
+      case "RUN_OR_QUALITY": {const r=state.orQualityMeterControl?.start?.(message.durationMs||3000)||{ok:false,error:"OR専用メーター未起動"};sendResponse({...r,orQuality:status().orQuality});break;}
+      case "CANCEL_OR_QUALITY": {state.orQualityMeterControl?.disable?.();state.orQualityMeterState="cancelled";sendResponse({ok:true,orQuality:status().orQuality});break;}
+      case "RUN_FINAL_QUALITY": {const r=state.qualityMeterControl?.start?.(message.durationMs)||{ok:false,error:"最終音質メーターを初期化できませんでした"};sendResponse({...r,finalQuality:status().finalQuality});break;}
+      case "CANCEL_FINAL_QUALITY": {state.qualityMeterControl?.disable?.();state.qualityMeterState="cancelled";sendResponse({ok:true,finalQuality:status().finalQuality});break;}
+      case "CAPTURE_STATIC_INCIDENT": { const r=captureStaticIncident("manual-user-report",{source:"manual"}); sendResponse({...r,...status()}); break; }
+      case "CLEAR_STATIC_INCIDENT": { const r=clearStaticIncident(); sendResponse({...r,...status()}); break; }
+      case "RETEST_ATOMIC_GPU": sendResponse({accepted:Boolean(AtomicSphere?.retryGPU?.(state.nodes?.atomicSphere)),...status()}); break;
       default: sendResponse({ ok: false, error: "unknown offscreen message" });
     }
   })().catch((error) => sendResponse({ ok: false, error: error?.message || String(error) }));

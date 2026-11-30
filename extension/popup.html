@@ -16,6 +16,138 @@
     <section class="status" id="status">状態確認中…</section>
 
 
+
+    <details open class="spatial-panel atomic-panel">
+      <summary>ATOMIC SPHERE +79e / 球状空間音響</summary>
+      <section class="row">
+        <label class="check spatial-master"><input id="atomicEnabled" type="checkbox"> ATOMIC SPHERE</label>
+        <span class="safety-hint">HRTF / スピーカーCTC / 非AI</span>
+      </section>
+      <canvas id="atomicSphereView" width="460" height="180" aria-label="原子核と79個の仮想音源の空間配置"></canvas>
+      <section class="row">
+        <label>処理<select id="atomicBackend"><option value="auto">Auto GPU / CPU</option><option value="gpu">GPU優先</option><option value="cpu">CPU</option></select></label>
+        <label>GPU希望<select id="atomicGpuPreference"><option value="low-power">内蔵・省電力</option><option value="high-performance">高性能GPU</option></select></label>
+        <label>HRTF<select id="atomicHrtfSource"><option value="auto">ブラウザー内蔵 / 自動</option><option value="parametric">既存近似を流用</option></select></label>
+      </section>
+      <section class="sliders compact">
+        <label>空間の量 <output id="atomicAmountOut">35.0</output><input id="atomicAmount" type="range" min="0" max="100" step="1"></label>
+        <label>公転 / 分 <output id="atomicSpeedOut">1.0</output><input id="atomicSpeed" type="range" min="0" max="6" step="0.1"></label>
+        <label>距離の広がり <output id="atomicRadiusOut">50.0</output><input id="atomicRadius" type="range" min="0" max="100" step="1"></label>
+        <label>上下の広がり <output id="atomicElevationOut">65.0</output><input id="atomicElevation" type="range" min="0" max="100" step="1"></label>
+      </section>
+      <section class="sliders compact">
+        <label>前後の広がり <output id="atomicDepthOut">85.0</output><input id="atomicDepth" type="range" min="0" max="100" step="1"></label>
+        <label>ステレオ音場 <output id="atomicStereoWidthOut">70.0</output><input id="atomicStereoWidth" type="range" min="0" max="100" step="1"></label>
+        <label>反射音の強さ <output id="atomicWetBoostDbOut">+4.0 dB</output><input id="atomicWetBoostDb" type="range" min="0" max="6" step="0.1"></label>
+        <label><input id="atomicWetBalanceEnabled" type="checkbox"> FIX75 自動反射バランス（原音に対する反射音量を制御）</label>
+        <label>反射目標 Wet/Dry <output id="atomicWetTargetDbOut">−40.0 dB</output><input id="atomicWetTargetDb" type="range" min="-48" max="-32" step="1"></label>
+        <p class="muted">実測比を目標へ緩やかに近づけます。補正は最大+18 dBで、反射の増幅は音質改善の保証ではありません。</p>
+        <label>直音ブースト（上限 +2 dB） <output id="atomicDirectBoostDbOut">+1.0 dB</output><input id="atomicDirectBoostDb" type="range" min="0" max="2" step="0.1"></label>
+      </section>
+      <label class="check"><input id="atomicStereoEnabled" type="checkbox" checked> ステレオ音場 FIR（GPU / CPU 共通）</label>
+      <details><summary>スピーカー CTC / モデル設定</summary>
+        <label class="check"><input id="atomicCtcEnabled" type="checkbox" checked> Crosstalk Cancellation（スピーカー出力時）</label>
+        <section class="sliders compact">
+          <label>CTC量 <output id="atomicCtcAmountOut">60.0</output><input id="atomicCtcAmount" type="range" min="0" max="70" step="1"></label>
+          <label>片側スピーカー角度 ° <output id="atomicSpeakerAngleOut">30.0</output><input id="atomicSpeakerAngle" type="range" min="15" max="60" step="1"></label>
+          <label>スピーカーまでの距離 m <output id="atomicSpeakerDistanceOut">1.2</output><input id="atomicSpeakerDistance" type="range" min="0.4" max="4" step="0.1"></label>
+        </section>
+        <p class="note">出力機器は下の3D Spatialの設定を共有します。機器が不明・ヘッドホンの場合はCTCを使いません。左右対称配置の部分キャンセルモデルで、部屋や耳の実測補正ではありません。</p>
+      </details>
+
+      <details class="spatial-panel">
+        <summary>Au-79 次世代空間 / FAST + HQ / FIX70</summary>
+        <label class="check"><input id="atomicNgEnabled" type="checkbox"> 次世代空間を有効にする</label>
+        <label class="check"><input id="atomicNgClarityEnabled" type="checkbox" checked> Clarity HQ：中央・低域・アタックの反射音を抑える</label>
+        <label>明瞭さ保護 <output id="atomicNgClarityOut">75</output><input id="atomicNgClarity" type="range" min="0" max="100" step="1"></label>
+        <button id="atomicClarityPreset" type="button" class="secondary">明瞭さ優先プリセットを適用</button>
+        <p class="hint">直接音を保ち、反射音への保護量を調整します。強くすると包囲感も控えめになります。プリセットは低域coherence 25%、空間motion 0.65、EQ Flatに変更します。</p>
+        <p class="hint">Atomic Sphereと併用。距離・遮蔽は設定値による近似です。初期状態はOFF。各機能を切り替えて比較できます。</p>
+        <label>品質<select id="atomicNgTier"><option value="auto">自動（48k: Tier2 / 96・192k: Tier1）</option><option value="0">Tier0: 既存Au-79</option><option value="1">Tier1: 基本伝播 / Rings / Anchor</option><option value="2">Tier2: Zones / Halo / VRM / Bass</option><option value="3">Tier3: 近似反射 / 回折 / Room / Portal</option></select></label>
+        <label class="check"><input id="atomicNgPhysicalEnabled" type="checkbox" checked> Physical Propagation</label>
+        <div class="range-grid">
+<label>仮想距離倍率 <output id="atomicNgDistanceOut">1</output><input id="atomicNgDistance" type="range" min="0.5" max="4" step="0.1"></label>
+<label>空気吸収 <output id="atomicNgAirOut">55</output><input id="atomicNgAir" type="range" min="0" max="100" step="1"></label>
+<label>遮蔽 <output id="atomicNgOcclusionOut">0</output><input id="atomicNgOcclusion" type="range" min="0" max="100" step="1"></label>
+<label>遮蔽時の透過 <output id="atomicNgTransmissionOut">35</output><input id="atomicNgTransmission" type="range" min="0" max="100" step="1"></label>
+<label>回折近似（Tier3） <output id="atomicNgDiffractionOut">25</output><input id="atomicNgDiffraction" type="range" min="0" max="100" step="1"></label>
+<label>初期反射（Tier3） <output id="atomicNgReflectionOut">30</output><input id="atomicNgReflection" type="range" min="0" max="100" step="1"></label>
+<label>仮想Room（Tier3） <output id="atomicNgRoomOut">50</output><input id="atomicNgRoom" type="range" min="0" max="100" step="1"></label>
+<label>Portal開口（Tier3） <output id="atomicNgPortalOut">100</output><input id="atomicNgPortal" type="range" min="0" max="100" step="1"></label>
+</div><label class="check"><input id="atomicNgMacroEnabled" type="checkbox" checked> Macro Field（3 Rings / 6 Zones / Halo）</label><div class="range-grid">
+<label>Depth Rings <output id="atomicNgDepthOut">55</output><input id="atomicNgDepth" type="range" min="0" max="100" step="1"></label>
+<label>Direction Zones <output id="atomicNgZonesOut">45</output><input id="atomicNgZones" type="range" min="0" max="100" step="1"></label>
+<label>Diffuse Halo <output id="atomicNgHaloOut">35</output><input id="atomicNgHalo" type="range" min="0" max="100" step="1"></label>
+</div><label class="check"><input id="atomicNgMonitorEnabled" type="checkbox" checked> Neutral 7.1.4 Reference Monitor</label><div class="range-grid">
+<label>VRMアンカー補正 <output id="atomicNgAlignmentOut">50</output><input id="atomicNgAlignment" type="range" min="0" max="100" step="1"></label>
+<label>低域coherence（0〜70%） <output id="atomicNgBassOut">0</output><input id="atomicNgBass" type="range" min="0" max="70" step="1"></label>
+<label>低域境界 Hz <output id="atomicNgCrossoverOut">80</output><input id="atomicNgCrossover" type="range" min="70" max="100" step="1"></label>
+<label>基準EQ 低域 dB <output id="atomicNgLowDbOut">0</output><input id="atomicNgLowDb" type="range" min="-3" max="3" step="0.1"></label>
+<label>基準EQ 中域 dB <output id="atomicNgMidDbOut">0</output><input id="atomicNgMidDb" type="range" min="-3" max="3" step="0.1"></label>
+<label>基準EQ 高域 dB <output id="atomicNgHighDbOut">0</output><input id="atomicNgHighDb" type="range" min="-3" max="3" step="0.1"></label>
+</div><section class="status" id="atomicNgState">次世代空間: OFF</section>
+        <p class="hint">48kHz AutoはTier3、96kHzはTier2、192kHzはTier1。負荷時は自動縮退。Monitor EQはFlat、低域coherenceは0が初期値です。</p>
+        <button id="atomicNgBenchmark" type="button" class="secondary">このChromeで次世代空間を比較計測</button>
+      </details>
+      <details class="spatial-panel" open>
+        <summary>音質評価 / 実測・比較試聴（設定欄ではありません）</summary>
+        <section class="status" id="audioQualityState" role="status">再生中のAtomic音声を待っています</section>
+        <dl class="audio-quality-grid">
+          <dt>入力 → 出力 RMS</dt><dd id="audioQualityLevel">--</dd>
+          <dt>Sample Peak / Crest</dt><dd id="audioQualityPeak">--</dd>
+          <dt>左右相関 / Side・Mid比</dt><dd id="audioQualityStereo">--</dd>
+          <dt>中央入力のSide漏れ</dt><dd id="audioQualityCenter">--</dd>
+          <dt>低域・高域の変化</dt><dd id="audioQualityBands">--</dd>
+          <dt>音量を合わせた音声差分</dt><dd id="audioQualityDifference">--</dd>
+          <dt>Clarity HQ 実動作</dt><dd id="audioQualityClarity">--</dd>
+          <dt>最近の同じ音源での比較</dt><dd id="audioQualityLastAB">未実施</dd>
+        </dl>
+        <details class="spatial-panel">
+          <summary>FIX73 全処理段＋最終出力 実測（6秒間・手動）</summary>
+          <p class="hint">測定中だけ34〜35点の音声信号を観測します。音声にフィルターを挿入しません。最終出力はAV同期と起動ゲートの後、ブラウザーの AudioContext.destination に入る直前です。</p>
+          <section class="status" id="finalQualityState">未測定</section>
+          <section class="button-grid">
+            <button id="finalQualityRun" type="button" class="secondary">6秒間、全段を測定</button>
+            <button id="finalQualityCancel" type="button" class="secondary">測定中止</button>
+            <button id="finalQualityExport" type="button" class="secondary">結果をJSON保存</button>
+          </section>
+          <dl class="audio-quality-grid">
+            <dt>入力（RMS / Peak）</dt><dd id="finalQualityInput">--</dd>
+            <dt>最終再生信号（RMS / Peak）</dt><dd id="finalQualityOutput">--</dd>
+            <dt>左右相関（入力 → 最終）</dt><dd id="finalQualityCorrelation">--</dd>
+            <dt>低域 / 高域（入力比）</dt><dd id="finalQualityBands">--</dd>
+            <dt>True Peak 4x推定（入力 → 最終）</dt><dd id="finalQualityTruePeak">--</dd>
+            <dt>音量合わせ（最終に必要なゲイン）</dt><dd id="finalQualityLevelMatch">--</dd>
+            <dt>Atomic Dry / Wet・Wet比率</dt><dd id="finalQualityDryWet">--</dd>
+            <dt>帯域バランス変化（RMS一致後）</dt><dd id="finalQualitySpectrum">--</dd>
+            <dt>観測されたClip / 非有限値（最終）</dt><dd id="finalQualityFaults">--</dd>
+            <dt>計測時間 / サンプルレート</dt><dd id="finalQualityDuration">--</dd>
+          </dl>
+          <details>
+            <summary>各DSP段の測定値一覧</summary>
+            <div id="finalQualityStages" style="overflow-x:auto">測定後に表示します。</div>
+          </details>
+          <p class="hint">Peakはsample peak、True Peakは4倍補間による推定値（認証メーターではありません）。途中段は1/16間引き観測なので瞬間クリップを見逃す場合があります。帯域値は入力と最終出力のプログラム帯域差（レベル補正）であり真の伝達関数ではありません。正確な周波数応答には校正済み試験信号が必要です。各段の信号は累積された処理結果です。THD・SNR・定位精度・主観的音質は音楽再生だけでは判定できません。</p>
+        </details>
+        <button id="audioQualityOpen" type="button" class="secondary">同じ音源でOFF／ONを比較する</button>
+        <p class="hint">実測はAtomicの遅延を合わせた直接入力とAtomic出力の比較です。最終FIR・出力ガード・再生機器は範囲外。相関・Crest・差分・帯域値は音の特徴で、良し悪しの点数ではありません。低域／高域は簡易フィルターによる指標です。</p>
+      </details>
+      <section class="status" id="atomicState">Atomic Sphere: OFF</section>
+      <section class="button-grid"><button id="atomicSelfTest" type="button" class="secondary">このPCで動作確認</button><button id="atomicShowDiagnostics" type="button" class="secondary">詳細診断を開く</button></section>
+      <button id="atomicRetryGpu" type="button" class="secondary">GPU音声を再試験 / GPU故障時は再初期化</button>
+      <details>
+        <summary>最終段 FIR / IIR 補正</summary>
+        <label class="check"><input id="atomicFirEnabled" type="checkbox" checked> FIR補正</label>
+        <section class="sliders compact">
+          <label>FIR低域 <output id="atomicFirBassDbOut">0.0 dB</output><input id="atomicFirBassDb" type="range" min="-3" max="3" step="0.1"></label>
+          <label>FIR中域 <output id="atomicFirMidDbOut">0.0 dB</output><input id="atomicFirMidDb" type="range" min="-3" max="3" step="0.1"></label>
+          <label>FIR高域 <output id="atomicFirAirDbOut">0.0 dB</output><input id="atomicFirAirDb" type="range" min="-3" max="3" step="0.1"></label>
+        </section>
+        <p class="note">FIRは左右共通の位相を保った補正です。IIRには「AI・音質」タブのHeadphone Model CorrectionとMeasurement Calibrationの設定を流用し、この空間処理の後に1回だけ適用します。未測定の機器を自動で最適化する機能ではありません。</p>
+      </details>
+      <p class="note">直達音を核に残し、K/L/M/N/O/P殻の2/8/18/32/18/1個の仮想音源が周囲を動きます。ON時は旧HRTFと3D Spatialの重複を避けます。GPUが応答期限に間に合わない音声はCPUで補います。GPUの選択はブラウザーへの希望指定です。</p>
+    </details>
+
     <details open class="spatial-panel">
       <summary>3D Spatial Ecosystem</summary>
       <section class="row">
@@ -35,21 +167,129 @@
       <p class="note">既存DSPの後段・Safety/Limiterの前に独立追加します。OFF時は旧DSPをDry経路で通し、ON/OFFは短いequal-power遷移。SonoBus → Smartphone Headphones/IEMでは外部HRTFデータ不要の軽量パラメトリックHRTFを自動適用します。ブラウザーからSonoBusの遠隔端末そのものは検出できないため、PC側の出力先（例: 仮想オーディオ経路）は「出力デバイス選択」で指定します。</p>
     </details>
 
+    <details open class="spatial-panel concert-hall-panel">
+      <summary>CONCERT HALL / Digital Acoustic Venue</summary>
+      <section class="row"><label class="check spatial-master"><input id="concertHallEnabled" type="checkbox"> CONCERT HALL</label>
+        <label>Hall<select id="concertHallMode"><option value="reference-shoebox">Reference Shoebox</option><option value="vineyard">Vineyard</option><option value="chamber">Chamber</option><option value="opera">Opera</option></select></label>
+        <label>Seat<select id="concertHallSeat"><option value="front">Front</option><option value="center">Center</option><option value="rear">Rear</option><option value="balcony">Balcony</option></select></label></section>
+      <section class="sliders compact"><label>Hall Amount <output id="concertHallAmountOut">55.0</output><input id="concertHallAmount" type="range" min="0" max="100" step="0.1"></label><label>Audience / Absorption <output id="concertHallOccupancyOut">70.0</output><input id="concertHallOccupancy" type="range" min="0" max="100" step="1"></label></section>
+      <p class="note">Reference Shoeboxは約2.05 sのRT60目標、側方初期反射、拡散した後期残響を合成します。出力先がHeadphone/IEM/Speaker等かでWet量と高域減衰を自動調整します。Dry直達音には固定遅延を入れません。</p>
+    </details>
+
+        <details open class="ai-hires-panel">
+      <summary>AI Hi-Res: MATLAB Numeric + C++ Wasm + Dart Index</summary>
+      <section class="row">
+        <label class="check"><input id="aiHiResEnabled" type="checkbox"> Embedded AI Bandwidth Extension</label>
+        <span class="safety-hint">48 kHz host / stage-local 2x・4x oversampling / C++ Wasm 697-param AI / Dart 1→2→3</span>
+      </section>
+      <section class="sliders compact"><label>AI Amount <output id="aiHiResAmountOut">40.0</output><input id="aiHiResAmount" type="range" min="0" max="100" step="0.1"></label></section>
+      <details class="spatial-panel"><summary>OR Reality｜質感・生声・楽器</summary>
+        <p class="hint">従来のORは曲全体の質感を調整します。再合成を選ぶと、追跡できた母音や撥弦音に発音モデルの響きを重ねます。</p>
+        <label class="check"><input id="orRealityEnabled" type="checkbox">汎用OR Reality ON</label>
+        <section class="sliders compact"><label>OR Amount <output id="orRealityAmountOut">40.0</output><input id="orRealityAmount" type="range" min="0" max="100" step="1"></label></section>
+        <label>再合成<select id="orSourceMode"><option value="off">従来のORのみ</option><option value="voice">歌声・母音</option><option value="pluck">楽器・撥弦</option><option value="auto">自動選択（実験）</option></select></label>
+        <label>対象音の明るさ<select id="orSourceTone"><option value="neutral">元の明るさを基準にする</option><option value="clear">こもりを補う</option><option value="soft">明るさを抑える</option></select></label>
+        <section class="sliders compact"><label>再合成の強さ <output id="orSourceStrengthOut">65</output><input id="orSourceStrength" type="range" min="0" max="100" step="1"></label>
+        <label>口元の湿り（歌声） <output id="orMouthFilmOut">0</output><input id="orMouthFilm" type="range" min="0" max="100" step="1"></label></section>
+        <section class="status" id="orSourceState">再生待機中</section>
+        <button id="orPhraseOpen" type="button" class="secondary">直近10秒のフレーズ比較・WAV保存</button>
+        <details class="spatial-panel">
+          <summary>FIX74 OR Reality 専用・処理前後の実測</summary>
+          <p class="hint">AI Hi-Resの出力とOR Realityの直後を同時に3秒測定。2点のみ全サンプル観測、音量補正後の差分・8帯域・左右相関・Peakを表示します。高級機材の再現度や聴感上の良さを認定する指標ではありません。</p>
+          <section class="status" id="orQualityState">未測定</section>
+          <section class="button-grid">
+            <button id="orQualityRun" type="button" class="secondary">ORを3秒間実測</button>
+            <button id="orQualityCancel" type="button" class="secondary">中止</button>
+            <button id="orQualityExport" type="button" class="secondary">OR測定JSON</button>
+          </section>
+          <dl class="audio-quality-grid">
+            <dt>ORの設定 / 実行状態</dt><dd id="orQualityEnabled">--</dd>
+            <dt>FIX76 選択強度・高域保護（直近診断）</dt><dd id="orQualityOptimizer">--</dd>
+            <dt>入力 → OR出力 RMS</dt><dd id="orQualityRms">--</dd>
+            <dt>サンプルPeak / Crest</dt><dd id="orQualityPeak">--</dd>
+            <dt>音量一致後・同期差分RMS</dt><dd id="orQualityResidual">--</dd>
+            <dt>処理前後の波形相関</dt><dd id="orQualityWaveCorr">--</dd>
+            <dt>左右相関 / Side-Midの変化</dt><dd id="orQualityStereo">--</dd>
+            <dt>帯域差（RMS一致後）</dt><dd id="orQualitySpectrum">--</dd>
+            <dt>異常入力・クリップ</dt><dd id="orQualityFaults">--</dd>
+          </dl>
+          <p class="hint">処理前後が同一時刻に揃っている前提の差分です。OR ON/OFF試聴と異なり、ライブ音声の同時監視です。信号なし、OR設定変更、他の全段測定との同時実行は無効です。計測中の負荷増加に注意してください。</p>
+        </details>
+      </details>
+      <section class="status" id="aiHiResState">AI Hi-Res: status pending</section>
+      <details class="ai-runtime-diagnostics">
+        <summary>AI Hi-Res Diagnostics / Density Control</summary>
+        <section class="diagnostics" id="aiHiResDiagnostics">
+          <div><span>Context Sample Rate</span><output id="diagAiContextRate">--</output></div>
+          <div><span>SR Gate / BWE Gate</span><output id="diagAiRateGate">--</output></div>
+          <div><span>WASM / Model</span><output id="diagAiWasm">--</output></div>
+          <div><span>SR / BWE Drive</span><output id="diagAiDrives">--</output></div>
+          <div><span>Macro Sound Density</span><output id="diagAiMacroDensity">--</output></div>
+          <div><span>Resolution Density</span><output id="diagAiResolutionDensity">--</output></div>
+          <div><span>Resolution Deficit / Boost</span><output id="diagAiResolutionControl">--</output></div>
+          <div><span>Bandwidth Source Density</span><output id="diagAiBandwidthSource">--</output></div>
+          <div><span>Bandwidth Target / Generated</span><output id="diagAiBandwidthDensity">--</output></div>
+          <div><span>Bandwidth Deficit / Boost</span><output id="diagAiBandwidthControl">--</output></div>
+          <div><span>Native HF / Protect</span><output id="diagAiNativeProtect">--</output></div>
+          <div><span>Branch Mask</span><output id="diagAiBranchMask">--</output></div>
+          <div><span>Branch RMS L/SR/BWE</span><output id="diagAiBranchRms">--</output></div>
+          <div><span>Total AI Injection RMS</span><output id="diagAiInjectionRms">--</output></div>
+          <div><span>Strategy H/T/X/A</span><output id="diagAiStrategy">--</output></div>
+          <div><span>Hierarchy L1/L2/L3</span><output id="diagAiHierarchy">--</output></div>
+          <div><span>Soft Objects</span><output id="diagAiObjects">--</output></div>
+          <div><span>Detector / Age</span><output id="diagAiDetector">--</output></div>
+          <div><span>Host Liveness</span><output id="diagAiLiveness">--</output></div>
+          <div><span>CPU Last / EMA / Max</span><output id="diagAiCpu">--</output></div>
+          <div><span>CPU Budget / Guard</span><output id="diagAiBudget">--</output></div>
+          <div><span>Runtime Bypass</span><output id="diagAiBypass">--</output></div>
+          <div><span>Algorithmic Latency</span><output id="diagAiLatency">--</output></div>
+          <div><span>Bandwidth Claim</span><output id="diagAiGuarantee">--</output></div>
+          <div><span>Density Profile / Stereo Preserve</span><output id="diagAiDensityProfile">--</output></div>
+          <div><span>DAC BWE Pass</span><output id="diagAiDacBwePass">--</output></div>
+        </section>
+        <p class="note">FIX42ではChrome/Windows境界を48 kHzに固定します。AI Resolutionと密度解析は帯域内で継続し、非線形段は必要に応じ2x/4x内部oversamplingを維持します。48 kHz出力では24 kHz超BWEはNyquist上出力できないため安全に停止します。Context Sample Rateはブラウザ内部値です。</p>
+      </details>
+      <p class="note">FIX42では有効時もAudioContextは48 kHzを維持します。帯域内SRと密度解析を継続し、>24 kHz BWEだけを安全に停止します。数値的な周波数・解像度生成則はMATLAB係数と密度制御で定義し、実行時はC++/WebAssemblyコアがニューラル推論と音声演算を担当します。Dartの非AI検出器は index 1=微細、2=局所、3=文脈 の各連続scoreを非同期に返します。AIはDart応答を待ちません。追加lookaheadは0 sample。失われた原情報の完全復元ではなく、帯域内の知覚的SRと上側帯域の推定合成です。</p>
+    </details>
+
+<details open class="r5-reality-panel">
+      <summary>R5 Reality Resolution / (v+w+x+y+z)^5</summary>
+      <section class="row">
+        <label class="check"><input id="r5RealityEnabled" type="checkbox"> R5 Microstructure Reconstruction</label>
+        <label>Mode<select id="r5RealityMode"><option value="auto">Auto</option><option value="voice">Voice Focus</option><option value="full">Full Material</option></select></label>
+      </section>
+      <section class="sliders compact"><label>R5 Amount <output id="r5RealityAmountOut">35.0</output><input id="r5RealityAmount" type="range" min="0" max="100" step="0.1"></label></section>
+      <section class="status" id="r5RealityState">R5: status pending</section>
+      <p class="note">v=時間速度、w=波形曲率、x=短期予測残差、y=微小包絡差、z=左右micro-coherence。正規化した特徴の (v+w+x+y+z)^5 を直接音声へ掛けず、予測残差から作る微細成分のconfidence gateとして使います。0-lookahead。失われた録音情報の完全復元を保証するものではありません。</p>
+    </details>
+
     <details open class="virtual-amp-panel">
       <summary>Virtual Class-A Amplifier</summary>
       <section class="row">
         <label class="check"><input id="virtualAmpEnabled" type="checkbox"> Internal Class-A Amp / Auto Apply</label>
+        <label class="check"><input id="virtualAmpOpAmpEnabled" type="checkbox"> Linked Op-Amp Servo</label>
+      </section>
+      <section class="sliders compact">
+        <label>重厚感 <output id="virtualAmpBodyOut">55</output><input id="virtualAmpBody" type="range" min="0" max="100" step="1"></label>
+        <label>P1dB-equivalent Headroom <output id="virtualAmpHeadroomDbOut">12.0 dB</output><input id="virtualAmpHeadroomDb" type="range" min="0" max="18" step="0.5"></label>
       </section>
       <section class="status" id="virtualAmpState">Amp: status pending</section>
       <div class="amp-spec-grid">
         <span>Reference rated</span><strong>8 W/ch @ 6Ω</strong>
         <span>Practical max</span><strong>12 W/ch @ 6Ω</strong>
         <span>S/N</span><strong>122 dB(A)</strong>
-        <span>Amp THD+N add</span><strong>-100 dB nominal</strong>
+        <span>THD+N（重厚感0の基準）</span><strong>-100 dB nominal</strong>
         <span>Output Z / DF</span><strong>0.020Ω / 300</strong>
         <span>Latency</span><strong>0-frame algorithmic</strong>
       </div>
-      <p class="note">C++→WebAssemblyでAudioWorklet内に常駐するソフトウェア基準モデルです。物理的にPCが6Ωへ8W/12Wを出力する意味ではありません。周波数特性は既存YURIKA DSPを継承し、追加EQは行いません。WASM/Worklet失敗時は自動BYPASSして音を止めず、状態と理由をここに表示します。Neutral (Flat)では既存の透明性ゲートを守るため残留歪み/ノイズを自動BYPASSします。</p>
+      <p class="note">C++→WebAssembly Class-A基準モデルへ、AudioWorklet内の低遅延Op-Amp帰還/DCサーボを連携します。P1dB Headroomは内部ドライブを前段で下げ、後段で等倍復元して非線形の発生点を上へ移すソフトウェア等価値です。物理的にPCが6Ωへ8W/12Wを出力する意味ではありません。Neutral (Flat)では透明性保護のためAmpを自動BYPASSします。</p>
+    </details>
+
+    <details open class="stem-panel">
+      <summary>Low-Latency 5-Stem Separator</summary>
+      <section class="row"><label class="check"><input id="stemSeparationEnabled" type="checkbox"> Bass / Drums / Voice / Effects / Ambient analysis split (transparent reconstruction)</label></section>
+      <section class="status" id="stemState">Stems: status pending</section>
+      <p class="note">0-lookaheadの決定論的ソフト分離です。5バスの和が元信号へ戻るよう残差信号を配分し、追加の直列遅延を入れません。AIステムモデルのような意味論的な完全分離を保証する機構ではないため、診断には分離比と再構成誤差を表示します。</p>
     </details>
 
     <section>
@@ -144,7 +384,7 @@
     </section>
 
     <details open>
-      <summary>Scene Dynamics / Device & Spark</summary>
+      <summary>Scene Dynamics / Device</summary>
       <section class="row">
         <label class="check"><input id="sceneEnabled" type="checkbox"> Auto Scene</label>
         <label>Output<select id="deviceProfile"><option value="headphone">Headphone</option><option value="stereo">Stereo Speaker</option><option value="smartphone">Smartphone</option><option value="tv">TV</option><option value="portable">Portable Speaker</option><option value="multispeaker">Multi-Speaker</option></select></label>
@@ -153,10 +393,6 @@
         <label>Scene 強度 <output id="sceneStrengthOut">55.0</output><input id="sceneStrength" type="range" min="0" max="100" step="0.1"></label>
         <label>Dynamic Exponent <output id="sceneExponentOut">1.15</output><input id="sceneExponent" type="range" min="0.5" max="2.2" step="0.01"></label>
         <label>Scene Inertia <output id="sceneInertiaOut">65.0</output><input id="sceneInertia" type="range" min="0" max="100" step="0.1"></label>
-      </section>
-      <section class="row">
-        <label class="check"><input id="sparkEnabled" type="checkbox"> Spark / 弾け</label>
-        <label class="dap-strength">Amount <output id="sparkAmountOut">45.0</output><input id="sparkAmount" type="range" min="0" max="100" step="0.1"></label>
       </section>
       <section class="row">
         <label class="check"><input id="impactEnabled" type="checkbox"> Impact Liberation / 瞬発解放</label>
@@ -186,7 +422,7 @@
         <label class="check"><input id="multiSpeakerEnabled" type="checkbox"> Virtual Multi-Speaker</label>
         <label class="dap-strength">Spread <output id="multiSpeakerAmountOut">45.0</output><input id="multiSpeakerAmount" type="range" min="0" max="100" step="0.1"></label>
       </section>
-      <p class="note">7軸Scene DNAを連続推定し、5段階換算で78,125セル以上の演出状態を生成します。Impact LiberationはSpark検出時だけ1.4–9kHzの並列アタック経路を開きます。Seam Naturalizerは切り貼り・無理な発音加工の疑いが強い瞬間だけ中域の輪郭を小さく平滑化し、欠損音素は生成しません。Transient Valleyはピーク後に短い谷を作って相対アタックを強め、Edge Accentは元信号由来の帯域限定マイクロバーストで縁だけを補強します。Orbit Keeperは長期運転時の監視と段階復旧を行います。音声経路は組み替えず、既存Detail / Reality / Width / Perspective係数だけを制御します。Smartphoneは低域の無理な増幅を避け、70 Hz級の保護と中低域の知覚的な厚みを優先します。Virtual Multi-Speakerは2ch上の空間レンダリングで、実5.1出力を偽装しません。</p>
+      <p class="note">7軸Scene DNAを連続推定し、5段階換算で78,125セル以上の演出状態を生成します。FIX68ではSpark / 弾けの可聴補正とAUTO LEVELを廃止しています。Impact Liberationは独立したTransient検出時だけ1.4–9kHzの並列アタック経路を開きます。Seam Naturalizerは切り貼り・無理な発音加工の疑いが強い瞬間だけ中域の輪郭を小さく平滑化し、欠損音素は生成しません。Transient Valleyはピーク後に短い谷を作って相対アタックを強め、Edge Accentは元信号由来の帯域限定マイクロバーストで縁だけを補強します。Orbit Keeperは長期運転時の監視と段階復旧を行います。音声経路は組み替えず、既存Detail / Reality / Width / Perspective係数だけを制御します。Smartphoneは低域の無理な増幅を避け、70 Hz級の保護と中低域の知覚的な厚みを優先します。Virtual Multi-Speakerは2ch上の空間レンダリングで、実5.1出力を偽装しません。</p>
     </details>
 
     <details open>
@@ -264,16 +500,6 @@
       <p class="note">English Electric / SAEC / ロジウム電源 / Crystal Eop-G / Ortofon / PB-HR3000 / CS-3Kの物理効果を偽装せず、DC基準・パラメータ平滑化・watchdog・透明伝送というソフト側の対応可能部分へ変換します。</p>
     </details>
 
-    <details open>
-      <summary>Auto Level / ワンタッチ音圧</summary>
-      <section class="row">
-        <label class="check"><input id="autoLevelEnabled" type="checkbox"> AUTO LEVEL</label>
-        <label>Target<select id="autoLevelProfile"><option value="quiet">Quiet -24 dBFS RMS</option><option value="reference">Reference -20</option><option value="dj">DJ -16</option><option value="custom">Custom</option></select></label>
-      </section>
-      <section class="sliders compact"><label>Custom target <output id="autoLevelTargetDbfsOut">-20.0 dBFS</output><input id="autoLevelTargetDbfs" type="range" min="-30" max="-12" step="0.1"></label></section>
-      <section class="button-grid"><button id="autoQuiet">Quiet</button><button id="autoReference">Reference</button><button id="autoDj">DJ Level</button><button id="autoOff" class="secondary">Auto OFF</button></section>
-      <p class="note">物理dB SPLではなく、デジタルRMSを基準に最大+6 / -12 dBでゆっくり補正します。LimiterとAdaptive Safetyが後段で保護します。</p>
-    </details>
 
     <details open>
       <summary>Spatial Telemetry / Reflection / A-V / Multi-Tab</summary>
@@ -318,6 +544,8 @@
     <details>
       <summary>Virtual Cartridge Lab / AFE-10-inspired</summary>
       <section class="row"><label class="check"><input id="cartridgeEnabled" type="checkbox"> Cartridge Lab</label><label>Output<select id="cartridgeMode"><option value="a">A</option><option value="b">B</option><option value="c">C</option><option value="mix">A+B+C Mix</option><option value="ab-split">A→L / B→R</option><option value="off">Off</option></select></label></section>
+      <section class="sliders compact"><label>溝の刻み・針の追従 <output id="cartridgeGrooveOut">65</output><input id="cartridgeGroove" type="range" min="0" max="100" step="1"></label></section>
+      <section class="status" id="grooveState">溝の加工：再生待機中</section>
       <section class="cartridge-grid">
         <fieldset><legend>A</legend><label>R Ω<input id="cartridgeAResistance" type="number" min="900" max="100000" step="1"></label><label>C pF<input id="cartridgeACapacitance" type="number" min="0" max="1000" step="1"></label><label>Gain dB<input id="cartridgeAGainDb" type="number" min="-12" max="12" step="0.1"></label></fieldset>
         <fieldset><legend>B</legend><label>R Ω<input id="cartridgeBResistance" type="number" min="900" max="100000" step="1"></label><label>C pF<input id="cartridgeBCapacitance" type="number" min="0" max="1000" step="1"></label><label>Gain dB<input id="cartridgeBGainDb" type="number" min="-12" max="12" step="0.1"></label></fieldset>
@@ -329,10 +557,102 @@
     </details>
 
     <details>
+      <summary>温冷センサー / Analog Synth</summary>
+      <label class="check"><input id="thermalEnabled" type="checkbox"> 音源に合わせて温冷を変調</label>
+      <section class="sliders compact"><label>温冷の深さ <output id="thermalDepthOut">65</output><input id="thermalDepth" type="range" min="0" max="100" step="1"></label></section>
+      <section class="status" id="thermalState">再生待機中</section>
+      <p class="note">低域が豊かな音は暖かく、高域が目立つ音は冷たく変化します。深さ0で原音に戻ります。</p>
+    </details>
+
+    <details id="atomicDiagnostics" class="atomic-diagnostics-panel">
+      <summary>ATOMIC SPHERE / 詳細診断</summary>
+      <p id="atomicDiagnosticHealth" role="status" aria-live="polite" data-state="info">待機中</p>
+      <section class="atomic-diagnostics-grid" aria-label="Atomic Sphereの診断情報">
+        <div><span>要求・実動作</span><output id="diagAtomicState">--</output></div>
+        <div><span>音声に採用した処理</span><output id="diagAtomicBackend">--</output></div>
+        <div><span>GPU利用条件</span><output id="diagAtomicGpuCapability">--</output></div>
+        <div><span>GPU音声の採用・不採用理由</span><output id="diagAtomicGpuReason">--</output></div>
+        <div><span>GPU計算・読戻し / 期限</span><output id="diagAtomicGpuDeadline">--</output></div>
+        <div><span>WebGPU</span><output id="diagAtomicWebgpu">--</output></div>
+        <div><span>GPU device</span><output id="diagAtomicDevice">--</output></div>
+        <div><span>GPU audio</span><output id="diagAtomicGpuAudio">--</output></div>
+        <div><span>GPU compute</span><output id="diagAtomicCompute">--</output></div>
+        <div><span>GPU readback</span><output id="diagAtomicReadback">--</output></div>
+        <div><span>GPU total / budget</span><output id="diagAtomicTotal">--</output></div>
+        <div><span>Worker通信 / 音声側余裕</span><output id="diagAtomicTransport">--</output></div>
+        <div><span>GPU FDL / FFT / readback</span><output id="diagAtomicFdl">--</output></div>
+        <div><span>GPU deadline miss / 降格</span><output id="diagAtomicDeadlineWindow">--</output></div>
+        <div><span>GPU採用指数 / 並列モード</span><output id="diagAtomicAdoptionIndex">--</output></div>
+        <div><span>Safety state</span><output id="diagAtomicSafety">--</output></div>
+        <div><span>Virtual Amp入力（上流DSP）</span><output id="diagStageAmpInput">--</output></div>
+        <div><span>Virtual Amp出力</span><output id="diagStageAmp">--</output></div>
+        <div><span>Limiter出力</span><output id="diagStageLimiter">--</output></div>
+        <div><span>Stereo Recovery出力</span><output id="diagStageStereo">--</output></div>
+        <div><span>Atomic Sphere入力</span><output id="diagStageAtomicInput">--</output></div>
+        <div><span>Atomic CPU FIR出力</span><output id="diagStageAtomicCpu">--</output></div>
+        <div><span>Atomic GPU FIR出力（直近）</span><output id="diagStageAtomicGpu">--</output></div>
+        <div><span>最終FIR/IIR補正出力</span><output id="diagStageFinalCorrection">--</output></div>
+        <div><span>最終ガード入力</span><output id="diagStageFinalInput">--</output></div>
+        <div><span>最終出力</span><output id="diagStageFinal">--</output></div>
+        <div><span>ステレオ音場処理</span><output id="diagAtomicStereo">--</output></div>
+        <div><span>横の広がり（配置指標）</span><output id="diagAtomicHorizontal">--</output><meter id="diagAtomicHorizontalMeter" min="0" max="100" value="0" aria-label="横の広がり（配置指標）"></meter></div>
+        <div><span>前後の広がり（配置指標）</span><output id="diagAtomicFrontBack">--</output><meter id="diagAtomicFrontBackMeter" min="0" max="100" value="0" aria-label="前後の広がり（配置指標）"></meter></div>
+        <div><span>上下の広がり（配置指標）</span><output id="diagAtomicVertical">--</output><meter id="diagAtomicVerticalMeter" min="0" max="100" value="0" aria-label="上下の広がり（配置指標）"></meter></div>
+        <div><span>前後・上下の配置比率</span><output id="diagAtomicDirectionalBalance">--</output></div>
+        <div><span>反射音量・実測RMS</span><output id="diagAtomicWet">--</output></div>
+        <div><span>CTC / 出力機器</span><output id="diagAtomicCtc">--</output></div>
+        <div><span>CTCモデル / 実行段</span><output id="diagAtomicCtcModel">--</output></div>
+        <div><span>空間計算の状態</span><output id="diagAtomicWorker">--</output></div>
+        <div><span>空間配線・所有者</span><output id="diagSpatialRouting">--</output></div>
+        <div><span>音声ドロップアウト診断</span><output id="diagAudioDropout">--</output></div>
+        <div><span>静的インシデント記録（FIX68）</span><output id="diagStaticIncident">未固定</output></div>
+        <div><span>深部DSP境界診断（FIX68）</span><output id="diagDeepStageScan">--</output></div>
+        <div><span>Biquad原因候補</span><output id="diagBiquadCause">--</output></div>
+        <div><span>Biquad警告診断</span><output id="diagBiquadWarning">--</output></div>
+        <div><span>動的EQ安定化</span><output id="diagDynamicEqStability">--</output></div>
+        <div><span>プリセット / Biquad適用</span><output id="diagPresetBiquad">--</output></div>
+        <div><span>設定変更・動的安定化</span><output id="diagSettingsTransition">--</output></div>
+        <div><span>タブキャプチャ診断</span><output id="diagTabCapture">--</output></div>
+        <div><span>直近DSP遷移イベント（FIX68）</span><output id="diagDspTransitionEvents">--</output></div>
+        <div><span>Cross-DSP遷移調停（FIX68）</span><output id="diagCrossDspArbiter">--</output></div>
+        <div><span>Atomic FIR遷移方式</span><output id="diagAtomicMotion">--</output></div>
+        <div><span>使用アダプター</span><output id="diagAtomicAdapter">--</output></div>
+        <div><span>サンプルレート</span><output id="diagAtomicRate">--</output></div>
+        <div><span>診断通信</span><output id="diagAtomicRuntime">--</output></div>
+        <div><span>使用中のHRTF</span><output id="diagAtomicHrtf">--</output></div>
+        <div><span>HRTF経路・競合監査</span><output id="diagAtomicHrtfRouting">--</output></div>
+        <div><span>複合音の処理方式</span><output id="diagAtomicComposite">--</output></div>
+        <div><span>球体の構成</span><output id="diagAtomicShells">--</output></div>
+        <div><span>FIX77 79音源の反射時間</span><output id="diagAtomicFieldTime">--</output></div>
+        <div><span>FIX77 FIR左右独立性</span><output id="diagAtomicFieldStereo">--</output></div>
+        <div><span>空間FIR</span><output id="diagAtomicKernel">--</output></div>
+        <div><span>補正FIR・遅延</span><output id="diagAtomicFir">--</output></div>
+        <div><span>適用中のFIR値</span><output id="diagAtomicFirGains">--</output></div>
+        <div><span>最終段IIR補正</span><output id="diagAtomicIir">--</output></div>
+        <div><span>直接音・反射音の遅延</span><output id="diagAtomicLatency">--</output></div>
+        <div><span>GPU・CPU採用数</span><output id="diagAtomicCounts">--</output></div>
+        <div><span>GPU結果の棄却数</span><output id="diagAtomicRejects">--</output></div>
+        <div><span>待ち仕事</span><output id="diagAtomicQueue">--</output></div>
+        <div><span>空間段の音量</span><output id="diagAtomicLevels">--</output></div>
+        <div><span>空間音声段のCPU時間</span><output id="diagAtomicTiming">--</output></div>
+        <div><span>処理時間・異常入力</span><output id="diagAtomicBudget">--</output></div>
+        <div><span>音声異常・継続状態</span><output id="diagAtomicRecovery">--</output></div>
+        <div><span>AI利用</span><output id="diagAtomicAi">--</output></div>
+        <div><span>現在の異常・代替理由</span><output id="diagAtomicErrors">--</output></div>
+        <div><span>最近の異常履歴</span><output id="diagAtomicEvents">--</output></div>
+      </section>
+      <button id="atomicCaptureIncident" type="button" class="secondary">今のノイズ/音切れを固定</button>
+      <button id="atomicClearIncident" type="button" class="secondary" disabled>固定記録をクリア</button>
+      <button id="atomicExportDiagnostics" type="button" class="secondary">診断JSONを保存</button>
+      <p class="layer-note">横・前後・上下は79仮想音源の方向成分の加重RMS（0〜100）です。聴こえる距離・定位の実測ではありません。音量は空間処理段の前後、CPU時間はこの音声段だけの値です。GPU・CPU採用数はセッション累積、最新区間は約0.25秒です。未取得は「--」で表示します。</p>
+      <p class="layer-note">GPU computeはtimestamp-query対応時の実測です。readbackは合計からcomputeを引いた値で、queue・copy・map・JS処理を含みます。段診断は最初に異常を観測した境界を記録します。Atomic CPU/GPU出力は反射音の畳み込み結果です。Clipは絶対値0.9999以上、異常振幅は16超の診断数で、単独ではSafetyを発動しません。CTCはスピーカー用の配置モデルです。ヘッドホンではHRTFを使い、CTCの要求状態と非適用理由を表示します。</p>
+    </details>
+
+    <details>
       <summary>Audio Diagnostics</summary>
       <section class="diagnostics" id="diagnostics">
-        <div><span>Peak</span><output id="diagPeak">--</output></div>
-        <div><span>RMS</span><output id="diagRms">--</output></div>
+        <div><span>Peak（Atomic前のDSP）</span><output id="diagPeak">--</output></div>
+        <div><span>RMS（Atomic前のDSP）</span><output id="diagRms">--</output></div>
         <div><span>L/R Corr</span><output id="diagCorr">--</output></div>
         <div><span>Stereo</span><output id="diagStereo">--</output></div>
         <div><span>ITD</span><output id="diagItd">--</output></div>
@@ -342,8 +662,6 @@
         <div><span>HRTF cue</span><output id="diagHrtfCue">--</output></div>
         <div><span>A/V latency</span><output id="diagAvSync">--</output></div>
         <div><span>Sessions</span><output id="diagSessions">0</output></div>
-        <div><span>Auto Level</span><output id="diagAutoLevel">0.00 dB</output></div>
-        <div><span>Spark Gain</span><output id="diagSparkGain">+0.000 dB</output></div>
         <div><span>Impact Branch</span><output id="diagImpact">0.000</output></div>
         <div><span>Comp Escape</span><output id="diagCompEscape">0%</output></div>
         <div><span>Seam</span><output id="diagSeam">0.000</output></div>
@@ -355,7 +673,12 @@
         <div><span>Effective Gain</span><output id="diagEffectiveGain">0.000 dB</output></div>
         <div><span>Safety Trim</span><output id="diagTrim">0.00 dB</output></div>
         <div><span>Limiter GR</span><output id="diagLimiter">--</output></div>
+        <div><span>Output Protection</span><output id="diagOutputGuard">--</output></div>
         <div><span>Supervisor</span><output id="diagSupervisor">--</output></div>
+        <div><span>Safety fault source / reason（最後に記録した異常）</span><output id="diagSafetyReason">--</output></div>
+        <div><span>通常音声の入力 / 最終出力Peak</span><output id="diagSafetyIo">--</output></div>
+        <div><span>DSPの復帰条件</span><output id="diagSafetyRecovery">--</output></div>
+        <div><span>各音声段の異常・入力</span><output id="diagAudioStageFaults">--</output></div>
         <div><span>Scene</span><output id="diagScene">--</output></div>
         <div><span>Device</span><output id="diagDevice">--</output></div>
         <div><span>3D Spatial</span><output id="diagSpatialOn">OFF</output></div>
@@ -375,19 +698,48 @@
         <div><span>Spatial Gain Comp</span><output id="diagSpatialGain">--</output></div>
         <div><span>Spatial Headroom</span><output id="diagSpatialHeadroom">--</output></div>
         <div><span>Spatial Fallback</span><output id="diagSpatialFallback">--</output></div>
+        <div><span>Concert Hall</span><output id="diagHallState">OFF</output></div>
+        <div><span>Hall Mode</span><output id="diagHallMode">--</output></div>
+        <div><span>Hall Seat</span><output id="diagHallSeat">--</output></div>
+        <div><span>Hall RT60</span><output id="diagHallRt60">--</output></div>
+        <div><span>Hall Wet Pre-delay</span><output id="diagHallPredelay">--</output></div>
+        <div><span>Hall Early / Late</span><output id="diagHallBalance">--</output></div>
+        <div><span>Hall Diffusion</span><output id="diagHallDiffuse">--</output></div>
+        <div><span>Hall Audience / Absorption</span><output id="diagHallOccupancy">--</output></div>
+        <div><span>Hall Output Adapt</span><output id="diagHallOutput">--</output></div>
+        <div><span>Hall Direct / Wet</span><output id="diagHallWet">--</output></div>
+        <div><span>Hall Added Serial Latency</span><output id="diagHallLatency">--</output></div>
+        <div><span>Hall Backend</span><output id="diagHallBackend">--</output></div>
+        <div><span>R5 Reality</span><output id="diagR5State">OFF</output></div>
+        <div><span>R5 Feature RMS v/w/x/y/z</span><output id="diagR5Features">--</output></div>
+        <div><span>R5 5th Interaction</span><output id="diagR5Interaction">--</output></div>
+        <div><span>R5 Confidence</span><output id="diagR5Confidence">--</output></div>
+        <div><span>R5 Detail Injection</span><output id="diagR5Injection">--</output></div>
+        <div><span>R5 Added Latency</span><output id="diagR5Latency">--</output></div>
         <div><span>Virtual Amp</span><output id="diagAmpState">--</output></div>
         <div><span>Amp Backend</span><output id="diagAmpBackend">--</output></div>
-        <div><span>Amp Reference Power</span><output id="diagAmpPower">--</output></div>
-        <div><span>Amp THD+N Add</span><output id="diagAmpThdn">--</output></div>
-        <div><span>Amp S/N</span><output id="diagAmpSnr">--</output></div>
+        <div><span>Amp Dynamic Power</span><output id="diagAmpPower">--</output></div>
+        <div><span>Amp P1dB-equivalent</span><output id="diagAmpP1db">--</output></div>
+        <div><span>Amp Op-Amp</span><output id="diagAmpOpAmp">--</output></div>
+        <div><span>Amp THD+N model</span><output id="diagAmpThdn">--</output></div>
+        <div><span>Amp S/N model</span><output id="diagAmpSnr">--</output></div>
+        <div><span>Amp I/O Level</span><output id="diagAmpLevel">--</output></div>
         <div><span>Amp Added Latency</span><output id="diagAmpLatency">--</output></div>
         <div><span>Amp Fault</span><output id="diagAmpFault">none</output></div>
+        <div><span>5-Stem State</span><output id="diagStemState">--</output></div>
+        <div><span>Stem Bass</span><output id="diagStemBass">--</output></div>
+        <div><span>Stem Drums</span><output id="diagStemDrums">--</output></div>
+        <div><span>Stem Voice</span><output id="diagStemVoice">--</output></div>
+        <div><span>Stem Effects</span><output id="diagStemEffects">--</output></div>
+        <div><span>Stem Ambient</span><output id="diagStemAmbient">--</output></div>
+        <div><span>Stem Reconstruction</span><output id="diagStemRecon">--</output></div>
       </section>
-      <p class="note">L/R相関は診断用です。mono-likeは「一定時間ほぼ同一波形だった」という推定で、音源そのものが常にモノラルだと断定する表示ではありません。SpatialのStrength/Width/Depth/ITD/ILD/Reflection/Headroomは設定から導出した制御値です。Peak/RMS/L/R相関は既存Diagnosticsの実測値です。Spatial Added Latencyの「0 ms*」は全信号を遅延させる直列遅延が無いという構成値で、実機I/O遅延の測定値ではありません。</p>
+      <p class="note">安全バイパス中は元の音声を通常経路で通します。Atomic前のPeak/RMSが−∞でも、通常音声の入力／最終出力で再生状況を確認できます。最終出力は短い計測区間の値で、OS・ヘッドホンの実測ではありません。</p>
+    <p class="note">L/R相関は診断用です。mono-likeは「一定時間ほぼ同一波形だった」という推定で、音源そのものが常にモノラルだと断定する表示ではありません。SpatialのStrength/Width/Depth/ITD/ILD/Reflection/Headroomは設定から導出した制御値です。Peak/RMS/L/R相関は既存Diagnosticsの実測値です。Spatial/Hall/Amp/Stemの「0 ms*」は追加lookaheadまたはDry直達への固定直列遅延が無いという構成値です。HallのWet側pre-delay/反射時間は音場生成そのもので、OS/デバイスI/O遅延とは別です。AmpのP1dB/電力/SN/THD+Nはソフトウェア基準モデルからの動的推定で、物理アンプの実測値ではありません。</p>
     </details>
 
-    <p class="note">Adaptive Safetyは通常時は0 dBで音を変えず、Limiterが継続的に働く場合のみ前段を少し下げて潰れすぎを防ぎます。Hi-Resは96kHz AudioContextを要求し、倍音処理を4x oversamplingします。ブラウザはPCM処理のため真のDSD 1-bit再生ではありません。Detail/Reality/Frequency Fillは元音源に無い情報を復元せず、聴感を補正します。ノイズ抑制は静かな区間を中心に働きます。</p>
+    <p class="note">Adaptive Safetyは通常時は0 dBで音を変えず、Limiterが継続的に働く場合のみ前段を少し下げて潰れすぎを防ぎます。Hi-ResはFIX42では外部AudioContextを48kHzに保ち、倍音など必要な非線形段だけ2x/4x内部oversamplingします。AI Resolutionは可聴帯域内で維持し、48kHz出力では24kHz超BWEを出力しません。ブラウザはPCM処理のため真のDSD 1-bit再生ではありません。Detail/Reality/Frequency Fillは元音源に無い情報を復元せず、聴感を補正します。ノイズ抑制は静かな区間を中心に働きます。</p>
   </main>
-  <script src="modular-core.js"></script><script src="dsp-core.js"></script><script src="adaptive-v29.js"></script><script src="headphone-profiles.js"></script><script src="spatial-device-profiles.js"></script><script src="popup.js"></script>
+  <script src="modular-core.js"></script><script src="dsp-core.js"></script><script src="adaptive-v29.js"></script><script src="headphone-profiles.js"></script><script src="spatial-device-profiles.js"></script><script src="atomic-sphere-core.js"></script><script src="atomic-diagnostics.js"></script><script src="audio-quality-core.js"></script><script src="popup.js"></script>
 </body>
 </html>

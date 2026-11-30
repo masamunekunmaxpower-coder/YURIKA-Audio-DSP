@@ -28,7 +28,7 @@ class YurikaCppWasmDspV1 extends AudioWorkletProcessor {
     }
     this.port.onmessage = (event) => {
       const msg = event?.data || {};
-      if (msg.type === "param" && this.exports) {
+      if (msg.type === "param" && this.exports && !this.runtimeError) {
         const id = Number(msg.id);
         const value = Number(msg.value);
         if (Number.isInteger(id) && Number.isFinite(value)) this.exports.yurika_cpp_set_param(id, value);
@@ -49,18 +49,18 @@ class YurikaCppWasmDspV1 extends AudioWorkletProcessor {
 
     const dry = () => {
       for (let i=0;i<frames;i++) {
-        const l = inL?.[i] || 0;
-        const r = inR?.[i] ?? l;
+        const l = Number.isFinite(inL?.[i]) ? inL[i] : 0;
+        const r = Number.isFinite(inR?.[i]) ? inR[i] : l;
         outL[i] = l;
         if (outR) outR[i] = r;
       }
     };
 
-    if (!this.exports || !this.buffer) { dry(); return true; }
+    if (!this.exports || !this.buffer || this.runtimeError) { dry(); return true; }
     try {
       for (let i=0;i<frames;i++) {
-        this.buffer[i*2] = inL?.[i] || 0;
-        this.buffer[i*2+1] = inR?.[i] ?? this.buffer[i*2];
+        this.buffer[i*2] = Number.isFinite(inL?.[i]) ? inL[i] : 0;
+        this.buffer[i*2+1] = Number.isFinite(inR?.[i]) ? inR[i] : this.buffer[i*2];
       }
       this.exports.yurika_cpp_process(frames, channels);
       for (let i=0;i<frames;i++) {

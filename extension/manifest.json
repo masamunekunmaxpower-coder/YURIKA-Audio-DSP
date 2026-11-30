@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "YURIKA Audio DSP 3.3.2",
-  "version": "3.3.2",
-  "description": "Browser-native real-time audio DSP for Chrome: Self-DAP, HRTF-aware spatial audio, headphone correction, adaptive safety, C++/WASM virtual amplifier, diagnostics and reusable DSP SDK.",
+  "name": "YURIKA Audio DSP 3.8.4 FIX79",
+  "version": "3.8.4",
+  "description": "OR Realityの歌声・撥弦再合成と、処理前後10秒の音量一致A/B・WAV/JSONログ。",
   "minimum_chrome_version": "116",
   "permissions": [
     "storage",
@@ -30,7 +30,7 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "version_name": "3.3.2 Public Technical Edition",
+  "version_name": "3.8.4 FIX79 – OR Voice, Plucked Strings and Phrase A/B",
   "host_permissions": [
     "https://www.youtube.com/*",
     "https://youtube.com/*",

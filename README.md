@@ -1,4 +1,6 @@
-# YURIKA Audio DSP 3.3.2
+# YURIKA Audio DSP 3.8.4 FIX79
+
+The public extension now includes OR Reality vocal and plucked-string modeling and a ten-second before/after recorder. The measurements below are historical 3.3.2 results. [FIX79 usage and tests (Japanese)](extension/README_FIX79_JA.md)
 
 > **トリッカル・もちもちほっぺ大作戦 同人作品 / Unofficial TRICKCAL fan work**  
 > An unofficial fan-made project. **Not an official TRICKCAL / EPIDGames / BILIBILI product or release.**

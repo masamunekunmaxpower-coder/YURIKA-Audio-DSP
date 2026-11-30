@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YURIKA 音質比較 / FIX71</title><link rel="stylesheet" href="audio-quality.css"></head>
+<body><main>
+<h1>同じ音源で、音質の変化を確かめる</h1>
+<p>音量を合わせたA／B試聴と実測値を並べます。違いの大きさや広がりを、そのまま高音質の点数にはしません。</p>
+<section class="card"><h2>1. 比較する音源</h2>
+<label>手元の音声ファイル <input id="qualityFile" type="file" accept="audio/*,.wav,.flac,.mp3,.m4a,.ogg"></label>
+<p class="note">ファイルはこのブラウザー内で処理します。40 MiB以下、先頭から最大12秒を使用。長い音源は短いクリップにして選択してください。通常再生の設定は変更しません。FIX71では現在のVRM基準EQ・低域coherenceを比較レンダーにも反映します。</p>
+<label>比較内容 <select id="qualityMode"><option value="atomicWetBalance">FIX76 Atomic 反射バランス OFF → -40 dB自動ON（自然さ・定位）</option><option value="orReality">汎用OR Reality OFF → ON（楽器・声・音MAD共通）</option><option value="nextgen">次世代空間 OFF → 現在の設定でON</option><option value="clarity">Clarity HQだけ OFF → ON（空間設定は同じ）</option><option value="preset">次世代空間 OFF → 明瞭さ優先プリセット</option></select></label>
+<div class="buttons"><button id="qualityRender" type="button">ファイルを比較処理</button><button id="qualityDemo" type="button">内部テスト音で比較処理</button></div>
+<p id="qualityState" role="status" aria-live="polite">待機中</p></section>
+<section class="card"><h2>2. 音量を合わせて聴く</h2>
+<p>最初はOFF／ONの対応を隠します。どちらも同じ位置から再生し、切り替えると再生位置を引き継ぎます。全体RMSを合わせ、ピークに共通の余裕を設けます。LUFS・true peakによる校正ではありません。</p>
+<div class="buttons"><button id="qualityPlayA" type="button" disabled>Aを聴く / 切替</button><button id="qualityPlayB" type="button" disabled>Bを聴く / 切替</button><button id="qualityStop" type="button" disabled>停止 / 先頭へ</button><button id="qualityReveal" type="button" disabled>OFF／ONの対応を表示</button></div>
+<p id="qualityMapping">対応はまだ表示していません</p>
+<label>聴きやすい方 <select id="qualityPreference"><option value="unrated">未評価</option><option value="A">A</option><option value="B">B</option><option value="same">差を感じない</option><option value="uncertain">判断保留</option></select></label>
+<label>ONの声・中央音像 <select id="qualityVoice"><option value="">未評価</option><option value="better">良くなった</option><option value="same">同じ</option><option value="worse">悪くなった</option></select></label>
+<label>ONのアタック・低音の締まり <select id="qualityAttack"><option value="">未評価</option><option value="better">良くなった</option><option value="same">同じ</option><option value="worse">悪くなった</option></select></label>
+<label>ONの広がり・自然さ <select id="qualitySpace"><option value="">未評価</option><option value="better">良くなった</option><option value="same">同じ</option><option value="worse">悪くなった</option></select></label>
+<p class="note">ここにある「声・中央音像」「アタック」「広がり」はDSP設定ではなく、試聴結果を記録する評価欄です。対応を表示するまではA／Bの好みだけ記録できます。</p>
+<button id="qualitySave" type="button" disabled>この比較と試聴評価を保存</button></section>
+<section class="card"><h2>3. 実測値</h2><div class="table-wrap"><table><thead><tr><th>項目</th><th>OFF</th><th>ON</th></tr></thead><tbody id="qualityMetrics"></tbody></table></div>
+<p id="qualityConclusion">音声を処理すると表示します</p><p id="qualityScope" class="note">48kHz・CPU版Atomic・同じ固定配置の比較。FIX71ではVRM基準EQ/低域coherenceを含みます。動く定位、上流の基本音質DSP、最終出力ガード、再生機器、長時間の聴き疲れは比較範囲外です。THDや復元精度の測定ではありません。</p>
+<details><summary>比較条件・JSON</summary><pre id="qualityJson"></pre></details></section>
+</main><script src="dsp-core.js"></script><script src="adaptive-v27.js"></script><script src="atomic-sphere-core.js"></script><script src="nextgen-spatial-core.js"></script><script src="spatial-device-profiles.js"></script><script src="atomic-sphere.js"></script><script src="audio-quality-core.js"></script><script src="or-reality.js"></script><script src="audio-quality.js"></script></body></html>

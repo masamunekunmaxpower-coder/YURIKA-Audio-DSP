@@ -2,12 +2,25 @@
   "use strict";
 
   const DAP_MODES = Object.freeze(["off", "reference", "warm", "natural", "tube"]);
-  const SETTINGS_SCHEMA_VERSION = 16;
+  const SETTINGS_SCHEMA_VERSION = 30;
+  const NEXTGEN_DEFAULTS=Object.freeze({"atomicNgEnabled":false,"atomicNgClarityEnabled":true,"atomicNgClarity":75,"atomicNgPhysicalEnabled":true,"atomicNgMacroEnabled":true,"atomicNgMonitorEnabled":true,"atomicNgTier":"auto","atomicNgDistance":1,"atomicNgAir":55,"atomicNgOcclusion":0,"atomicNgTransmission":35,"atomicNgDiffraction":25,"atomicNgReflection":30,"atomicNgRoom":50,"atomicNgPortal":100,"atomicNgDepth":55,"atomicNgZones":45,"atomicNgHalo":35,"atomicNgAlignment":50,"atomicNgBass":0,"atomicNgCrossover":80,"atomicNgLowDb":0,"atomicNgMidDb":0,"atomicNgHighDb":0});
+  const NEXTGEN_KEYS=Object.freeze(Object.keys(NEXTGEN_DEFAULTS));
+  function sanitizeNextgen(raw){
+    const out={...NEXTGEN_DEFAULTS};
+    for(const k of NEXTGEN_KEYS){const d=out[k],v=raw[k];
+      if(typeof d==="boolean")out[k]=k==="atomicNgEnabled"?v===true:v!==false;
+      else if(k==="atomicNgTier")out[k]=["auto","0","1","2","3"].includes(String(v))?String(v):"auto";
+      else {const a=k==="atomicNgDistance"?.5:k==="atomicNgCrossover"?70:k.endsWith("Db")?-3:0,b=k==="atomicNgDistance"?4:k==="atomicNgCrossover"?100:k.endsWith("Db")?3:100;out[k]=typeof v==="number"&&Number.isFinite(v)?Math.max(a,Math.min(b,v)):d;}
+    }return out;
+  }
   const SETTINGS_KEYS = Object.freeze([
+    ...NEXTGEN_KEYS,
     "enabled","preset","lowCutHz","bassDb","warmthDb","clarityDb","airDb","outputDb","compressor",
-    "detail","width","reality","noiseReduction","spectralFill","hiResMode",
+    "atomicDepth","atomicStereoEnabled","atomicStereoWidth","atomicWetBoostDb","atomicDirectBoostDb","atomicWetBalanceEnabled","atomicWetTargetDb","atomicCtcEnabled","atomicCtcAmount","atomicSpeakerAngle","atomicSpeakerDistance",
+    "atomicEnabled","atomicAmount","atomicSpeed","atomicRadius","atomicElevation","atomicBackend","atomicGpuPreference","atomicHrtfSource","atomicFirEnabled","atomicFirBassDb","atomicFirMidDb","atomicFirAirDb",
+    "detail","width","reality","noiseReduction","spectralFill","hiResMode","aiHiResEnabled","aiHiResAmount","orRealityEnabled","orRealityAmount","orSourceMode","orSourceTone","orSourceStrength","orMouthFilm","aiHiResStereoPreserve","aiHiResStereoRecoveryDb",
     "dapMode","dapStrength","selfDapEnabled","selfDapStrength","selfDapRestoration","selfDapRestorationCutoffKhz",
-    "perspectiveEnabled","perspectiveDepth","spatialEnabled","spatialMode","spatialDeviceProfile","spatialOutputTarget","spatialOutputDeviceId","spatialOutputLabel","virtualAmpEnabled","adaptiveSafetyEnabled",
+    "perspectiveEnabled","perspectiveDepth","spatialEnabled","spatialMode","spatialDeviceProfile","spatialOutputTarget","spatialOutputDeviceId","spatialOutputLabel","concertHallEnabled","concertHallMode","concertHallSeat","concertHallAmount","concertHallOccupancy","r5RealityEnabled","r5RealityAmount","r5RealityMode","virtualAmpEnabled","virtualAmpOpAmpEnabled","virtualAmpHeadroomDb","virtualAmpBody","stemSeparationEnabled","adaptiveSafetyEnabled",
     "sceneEnabled","sceneStrength","sceneExponent","sceneInertia","sparkEnabled","sparkAmount","impactEnabled","impactAmount","seamNaturalizerEnabled","seamNaturalizerAmount","transientValleyEnabled","transientValleyAmount","transientEdgeEnabled","transientEdgeAmount","transientEdgeTone","orbitKeeperEnabled","deviceProfile","multiSpeakerEnabled","multiSpeakerAmount",
     "voiceMaterialEnabled","voiceMaterialAmount","voiceDepthMode","voiceTransparency","voiceAir",
     "headphoneCorrectionEnabled","headphoneModel","headphoneCorrectionStrength","headphoneCalibrationEnabled","headphoneCalibrationStrength","headphoneCalibrationGainsDb","headphoneOutputDeviceId","headphoneOutputLabel","headphoneCalibrationMode","hrtfEnabled","hrtfProfile","hrtfAmount",
@@ -17,7 +30,7 @@
     "integrityEnabled","integrityMode","integrityStrength",
     "autoLevelEnabled","autoLevelProfile","autoLevelTargetDbfs",
     "djEnabled","djCrossfader","djAutoMixSeconds","deckAGainDb","deckBGainDb","deckALowDb","deckAMidDb","deckAHighDb","deckBLowDb","deckBMidDb","deckBHighDb",
-    "cartridgeEnabled","cartridgeMode","cartridgeAResistance","cartridgeACapacitance","cartridgeAGainDb",
+    "thermalEnabled","thermalDepth","cartridgeGroove","cartridgeEnabled","cartridgeMode","cartridgeAResistance","cartridgeACapacitance","cartridgeAGainDb",
     "cartridgeBResistance","cartridgeBCapacitance","cartridgeBGainDb",
     "cartridgeCResistance","cartridgeCCapacitance","cartridgeCGainDb",
     "cartridgeMixA","cartridgeMixB","cartridgeMixC"
@@ -30,7 +43,11 @@
   const SELF_DAP_KEYS = Object.freeze(["selfDapEnabled","selfDapStrength","selfDapRestoration","selfDapRestorationCutoffKhz"]);
   const PERSPECTIVE_KEYS = Object.freeze(["perspectiveEnabled","perspectiveDepth"]);
   const SPATIAL_KEYS = Object.freeze(["spatialEnabled","spatialMode","spatialDeviceProfile","spatialOutputTarget","spatialOutputDeviceId","spatialOutputLabel"]);
-  const VIRTUAL_AMP_KEYS = Object.freeze(["virtualAmpEnabled"]);
+  const CONCERT_HALL_KEYS = Object.freeze(["concertHallEnabled","concertHallMode","concertHallSeat","concertHallAmount","concertHallOccupancy"]);
+  const R5_REALITY_KEYS = Object.freeze(["r5RealityEnabled","r5RealityAmount","r5RealityMode"]);
+  const AI_HIRES_KEYS = Object.freeze(["aiHiResEnabled","aiHiResAmount","orRealityEnabled","orRealityAmount","orSourceMode","orSourceTone","orSourceStrength","orMouthFilm","aiHiResStereoPreserve","aiHiResStereoRecoveryDb"]);
+  const VIRTUAL_AMP_KEYS = Object.freeze(["virtualAmpEnabled","virtualAmpOpAmpEnabled","virtualAmpHeadroomDb","virtualAmpBody"]);
+  const STEM_KEYS = Object.freeze(["stemSeparationEnabled"]);
   const SAFETY_KEYS = Object.freeze(["adaptiveSafetyEnabled","autoLevelEnabled","autoLevelProfile","autoLevelTargetDbfs"]);
   const SCENE_KEYS = Object.freeze(["sceneEnabled","sceneStrength","sceneExponent","sceneInertia","sparkEnabled","sparkAmount","impactEnabled","impactAmount","seamNaturalizerEnabled","seamNaturalizerAmount","transientValleyEnabled","transientValleyAmount","transientEdgeEnabled","transientEdgeAmount","transientEdgeTone","orbitKeeperEnabled","deviceProfile","multiSpeakerEnabled","multiSpeakerAmount",
     "voiceMaterialEnabled","voiceMaterialAmount","voiceDepthMode","voiceTransparency","voiceAir","headphoneCorrectionEnabled","headphoneModel","headphoneCorrectionStrength","headphoneCalibrationEnabled","headphoneCalibrationStrength","headphoneCalibrationGainsDb","headphoneOutputDeviceId","headphoneOutputLabel","headphoneCalibrationMode","hrtfEnabled","hrtfProfile","hrtfAmount","spatialTelemetryEnabled","reflectionCharacterEnabled","reflectionCharacterAmount","reflectionCharacterMode","avSyncEnabled","avSyncDelayMs"]);
@@ -38,11 +55,12 @@
   const ROOM_KEYS = Object.freeze(["roomEnabled","roomMode","roomAmount"]);
   const INTEGRITY_KEYS = Object.freeze(["integrityEnabled","integrityMode","integrityStrength"]);
   const DJ_KEYS = Object.freeze(["djEnabled","djCrossfader","djAutoMixSeconds","deckAGainDb","deckBGainDb","deckALowDb","deckAMidDb","deckAHighDb","deckBLowDb","deckBMidDb","deckBHighDb"]);
-  const CARTRIDGE_KEYS = Object.freeze(["cartridgeEnabled","cartridgeMode","cartridgeAResistance","cartridgeACapacitance","cartridgeAGainDb","cartridgeBResistance","cartridgeBCapacitance","cartridgeBGainDb","cartridgeCResistance","cartridgeCCapacitance","cartridgeCGainDb","cartridgeMixA","cartridgeMixB","cartridgeMixC"]);
+  const CARTRIDGE_KEYS = Object.freeze(["cartridgeGroove","cartridgeEnabled","cartridgeMode","cartridgeAResistance","cartridgeACapacitance","cartridgeAGainDb","cartridgeBResistance","cartridgeBCapacitance","cartridgeBGainDb","cartridgeCResistance","cartridgeCCapacitance","cartridgeCGainDb","cartridgeMixA","cartridgeMixB","cartridgeMixC"]);
   const SYSTEM_PRESET_NAMES = Object.freeze(["selfdap"]);
   const MANUAL_EDIT_KEYS = Object.freeze(SETTINGS_KEYS.filter((key) => key !== "enabled" && key !== "preset"));
 
   const DEFAULTS = Object.freeze({
+    ...NEXTGEN_DEFAULTS,
     enabled: false,
     preset: "clean",
     lowCutHz: 35,
@@ -58,6 +76,13 @@
     noiseReduction: 15,
     spectralFill: 20,
     hiResMode: false,
+    aiHiResEnabled: false,
+    aiHiResAmount: 40,
+    orRealityEnabled: false,
+    orRealityAmount: 40,
+    orSourceMode: "off", orSourceTone: "neutral", orSourceStrength: 65, orMouthFilm: 0,
+    aiHiResStereoPreserve: true,
+    aiHiResStereoRecoveryDb: 0.61,
     dapMode: "off",
     dapStrength: 35,
     selfDapEnabled: false,
@@ -66,20 +91,56 @@
     selfDapRestorationCutoffKhz: 14,
     perspectiveEnabled: false,
     perspectiveDepth: 35,
+    atomicEnabled: false,
+    atomicAmount: 35,
+    atomicSpeed: 1,
+    atomicRadius: 50,
+    atomicElevation: 65,
+    atomicDepth: 85,
+    atomicStereoEnabled: true,
+    atomicStereoWidth: 70,
+    atomicWetBoostDb: 4,
+    atomicDirectBoostDb: 1.0,
+    atomicWetBalanceEnabled: true,
+    atomicWetTargetDb: -40,
+    atomicCtcEnabled: true,
+    atomicCtcAmount: 60,
+    atomicSpeakerAngle: 30,
+    atomicSpeakerDistance: 1.2,
+    atomicBackend: "auto",
+    atomicGpuPreference: "low-power",
+    atomicHrtfSource: "auto",
+    atomicFirEnabled: true,
+    atomicFirBassDb: 0,
+    atomicFirMidDb: 0,
+    atomicFirAirDb: 0,
     spatialEnabled: false,
     spatialMode: "auto",
     spatialDeviceProfile: "auto",
     spatialOutputTarget: "local",
     spatialOutputDeviceId: "",
     spatialOutputLabel: "",
+    concertHallEnabled: false,
+    concertHallMode: "reference-shoebox",
+    concertHallSeat: "center",
+    concertHallAmount: 55,
+    concertHallOccupancy: 70,
+    r5RealityEnabled: false,
+    r5RealityAmount: 35,
+    r5RealityMode: "auto",
     virtualAmpEnabled: true,
+    virtualAmpOpAmpEnabled: true,
+    virtualAmpHeadroomDb: 12,
+    virtualAmpBody: 55,
+    stemSeparationEnabled: false,
     adaptiveSafetyEnabled: true,
     sceneEnabled: false,
     sceneStrength: 55,
     sceneExponent: 1.15,
     sceneInertia: 65,
+    // FIX68: legacy Spark enhancement is permanently retired.
     sparkEnabled: false,
-    sparkAmount: 45,
+    sparkAmount: 0,
     impactEnabled: true,
     impactAmount: 65,
     seamNaturalizerEnabled: true,
@@ -137,6 +198,7 @@
     deckBGainDb: 0,
     deckALowDb: 0, deckAMidDb: 0, deckAHighDb: 0,
     deckBLowDb: 0, deckBMidDb: 0, deckBHighDb: 0,
+    thermalEnabled: false, thermalDepth: 65, cartridgeGroove: 65,
     cartridgeEnabled: false,
     cartridgeMode: "a",
     cartridgeAResistance: 47000, cartridgeACapacitance: 100, cartridgeAGainDb: 0,
@@ -190,6 +252,16 @@
       noiseReduction: clampNumber(raw.noiseReduction, 0, 100, DEFAULTS.noiseReduction),
       spectralFill: clampNumber(raw.spectralFill, 0, 100, DEFAULTS.spectralFill),
       hiResMode: Boolean(raw.hiResMode),
+      aiHiResEnabled: Boolean(raw.aiHiResEnabled),
+      aiHiResAmount: clampNumber(raw.aiHiResAmount, 0, 100, DEFAULTS.aiHiResAmount),
+      orRealityEnabled: Boolean(raw.orRealityEnabled),
+      orSourceMode: ["off","voice","pluck","auto"].includes(raw.orSourceMode) ? raw.orSourceMode : DEFAULTS.orSourceMode,
+      orSourceTone: ["neutral","clear","soft"].includes(raw.orSourceTone) ? raw.orSourceTone : DEFAULTS.orSourceTone,
+      orSourceStrength: clampNumber(raw.orSourceStrength,0,100,DEFAULTS.orSourceStrength),
+      orMouthFilm: clampNumber(raw.orMouthFilm,0,100,DEFAULTS.orMouthFilm),
+      orRealityAmount: clampNumber(raw.orRealityAmount,0,100,DEFAULTS.orRealityAmount),
+      aiHiResStereoPreserve: raw.aiHiResStereoPreserve !== false,
+      aiHiResStereoRecoveryDb: clampNumber(raw.aiHiResStereoRecoveryDb, 0, 1.5, DEFAULTS.aiHiResStereoRecoveryDb),
       dapMode: DAP_MODES.includes(requestedDapMode) ? requestedDapMode : DEFAULTS.dapMode,
       dapStrength: clampNumber(raw.dapStrength, 0, 100, DEFAULTS.dapStrength),
       selfDapEnabled: Boolean(raw.selfDapEnabled),
@@ -198,20 +270,56 @@
       selfDapRestorationCutoffKhz: clampNumber(raw.selfDapRestorationCutoffKhz, 9, 18, DEFAULTS.selfDapRestorationCutoffKhz),
       perspectiveEnabled: Boolean(raw.perspectiveEnabled),
       perspectiveDepth: clampNumber(raw.perspectiveDepth, 0, 100, DEFAULTS.perspectiveDepth),
+      ...sanitizeNextgen(raw),
+      atomicEnabled: Boolean(raw.atomicEnabled),
+      atomicAmount: clampNumber(raw.atomicAmount,0,100,DEFAULTS.atomicAmount),
+      atomicSpeed: clampNumber(raw.atomicSpeed,0,6,DEFAULTS.atomicSpeed),
+      atomicRadius: clampNumber(raw.atomicRadius,0,100,DEFAULTS.atomicRadius),
+      atomicElevation: clampNumber(raw.atomicElevation,0,100,DEFAULTS.atomicElevation),
+      atomicDepth: clampNumber(raw.atomicDepth,0,100,DEFAULTS.atomicDepth),
+      atomicStereoEnabled: raw.atomicStereoEnabled!==false,
+      atomicStereoWidth: clampNumber(raw.atomicStereoWidth,0,100,DEFAULTS.atomicStereoWidth),
+      atomicWetBoostDb: clampNumber(raw.atomicWetBoostDb,0,6,DEFAULTS.atomicWetBoostDb),
+      atomicDirectBoostDb: clampNumber(raw.atomicDirectBoostDb,0,2,DEFAULTS.atomicDirectBoostDb),
+      atomicWetBalanceEnabled: raw.atomicWetBalanceEnabled !== false,
+      atomicWetTargetDb: clampNumber(raw.atomicWetTargetDb,-48,-32,DEFAULTS.atomicWetTargetDb),
+      atomicCtcEnabled: raw.atomicCtcEnabled!==false,
+      atomicCtcAmount: clampNumber(raw.atomicCtcAmount,0,70,DEFAULTS.atomicCtcAmount),
+      atomicSpeakerAngle: clampNumber(raw.atomicSpeakerAngle,15,60,DEFAULTS.atomicSpeakerAngle),
+      atomicSpeakerDistance: clampNumber(raw.atomicSpeakerDistance,.4,4,DEFAULTS.atomicSpeakerDistance),
+      atomicBackend: ["auto","cpu","gpu"].includes(raw.atomicBackend)?raw.atomicBackend:DEFAULTS.atomicBackend,
+      atomicGpuPreference: ["low-power","high-performance"].includes(raw.atomicGpuPreference)?raw.atomicGpuPreference:DEFAULTS.atomicGpuPreference,
+      atomicHrtfSource: ["auto","parametric"].includes(raw.atomicHrtfSource)?raw.atomicHrtfSource:DEFAULTS.atomicHrtfSource,
+      atomicFirEnabled: raw.atomicFirEnabled!==false,
+      atomicFirBassDb: clampNumber(raw.atomicFirBassDb,-3,3,DEFAULTS.atomicFirBassDb),
+      atomicFirMidDb: clampNumber(raw.atomicFirMidDb,-3,3,DEFAULTS.atomicFirMidDb),
+      atomicFirAirDb: clampNumber(raw.atomicFirAirDb,-3,3,DEFAULTS.atomicFirAirDb),
       spatialEnabled: Boolean(raw.spatialEnabled),
       spatialMode: ["auto","natural","wide","deep"].includes(raw.spatialMode) ? raw.spatialMode : DEFAULTS.spatialMode,
       spatialDeviceProfile: ["auto","generic-headphone","generic-iem","generic-earbuds","generic-stereo-speaker","laptop-speaker","tv","bluetooth-speaker","studio-monitor","sennheiser-hd600","sony-wh1000xm5","airpods-family","sonobus-mobile-binaural","remote-smartphone-speaker"].includes(raw.spatialDeviceProfile) ? raw.spatialDeviceProfile : DEFAULTS.spatialDeviceProfile,
       spatialOutputTarget: ["local","sonobus-mobile-headphones","sonobus-mobile-speaker"].includes(raw.spatialOutputTarget) ? raw.spatialOutputTarget : DEFAULTS.spatialOutputTarget,
       spatialOutputDeviceId: typeof raw.spatialOutputDeviceId === "string" ? raw.spatialOutputDeviceId.slice(0,512) : "",
       spatialOutputLabel: typeof raw.spatialOutputLabel === "string" ? raw.spatialOutputLabel.slice(0,180) : "",
+      concertHallEnabled: Boolean(raw.concertHallEnabled),
+      concertHallMode: ["reference-shoebox","vineyard","chamber","opera"].includes(raw.concertHallMode) ? raw.concertHallMode : DEFAULTS.concertHallMode,
+      concertHallSeat: ["front","center","rear","balcony"].includes(raw.concertHallSeat) ? raw.concertHallSeat : DEFAULTS.concertHallSeat,
+      concertHallAmount: clampNumber(raw.concertHallAmount, 0, 100, DEFAULTS.concertHallAmount),
+      concertHallOccupancy: clampNumber(raw.concertHallOccupancy, 0, 100, DEFAULTS.concertHallOccupancy),
+      r5RealityEnabled: Boolean(raw.r5RealityEnabled),
+      r5RealityAmount: clampNumber(raw.r5RealityAmount, 0, 100, DEFAULTS.r5RealityAmount),
+      r5RealityMode: ["auto","voice","full"].includes(raw.r5RealityMode) ? raw.r5RealityMode : DEFAULTS.r5RealityMode,
       virtualAmpEnabled: raw.virtualAmpEnabled !== false,
+      virtualAmpOpAmpEnabled: raw.virtualAmpOpAmpEnabled !== false,
+      virtualAmpHeadroomDb: clampNumber(raw.virtualAmpHeadroomDb, 0, 18, DEFAULTS.virtualAmpHeadroomDb),
+      stemSeparationEnabled: Boolean(raw.stemSeparationEnabled),
       adaptiveSafetyEnabled: raw.adaptiveSafetyEnabled !== false,
       sceneEnabled: Boolean(raw.sceneEnabled),
       sceneStrength: clampNumber(raw.sceneStrength, 0, 100, DEFAULTS.sceneStrength),
       sceneExponent: clampNumber(raw.sceneExponent, 0.5, 2.2, DEFAULTS.sceneExponent),
       sceneInertia: clampNumber(raw.sceneInertia, 0, 100, DEFAULTS.sceneInertia),
-      sparkEnabled: Boolean(raw.sparkEnabled),
-      sparkAmount: clampNumber(raw.sparkAmount, 0, 100, DEFAULTS.sparkAmount),
+      // FIX68: accept legacy persisted keys but never reactivate the retired Spark lane.
+      sparkEnabled: false,
+      sparkAmount: 0,
       impactEnabled: raw.impactEnabled !== false,
       impactAmount: clampNumber(raw.impactAmount, 0, 100, DEFAULTS.impactAmount),
       seamNaturalizerEnabled: raw.seamNaturalizerEnabled !== false,
@@ -259,7 +367,8 @@
       integrityEnabled: raw.integrityEnabled !== false,
       integrityMode: ["off","transparent","network-stable","ground-reference","stabilizer"].includes(raw.integrityMode) ? raw.integrityMode : DEFAULTS.integrityMode,
       integrityStrength: clampNumber(raw.integrityStrength, 0, 100, DEFAULTS.integrityStrength),
-      autoLevelEnabled: Boolean(raw.autoLevelEnabled),
+      // FIX68: AUTO LEVEL is retired; keep legacy fields parseable but hard-bypass it.
+      autoLevelEnabled: false,
       autoLevelProfile: ["quiet","reference","dj","custom"].includes(raw.autoLevelProfile) ? raw.autoLevelProfile : DEFAULTS.autoLevelProfile,
       autoLevelTargetDbfs: clampNumber(raw.autoLevelTargetDbfs, -30, -12, DEFAULTS.autoLevelTargetDbfs),
       djEnabled: Boolean(raw.djEnabled),
@@ -273,6 +382,10 @@
       deckBLowDb: clampNumber(raw.deckBLowDb, -12, 12, DEFAULTS.deckBLowDb),
       deckBMidDb: clampNumber(raw.deckBMidDb, -12, 12, DEFAULTS.deckBMidDb),
       deckBHighDb: clampNumber(raw.deckBHighDb, -12, 12, DEFAULTS.deckBHighDb),
+      thermalEnabled: raw.thermalEnabled === true,
+      thermalDepth: clampNumber(raw.thermalDepth, 0, 100, DEFAULTS.thermalDepth),
+      cartridgeGroove: clampNumber(raw.cartridgeGroove, 0, 100, DEFAULTS.cartridgeGroove),
+      virtualAmpBody: clampNumber(raw.virtualAmpBody, 0, 100, DEFAULTS.virtualAmpBody),
       cartridgeEnabled: Boolean(raw.cartridgeEnabled),
       cartridgeMode: ["off","a","b","c","mix","ab-split"].includes(raw.cartridgeMode) ? raw.cartridgeMode : DEFAULTS.cartridgeMode,
       cartridgeAResistance: clampNumber(raw.cartridgeAResistance, 900, 100000, DEFAULTS.cartridgeAResistance),
@@ -304,7 +417,25 @@
 
   function migrateStoredSettings(raw = {}) {
     const source = raw && typeof raw === "object" ? raw : {};
-    const settings = sanitizeSettings({ ...DEFAULTS, ...source });
+    const previousSchema = Number(source.settingsSchemaVersion) || 0;
+    const merged = { ...DEFAULTS, ...source };
+    // FIX10: FIX8/FIX9 shipped the local A/B calibration as +0.32 dB.
+    // The final recorded path still measured ~0.59 dB narrower than the reference,
+    // so migrate only the old calibrated/default value. Preserve explicit custom values.
+    const oldRecovery = Number(source.aiHiResStereoRecoveryDb);
+    if (previousSchema < 22 && (!Number.isFinite(oldRecovery) || Math.abs(oldRecovery - 0.32) < 0.005)) {
+      merged.aiHiResStereoRecoveryDb = DEFAULTS.aiHiResStereoRecoveryDb;
+    }
+    // FIX71: FIX69/FIX70 shipped deliberately conservative NextGen defaults.
+    // Migrate only values that are still exactly those old defaults; preserve user tuning.
+    if (previousSchema < 26) {
+      const oldNg={atomicNgAir:40,atomicNgTransmission:25,atomicNgDiffraction:15,atomicNgReflection:15,atomicNgRoom:35,atomicNgDepth:35,atomicNgZones:25,atomicNgHalo:20,atomicNgAlignment:35};
+      for (const [key,oldValue] of Object.entries(oldNg)) {
+        const value=Number(source[key]);
+        if (!Number.isFinite(value) || Math.abs(value-oldValue)<1e-9) merged[key]=NEXTGEN_DEFAULTS[key];
+      }
+    }
+    const settings = sanitizeSettings(merged);
     return { ...settings, settingsSchemaVersion: SETTINGS_SCHEMA_VERSION };
   }
 
@@ -390,13 +521,17 @@
     const s = sanitizeSettings(settings);
     const positiveEq = [s.bassDb, s.warmthDb, s.clarityDb, s.airDb]
       .reduce((sum, value) => sum + Math.max(0, value), 0);
-    const enhancementBudget = (s.spectralFill * 0.028) + (s.detail * 0.012) + (s.reality * 0.010) + (s.width * 0.004);
+    const enhancementBudget = (s.spectralFill * 0.028) + (s.detail * 0.012) + (s.reality * 0.010) + (s.width * 0.004) + (s.aiHiResEnabled ? s.aiHiResAmount * 0.006 : 0);
     const dap = dapProfile(s.dapMode, s.dapStrength);
     const dapBudget = Math.max(0, dap.lowDb) * 0.55 + Math.max(0, dap.highDb) * 0.45 + dap.harmonic * 9 + dap.crossfeed * 2;
     const selfDapBudget = s.selfDapEnabled ? (s.selfDapStrength / 100) * 2.4 : 0;
     const perspective = perspectiveProfile(s.perspectiveEnabled, s.perspectiveDepth);
     const perspectiveBudget = perspective.wet * 8.0;
-    const sceneBudget = (s.sceneEnabled ? (s.sceneStrength / 100) * 0.8 : 0) + (s.sparkEnabled ? (s.sparkAmount / 100) * 0.45 : 0) + (s.multiSpeakerEnabled ? (s.multiSpeakerAmount / 100) * 0.55 : 0);
+    const sceneBudget = (s.sceneEnabled ? (s.sceneStrength / 100) * 0.8 : 0) + (s.multiSpeakerEnabled ? (s.multiSpeakerAmount / 100) * 0.55 : 0);
+    // FIX7: Hall is a mostly energy-normalized parallel wet path and was being charged
+    // almost as if it were a full serial boost. Keep only a small reserve; limiter + Adaptive
+    // Safety remain the real peak backstop.
+    const hallBudget = s.concertHallEnabled ? 0.15 + (s.concertHallAmount / 100) * 0.30 : 0;
     const modular = globalThis.YurikaModularCore;
     let modularBudget = 0;
     if (modular) {
@@ -406,7 +541,14 @@
       modularBudget += rp.wet * 7 + Math.max(0, rp.lowDb) * 0.4 + Math.max(0, rp.highDb) * 0.4;
       if (s.cartridgeEnabled) modularBudget += 0.7;
     }
-    return -Math.min(12, positiveEq * 0.45 + enhancementBudget + dapBudget + selfDapBudget + perspectiveBudget + modularBudget + sceneBudget);
+    // FIX7: static headroom is deliberately less pessimistic. The old 55% reserve stacked
+    // with Spatial/Hall compensation and made normal music audibly smaller even while the
+    // limiter was doing nothing. Reserve 34% and cap static attenuation at 5 dB; Adaptive
+    // Safety can still trim another 3 dB only when real limiter pressure persists.
+    const analogBudget = (s.thermalEnabled ? 1.8 * s.thermalDepth / 100 : 0)
+      + (s.virtualAmpEnabled && s.preset !== "flat" ? 2.7 * s.virtualAmpBody / 100 : 0);
+    const worstCase = analogBudget + positiveEq * 0.45 + enhancementBudget + dapBudget + selfDapBudget + perspectiveBudget + modularBudget + sceneBudget + hallBudget;
+    return -Math.min(5, worstCase * 0.34);
   }
 
   // The final Web Audio DynamicsCompressorNode limiter measured +0.57 dB of
@@ -479,8 +621,8 @@
   }
 
   globalThis.YurikaAudioCore = Object.freeze({
-    DEFAULTS, PRESETS, DAP_MODES, SETTINGS_SCHEMA_VERSION, SETTINGS_KEYS, PRESET_AUDIO_KEYS,
-    VIRTUAL_DAP_KEYS, SELF_DAP_KEYS, PERSPECTIVE_KEYS, SPATIAL_KEYS, VIRTUAL_AMP_KEYS, SAFETY_KEYS, SCENE_KEYS, DAC_MATRIX_KEYS, ROOM_KEYS, INTEGRITY_KEYS, DJ_KEYS, CARTRIDGE_KEYS, SYSTEM_PRESET_NAMES, MANUAL_EDIT_KEYS, clamp, dbToGain, sanitizeSettings,
+    DEFAULTS, PRESETS, DAP_MODES, SETTINGS_SCHEMA_VERSION, SETTINGS_KEYS, PRESET_AUDIO_KEYS, R5_REALITY_KEYS, AI_HIRES_KEYS,
+    VIRTUAL_DAP_KEYS, SELF_DAP_KEYS, PERSPECTIVE_KEYS, SPATIAL_KEYS, CONCERT_HALL_KEYS, VIRTUAL_AMP_KEYS, STEM_KEYS, SAFETY_KEYS, SCENE_KEYS, DAC_MATRIX_KEYS, ROOM_KEYS, INTEGRITY_KEYS, DJ_KEYS, CARTRIDGE_KEYS, SYSTEM_PRESET_NAMES, MANUAL_EDIT_KEYS, clamp, dbToGain, sanitizeSettings,
     sanitizeSettingsPatch, sanitizeManualPatch, migrateStoredSettings, applyPreset, applyManualPatch, diffSettings, computeAutoHeadroomDb,
     computeEffectiveOutputDb, dapProfile, perspectiveProfile, widthToMatrix, spectralFillGains, detailMixGain,
     realityMixGains, makeSoftSaturationCurve, classifyStereo, webAudioResonanceDb, isYoutubeUrl

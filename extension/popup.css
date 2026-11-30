@@ -51,3 +51,17 @@ button:active { transform:translateY(1px); }
 #virtualAmpState[data-state="ok"] { border-color:#315d43; color:#bfe8cc; }
 #virtualAmpState[data-state="warn"] { border-color:#6c5933; color:#ead8a9; }
 #virtualAmpState[data-state="error"] { border-color:#74353a; color:#f0b7ba; }
+
+/* Atomic Sphere preview remains inside the existing popup width. */
+#atomicSphereView { display:block; width:100%; height:auto; border:1px solid rgba(220,184,95,.28); border-radius:10px; margin:8px 0; }
+.atomic-panel { border-color:rgba(222,187,104,.45); }
+.atomic-diagnostics-panel { border-color:rgba(222,187,104,.45); }
+.atomic-diagnostics-grid { display:grid; grid-template-columns:1fr; gap:5px; margin:8px 0; }
+.atomic-diagnostics-grid > div { display:grid; grid-template-columns:135px minmax(0,1fr); gap:8px; padding:6px 8px; border:1px solid #394354; border-radius:7px; background:#17212b; }
+.atomic-diagnostics-grid span { font-size:11px; color:#c0c7d0; }
+.atomic-diagnostics-grid output { font-size:11px; white-space:pre-wrap; overflow-wrap:anywhere; color:#d5eaf6; }
+#atomicDiagnosticHealth { margin:8px 0; padding:7px 9px; border:1px solid #445369; border-radius:7px; font-size:12px; }
+#atomicDiagnosticHealth[data-state="ok"], #atomicState[data-state="ok"] { border-color:#407b59; color:#bfe8cc; }
+#atomicDiagnosticHealth[data-state="warn"], #atomicState[data-state="warn"] { border-color:#937a3e; color:#f4dea3; }
+#atomicDiagnosticHealth[data-state="error"], #atomicState[data-state="error"] { border-color:#ab5158; color:#ffd1d4; }
+.audio-quality-grid{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;font-size:11px;line-height:1.5}.audio-quality-grid dt{color:#b7c9d8}.audio-quality-grid dd{margin:0;overflow-wrap:anywhere;color:#dfedf6}

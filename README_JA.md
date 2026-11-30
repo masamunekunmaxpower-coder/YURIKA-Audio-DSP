@@ -1,4 +1,6 @@
-# YURIKA Audio DSP 3.3.2 日本語README
+# YURIKA Audio DSP 3.8.4 FIX79 日本語README
+
+公開版にOR Realityの歌声・撥弦再合成と、処理前後10秒のWAV・比較ログを追加しました。以下の従来の計測値は3.3.2時点のものです。[FIX79の使い方と検証結果](extension/README_FIX79_JA.md)
 
 > **『トリッカル・もちもちほっぺ大作戦』同人作品 / 非公式ファンプロジェクト**  
 > TRICKCAL / EPIDGames / BILIBILI の公式製品・公式配布物ではありません。
