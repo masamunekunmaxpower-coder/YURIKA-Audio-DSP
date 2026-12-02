@@ -155,3 +155,5 @@ The public technical edition intentionally focuses on the DSP engine. Fan-charac
 No open-source license has been granted yet.
 
 The source is publicly inspectable, but reuse and redistribution rights are not granted by this repository until a license is explicitly added. Third-party measurement data, trademarks and names remain subject to their respective rights.
+
+[RepoTrust](https://repotrust.synapticcyber.com/)
